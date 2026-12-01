@@ -1,10 +1,10 @@
 ﻿{
     "Version":  "1.3.3",
-    "PublishedAt":  "2026-11-12 12:20",
+    "PublishedAt":  "2026-12-01 17:27",
     "ReleaseNotes":  "• Kéo thả sắp xếp thư mục (Drag \u0026 Drop Reorder Bins): Hỗ trợ sắp xếp vị trí các thư mục/bin theo ý muốn (cả thư mục gốc lẫn thư mục con).\n• Phân định trực quan giữa Sắp xếp và Bỏ vào trong:\n  - Rê chuột vào mép trên/dưới: Hiện vạch chỉ báo Cyan phát sáng kèm điểm định vị để chèn trước/sau.\n  - Rê chuột vào giữa hàng: Hiện viền sáng vàng nổi bật để lồng vào làm thư mục con.\n  - Tự động ngăn ngừa xung đột và vòng lặp (không thể thả vào chính nó hoặc thư mục con cháu).\n  - Tự động cuộn danh sách mượt mà khi kéo thư mục.",
     "PackageUrl":  "https://github.com/dincenzo2-wq/Z-Station-Studio/raw/main/Z-Station_Studio_Update.zip",
     "ManifestUrl":  "https://raw.githubusercontent.com/dincenzo2-wq/Z-Station-Studio/main/version.json",
-    "PackageSizeBytes":  66331781,
-    "SourceExeLastWriteUtcTicks":  639300576236156506,
-    "SourceExeSha256":  "00898F24AC7EE6B47A11536E86DFE637D0AE3702ED0864861A4C128430DF9987"
+    "PackageSizeBytes":  68825292,
+    "SourceExeLastWriteUtcTicks":  639317176226604025,
+    "SourceExeSha256":  "2E7D7FD628A70425AAD67BBD577191A067DDBD083B98E624BA1C6247357284AF"
 }

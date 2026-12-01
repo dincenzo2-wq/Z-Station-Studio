@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Windows;
+using Wpf.Ui.Appearance;
+using Wpf.Ui.Controls;
 
 namespace ZStationStudio
 {
@@ -13,11 +15,11 @@ namespace ZStationStudio
                 LogException("AppDomain", args.ExceptionObject as Exception);
             };
 
-            DispatcherUnhandledException += (s, args) =>
+                DispatcherUnhandledException += (s, args) =>
             {
                 LogException("Dispatcher", args.Exception);
                 args.Handled = true;
-                MessageBox.Show($"Lỗi ứng dụng: {args.Exception.Message}", "Z-Station Studio", MessageBoxButton.OK, MessageBoxImage.Error);
+                System.Windows.MessageBox.Show($"Lỗi ứng dụng: {args.Exception.Message}", "Z-Station Studio", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
             };
 
             TaskScheduler.UnobservedTaskException += (s, args) =>
@@ -27,6 +29,7 @@ namespace ZStationStudio
             };
 
             base.OnStartup(e);
+            ApplicationThemeManager.Apply(ApplicationTheme.Dark, WindowBackdropType.Mica, true);
         }
 
         protected override void OnExit(ExitEventArgs e)

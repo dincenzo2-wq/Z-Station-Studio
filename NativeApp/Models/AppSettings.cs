@@ -40,6 +40,7 @@ namespace ZStationStudio.Models
         public bool AutoPreview { get; set; } = true;
         public string? CacheDirectory { get; set; }
         public string? CustomTagSyncFilePath { get; set; }
+        public string ThemeMode { get; set; } = "Dark";
     }
 
     public class CachedMediaEntry

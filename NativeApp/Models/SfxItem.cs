@@ -138,7 +138,7 @@ namespace ZStationStudio.Models
         public Visibility DesignIconVisibility => IsDesign ? Visibility.Visible : Visibility.Collapsed;
 
         public Visibility MediaTypeBadgeVisibility => (IsVideo || IsImage || IsDesign) ? Visibility.Visible : Visibility.Collapsed;
-        public string MediaTypeBadgeText => IsVideo ? "🎬 VIDEO" : (IsImage ? "🖼 IMAGE" : (IsDesign ? "🎨 DESIGN" : string.Empty));
+        public string MediaTypeBadgeText => IsVideo ? "VIDEO" : (IsImage ? "IMAGE" : (IsDesign ? "DESIGN" : string.Empty));
         public Brush MediaTypeBadgeBackground => IsVideo
             ? _videoBadgeBg
             : (IsImage ? _imageBadgeBg : (IsDesign ? _designBadgeBg : Brushes.Transparent));

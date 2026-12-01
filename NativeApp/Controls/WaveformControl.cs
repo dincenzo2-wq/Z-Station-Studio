@@ -14,6 +14,7 @@ namespace ZStationStudio.Controls
         private double _outPosition;
         private bool _isDraggingRange;
         private Point _dragStartPoint;
+        private double? _hoverX;
 
         public event Action<double>? SeekRequested;
         public event Action<double, double>? RangeSelected;
@@ -57,26 +58,63 @@ namespace ZStationStudio.Controls
 
         public bool HasSelection => OutPosition > InPosition;
 
-        // Visual Brushes (Netflix Theme: Theater Black #141414, Signature Red #E50914, Neutral Unplayed #383838)
-        private static readonly Brush BgBrush = new SolidColorBrush(Color.FromRgb(0x14, 0x14, 0x14));
-        private static readonly Brush WaveformUnplayedBrush = new SolidColorBrush(Color.FromRgb(0x38, 0x38, 0x38)); // Flat neutral gray
-        private static readonly Brush WaveformPlayedBrush = new SolidColorBrush(Color.FromRgb(0xE5, 0x09, 0x14)); // Netflix Signature Red
-        private static readonly Brush SelectionOverlayBrush = new SolidColorBrush(Color.FromArgb(45, 0xE5, 0x09, 0x14)); // Subtle red selection tint
-        private static readonly Pen InPen = new(Brushes.White, 2.0); // Crisp white In marker
-        private static readonly Pen OutPen = new(new SolidColorBrush(Color.FromRgb(0xE5, 0x09, 0x14)), 2.0); // Netflix Red Out marker
-        private static readonly Pen PlayheadPen = new(Brushes.White, 2.0);
-        private static readonly Pen CenterLinePen = new(new SolidColorBrush(Color.FromArgb(25, 255, 255, 255)), 1.0);
+        private bool _isDarkTheme;
+        public bool IsDarkTheme
+        {
+            get => _isDarkTheme;
+            set
+            {
+                if (_isDarkTheme != value)
+                {
+                    _isDarkTheme = value;
+                    InvalidateVisual();
+                }
+            }
+        }
+
+        // Visual Brushes (WinUI 3 Light & Studio Dark)
+        private static readonly Brush LightBgBrush = new SolidColorBrush(Color.FromRgb(0xF4, 0xF6, 0xF9));
+        private static readonly Brush LightUnplayedBrush = new SolidColorBrush(Color.FromRgb(0xCB, 0xD5, 0xE1));
+        private static readonly Brush LightPlayedBrush = new SolidColorBrush(Color.FromRgb(0x00, 0x5F, 0xB8));
+        private static readonly Brush LightSelectionBrush = new SolidColorBrush(Color.FromArgb(42, 0x00, 0x5F, 0xB8));
+        private static readonly Pen LightInPen = new(new SolidColorBrush(Color.FromRgb(0x1E, 0x29, 0x3B)), 2.0);
+        private static readonly Pen LightOutPen = new(new SolidColorBrush(Color.FromRgb(0x00, 0x5F, 0xB8)), 2.0);
+        private static readonly Pen LightPlayheadPen = new(new SolidColorBrush(Color.FromRgb(0x0F, 0x17, 0x2A)), 2.0);
+        private static readonly Pen LightHoverLinePen = new(new SolidColorBrush(Color.FromArgb(110, 0x00, 0x5F, 0xB8)), 1.0);
+        private static readonly Brush LightHoverPillBg = new SolidColorBrush(Color.FromArgb(230, 0xFF, 0xFF, 0xFF));
+        private static readonly Pen LightCenterLinePen = new(new SolidColorBrush(Color.FromArgb(25, 0x00, 0x00, 0x00)), 1.0);
+
+        private static readonly Brush DarkBgBrush = new SolidColorBrush(Color.FromRgb(0x1C, 0x1C, 0x1C));
+        private static readonly Brush DarkUnplayedBrush = new SolidColorBrush(Color.FromArgb(0x45, 0xFF, 0xFF, 0xFF));
+        private static readonly Brush DarkPlayedBrush = new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF));
+        private static readonly Brush DarkSelectionBrush = new SolidColorBrush(Color.FromArgb(48, 0x60, 0xCD, 0xFF));
+        private static readonly Pen DarkInPen = new(new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF)), 2.0);
+        private static readonly Pen DarkOutPen = new(new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF)), 2.0);
+        private static readonly Pen DarkPlayheadPen = new(new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF)), 2.0);
+        private static readonly Pen DarkHoverLinePen = new(new SolidColorBrush(Color.FromArgb(130, 0x60, 0xCD, 0xFF)), 1.0);
+        private static readonly Brush DarkHoverPillBg = new SolidColorBrush(Color.FromArgb(230, 0x2C, 0x2C, 0x2C));
+        private static readonly Pen DarkCenterLinePen = new(new SolidColorBrush(Color.FromArgb(24, 0xFF, 0xFF, 0xFF)), 1.0);
+
+        private Brush BgBrush => _isDarkTheme ? DarkBgBrush : LightBgBrush;
+        private Brush WaveformUnplayedBrush => _isDarkTheme ? DarkUnplayedBrush : LightUnplayedBrush;
+        private Brush WaveformPlayedBrush => _isDarkTheme ? DarkPlayedBrush : LightPlayedBrush;
+        private Brush SelectionOverlayBrush => _isDarkTheme ? DarkSelectionBrush : LightSelectionBrush;
+        private Pen InPen => _isDarkTheme ? DarkInPen : LightInPen;
+        private Pen OutPen => _isDarkTheme ? DarkOutPen : LightOutPen;
+        private Pen PlayheadPen => _isDarkTheme ? DarkPlayheadPen : LightPlayheadPen;
+        private Pen HoverLinePen => _isDarkTheme ? DarkHoverLinePen : LightHoverLinePen;
+        private Brush HoverPillBg => _isDarkTheme ? DarkHoverPillBg : LightHoverPillBg;
+        private Pen CenterLinePen => _isDarkTheme ? DarkCenterLinePen : LightCenterLinePen;
 
         static WaveformControl()
         {
-            BgBrush.Freeze();
-            WaveformUnplayedBrush.Freeze();
-            WaveformPlayedBrush.Freeze();
-            SelectionOverlayBrush.Freeze();
-            InPen.Freeze();
-            OutPen.Freeze();
-            PlayheadPen.Freeze();
-            CenterLinePen.Freeze();
+            LightBgBrush.Freeze(); LightUnplayedBrush.Freeze(); LightPlayedBrush.Freeze(); LightSelectionBrush.Freeze();
+            LightInPen.Freeze(); LightOutPen.Freeze(); LightPlayheadPen.Freeze(); LightHoverLinePen.Freeze();
+            LightHoverPillBg.Freeze(); LightCenterLinePen.Freeze();
+
+            DarkBgBrush.Freeze(); DarkUnplayedBrush.Freeze(); DarkPlayedBrush.Freeze(); DarkSelectionBrush.Freeze();
+            DarkInPen.Freeze(); DarkOutPen.Freeze(); DarkPlayheadPen.Freeze(); DarkHoverLinePen.Freeze();
+            DarkHoverPillBg.Freeze(); DarkCenterLinePen.Freeze();
         }
 
         public WaveformControl()
@@ -86,6 +124,7 @@ namespace ZStationStudio.Controls
             MouseDown += OnMouseDown;
             MouseMove += OnMouseMove;
             MouseUp += OnMouseUp;
+            MouseLeave += OnMouseLeave;
         }
 
         private void OnMouseDown(object sender, MouseButtonEventArgs e)
@@ -109,9 +148,15 @@ namespace ZStationStudio.Controls
 
         private void OnMouseMove(object sender, MouseEventArgs e)
         {
+            Point current = e.GetPosition(this);
+            if (ActualWidth > 0 && Duration > 0)
+            {
+                _hoverX = Math.Clamp(current.X, 0, ActualWidth);
+                InvalidateVisual();
+            }
+
             if (IsMouseCaptured && Duration > 0)
             {
-                Point current = e.GetPosition(this);
                 double startSec = Math.Clamp((_dragStartPoint.X / ActualWidth) * Duration, 0, Duration);
                 double curSec = Math.Clamp((current.X / ActualWidth) * Duration, 0, Duration);
 
@@ -128,6 +173,15 @@ namespace ZStationStudio.Controls
                 {
                     SeekRequested?.Invoke(curSec);
                 }
+            }
+        }
+
+        private void OnMouseLeave(object sender, MouseEventArgs e)
+        {
+            if (_hoverX.HasValue)
+            {
+                _hoverX = null;
+                InvalidateVisual();
             }
         }
 
@@ -205,6 +259,36 @@ namespace ZStationStudio.Controls
                 figure.Segments.Add(new LineSegment(new Point(playheadX, 6), false));
                 triangle.Figures.Add(figure);
                 dc.DrawGeometry(Brushes.White, null, triangle);
+            }
+
+            // 5. Hover Cursor Line & Timestamp Pill
+            if (_hoverX.HasValue && _peaks != null && _peaks.Length > 0 && Duration > 0)
+            {
+                double hx = Math.Clamp(_hoverX.Value, 0, w);
+                dc.DrawLine(HoverLinePen, new Point(hx, 0), new Point(hx, h));
+
+                double hoverSec = (hx / w) * Duration;
+                var ts = TimeSpan.FromSeconds(hoverSec);
+                string timeLabel = ts.TotalHours >= 1
+                    ? ts.ToString(@"h\:mm\:ss\.f")
+                    : ts.ToString(@"mm\:ss\.f");
+
+                var ft = new FormattedText(
+                    timeLabel,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    FlowDirection.LeftToRight,
+                    new Typeface("Consolas"),
+                    10.5,
+                    Brushes.White,
+                    VisualTreeHelper.GetDpi(this).PixelsPerDip);
+
+                double pillW = ft.Width + 10;
+                double pillH = ft.Height + 4;
+                double pillX = (hx + pillW + 8 <= w) ? hx + 6 : Math.Max(2, hx - pillW - 6);
+                double pillY = h - pillH - 4;
+
+                dc.DrawRoundedRectangle(HoverPillBg, null, new Rect(pillX, pillY, pillW, pillH), 3, 3);
+                dc.DrawText(ft, new Point(pillX + 5, pillY + 2));
             }
         }
 

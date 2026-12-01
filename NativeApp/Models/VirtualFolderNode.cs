@@ -9,9 +9,16 @@ namespace ZStationStudio.Models
     public enum FolderDropPosition
     {
         None,
-        Above,
+        Before,
         Inside,
-        Below
+        After
+    }
+
+    public enum BinDropPosition
+    {
+        Inside,
+        Before,
+        After
     }
 
     public class VirtualFolderNode : INotifyPropertyChanged
@@ -165,27 +172,53 @@ namespace ZStationStudio.Models
                 {
                     _dropPosition = value;
                     OnPropertyChanged();
-                    OnPropertyChanged(nameof(IsDropAbove));
+                    OnPropertyChanged(nameof(IsDropBefore));
                     OnPropertyChanged(nameof(IsDropInside));
-                    OnPropertyChanged(nameof(IsDropBelow));
-                    OnPropertyChanged(nameof(IsDropTarget));
+                    OnPropertyChanged(nameof(IsDropAfter));
+                    IsDropTarget = value != FolderDropPosition.None;
                 }
             }
         }
 
-        public bool IsDropAbove => _dropPosition == FolderDropPosition.Above;
         public bool IsDropInside => _dropPosition == FolderDropPosition.Inside;
-        public bool IsDropBelow => _dropPosition == FolderDropPosition.Below;
 
         private bool _isDropTarget;
         public bool IsDropTarget
         {
-            get => _isDropTarget || IsDropInside;
+            get => _isDropTarget;
             set
             {
                 if (_isDropTarget != value)
                 {
                     _isDropTarget = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        private bool _isDropBefore;
+        public bool IsDropBefore
+        {
+            get => _isDropBefore;
+            set
+            {
+                if (_isDropBefore != value)
+                {
+                    _isDropBefore = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        private bool _isDropAfter;
+        public bool IsDropAfter
+        {
+            get => _isDropAfter;
+            set
+            {
+                if (_isDropAfter != value)
+                {
+                    _isDropAfter = value;
                     OnPropertyChanged();
                 }
             }

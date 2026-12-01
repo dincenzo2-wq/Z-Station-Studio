@@ -115,9 +115,6 @@ namespace ZStationStudio.Services
             }
             catch { }
 
-            string localSync = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "sfx-settings-sync.json");
-            if (File.Exists(localSync)) return localSync;
-
             if (File.Exists(OwnerMasterSyncFile))
             {
                 return OwnerMasterSyncFile;
@@ -127,6 +124,9 @@ namespace ZStationStudio.Services
             {
                 return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "UserData", "sfx-settings-sync.json");
             }
+
+            string localSync = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "sfx-settings-sync.json");
+            if (File.Exists(localSync)) return localSync;
 
             string[] candidatePaths = new[]
             {
@@ -403,6 +403,7 @@ namespace ZStationStudio.Services
             if (string.IsNullOrEmpty(norm) || Settings.DeletedFolderPaths == null || Settings.DeletedFolderPaths.Count == 0)
                 return false;
 
+            int bestDeletedLen = -1;
             foreach (var dp in Settings.DeletedFolderPaths)
             {
                 string normDp = NormalizePath(dp);
@@ -410,10 +411,33 @@ namespace ZStationStudio.Services
                 if (norm.Equals(normDp, StringComparison.OrdinalIgnoreCase) ||
                     norm.StartsWith(normDp + "\\", StringComparison.OrdinalIgnoreCase))
                 {
-                    return true;
+                    if (normDp.Length > bestDeletedLen)
+                    {
+                        bestDeletedLen = normDp.Length;
+                    }
                 }
             }
-            return false;
+
+            if (bestDeletedLen < 0) return false;
+
+            // Longest-match protection: if an active VirtualFolder still has a LinkedPath
+            // deeper than the deleted wrapper folder path, that moved Bin and its files stay active.
+            if (Settings.VirtualFolders != null)
+            {
+                foreach (var vf in Settings.VirtualFolders)
+                {
+                    if (string.IsNullOrWhiteSpace(vf.LinkedPath)) continue;
+                    string normLink = NormalizePath(vf.LinkedPath);
+                    if (normLink.Length > bestDeletedLen &&
+                        (norm.Equals(normLink, StringComparison.OrdinalIgnoreCase) ||
+                         norm.StartsWith(normLink + "\\", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
         }
 
         public async Task<List<SfxItem>> LoadDataAsync()
@@ -478,42 +502,16 @@ namespace ZStationStudio.Services
                                 double dur = f.TryGetProperty("duration", out var dEl) && dEl.ValueKind == JsonValueKind.Number ? dEl.GetDouble() : 0;
                                 long size = f.TryGetProperty("size", out var sEl) && sEl.ValueKind == JsonValueKind.Number ? sEl.GetInt64() : 0;
 
-                                DateTime? birthDate = null;
-                                if (f.TryGetProperty("birthtimeMs", out var btEl) && btEl.ValueKind == JsonValueKind.Number)
-                                {
-                                    try
-                                    {
-                                        double ms = btEl.GetDouble();
-                                        if (ms > 0)
-                                        {
-                                            birthDate = DateTimeOffset.FromUnixTimeMilliseconds((long)ms).LocalDateTime;
-                                        }
-                                    }
-                                    catch { }
-                                }
-                                if (!birthDate.HasValue && f.TryGetProperty("mtimeMs", out var mtEl) && mtEl.ValueKind == JsonValueKind.Number)
-                                {
-                                    try
-                                    {
-                                        double ms = mtEl.GetDouble();
-                                        if (ms > 0)
-                                        {
-                                            birthDate = DateTimeOffset.FromUnixTimeMilliseconds((long)ms).LocalDateTime;
-                                        }
-                                    }
-                                    catch { }
-                                }
-
                                 if (!cachedMeta.ContainsKey(norm) || (dur > 0 && cachedMeta[norm].Duration <= 0))
                                 {
-                                    cachedMeta[norm] = (dur, size, rel, birthDate);
+                                    cachedMeta[norm] = (dur, size, rel, null);
                                 }
 
                                 // Only load directly from oldIndexPath if user has no VirtualFolders configured yet
                                 if (Settings.VirtualFolders.Count == 0 && !IsPathInDeletedFolders(path) && File.Exists(path) && !itemsMap.ContainsKey(norm))
                                 {
                                     var tags = GetTagsForFile(path, fn);
-                                    var item = CreateSfxItemFast(path, tags, dur, size, rel, birthDate);
+                                    var item = CreateSfxItemFast(path, tags, dur, size, rel, null);
                                     items.Add(item);
                                     itemsMap[norm] = item;
                                 }
@@ -1047,6 +1045,8 @@ namespace ZStationStudio.Services
             public DateTime LastModified { get; set; }
             public int UniqueTagCount { get; set; }
             public int TaggedFileCount { get; set; }
+            public int TotalImportedFiles { get; set; }
+            public int UntaggedFileCount { get; set; }
             public int BinCount { get; set; }
             public int BackupFileCount { get; set; }
         }
@@ -1054,12 +1054,31 @@ namespace ZStationStudio.Services
         public TagFileStatusInfo GetTagFileStats(IEnumerable<SfxItem>? allFiles = null)
         {
             string syncPath = DropboxSyncFile;
+
+            int totalFiles = 0;
+            if (Settings.VirtualFolders != null && Settings.VirtualFolders.Count > 0)
+            {
+                totalFiles = Settings.VirtualFolders
+                    .SelectMany(vf => vf.Files)
+                    .Where(f => !string.IsNullOrWhiteSpace(f))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Count();
+            }
+            if (totalFiles == 0 && allFiles != null)
+            {
+                totalFiles = allFiles.Count();
+            }
+
+            int taggedCount = _fastTagsByNormPath.Count > 0 ? _fastTagsByNormPath.Count : (Settings.Tags?.Count ?? 0);
+
             var info = new TagFileStatusInfo
             {
                 FilePath = syncPath,
                 Exists = File.Exists(syncPath),
                 UniqueTagCount = GetAllUniqueTags(allFiles ?? Enumerable.Empty<SfxItem>()).Count,
-                TaggedFileCount = _fastTagsByNormPath.Count > 0 ? _fastTagsByNormPath.Count : (Settings.Tags?.Count ?? 0),
+                TaggedFileCount = taggedCount,
+                TotalImportedFiles = totalFiles,
+                UntaggedFileCount = Math.Max(0, totalFiles - taggedCount),
                 BinCount = Settings.VirtualFolders?.Count ?? 0
             };
 
@@ -1706,10 +1725,8 @@ namespace ZStationStudio.Services
 
             var roots = new List<VirtualFolderNode>();
 
-            foreach (var vf in Settings.VirtualFolders)
+            foreach (var node in nodes.Values)
             {
-                if (string.IsNullOrWhiteSpace(vf.Id) || !nodes.TryGetValue(vf.Id, out var node)) continue;
-
                 if (string.IsNullOrEmpty(node.ParentId) || !nodes.TryGetValue(node.ParentId, out var parent))
                 {
                     roots.Add(node);
@@ -1880,34 +1897,40 @@ namespace ZStationStudio.Services
 
             Settings.VirtualFolders.RemoveAll(f => toDelete.Contains(f.Id));
 
-            // Remove any deleted child files that might have been duplicated in remaining parent folders
+            // Remove any deleted child files that might have been duplicated in remaining parent folders,
+            // while preserving files inside any surviving Bin whose own LinkedPath protects them.
+            var remainingFilesNorm = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var remainingVf in Settings.VirtualFolders)
             {
                 if (remainingVf.Files != null && remainingVf.Files.Count > 0)
                 {
+                    string? remLinkNorm = !string.IsNullOrWhiteSpace(remainingVf.LinkedPath)
+                        ? NormalizePath(remainingVf.LinkedPath)
+                        : null;
+
                     remainingVf.Files.RemoveAll(fp =>
                     {
                         string nf = NormalizePath(fp);
+                        if (!string.IsNullOrEmpty(remLinkNorm) &&
+                            (nf.Equals(remLinkNorm, StringComparison.OrdinalIgnoreCase) ||
+                             nf.StartsWith(remLinkNorm + "\\", StringComparison.OrdinalIgnoreCase)) &&
+                            !IsPathInDeletedFolders(fp))
+                        {
+                            return false;
+                        }
                         return deletedFilesNorm.Contains(nf) || IsPathInDeletedFolders(fp);
                     });
+
+                    foreach (var fp in remainingVf.Files)
+                    {
+                        string nf = NormalizePath(fp);
+                        if (!string.IsNullOrEmpty(nf)) remainingFilesNorm.Add(nf);
+                    }
                 }
             }
 
             if (allFiles != null)
             {
-                var remainingFilesNorm = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                foreach (var remainingVf in Settings.VirtualFolders)
-                {
-                    foreach (var fp in remainingVf.Files)
-                    {
-                        string nf = NormalizePath(fp);
-                        if (!string.IsNullOrEmpty(nf))
-                        {
-                            remainingFilesNorm.Add(nf);
-                        }
-                    }
-                }
-
                 lock (allFiles)
                 {
                     allFiles.RemoveAll(item =>
@@ -1963,216 +1986,28 @@ namespace ZStationStudio.Services
             }
 
             vf.ParentId = string.IsNullOrWhiteSpace(newParentId) ? null : newParentId;
-            await SaveSettingsAsync();
-            return true;
-        }
 
-        public VirtualFolder GetRootAncestor(VirtualFolder vf)
-        {
-            var cur = vf;
-            var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            while (!string.IsNullOrEmpty(cur.ParentId) && visited.Add(cur.Id))
+            // Preserve LinkedPath untouched (virtual hierarchy move only) and ensure
+            // no exact/child blacklist entry blocks this moved Bin or its descendants from syncing.
+            if (Settings.DeletedFolderPaths != null && Settings.DeletedFolderPaths.Count > 0)
             {
-                var parent = Settings.VirtualFolders.FirstOrDefault(f => f.Id.Equals(cur.ParentId, StringComparison.OrdinalIgnoreCase));
-                if (parent == null) break;
-                cur = parent;
-            }
-            return cur;
-        }
+                var movedLinks = Settings.VirtualFolders
+                    .Where(f => f.Id.Equals(folderId, StringComparison.OrdinalIgnoreCase) || IsDescendantOf(f.Id, folderId))
+                    .Select(f => NormalizePath(f.LinkedPath))
+                    .Where(p => !string.IsNullOrEmpty(p))
+                    .ToList();
 
-        public async Task<bool> MoveOrReorderVirtualFolderAsync(
-            string draggedId,
-            string targetId,
-            FolderDropPosition position,
-            bool forceRootLevel = false)
-        {
-            if (string.IsNullOrWhiteSpace(draggedId) || string.IsNullOrWhiteSpace(targetId)) return false;
-            if (draggedId.Equals(targetId, StringComparison.OrdinalIgnoreCase)) return false;
-
-            var draggedVf = Settings.VirtualFolders.FirstOrDefault(f => f.Id.Equals(draggedId, StringComparison.OrdinalIgnoreCase));
-            var targetVf = Settings.VirtualFolders.FirstOrDefault(f => f.Id.Equals(targetId, StringComparison.OrdinalIgnoreCase));
-            if (draggedVf == null || targetVf == null) return false;
-
-            // Prevent cycles: target cannot be a descendant of dragged
-            if (IsDescendantOf(targetId, draggedId)) return false;
-
-            // Collect dragged folder and all its descendants to move together
-            var itemsToMove = new List<VirtualFolder> { draggedVf };
-            var movedDescendantIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            void CollectDescendants(string pId)
-            {
-                var children = Settings.VirtualFolders.Where(f => string.Equals(f.ParentId, pId, StringComparison.OrdinalIgnoreCase)).ToList();
-                foreach (var c in children)
+                if (movedLinks.Count > 0)
                 {
-                    if (movedDescendantIds.Add(c.Id))
+                    Settings.DeletedFolderPaths.RemoveAll(dp =>
                     {
-                        itemsToMove.Add(c);
-                        CollectDescendants(c.Id);
-                    }
+                        string normDp = NormalizePath(dp);
+                        return movedLinks.Any(ml =>
+                            normDp.Equals(ml, StringComparison.OrdinalIgnoreCase) ||
+                            normDp.StartsWith(ml + "\\", StringComparison.OrdinalIgnoreCase));
+                    });
                 }
             }
-            CollectDescendants(draggedVf.Id);
-
-            // Remove from list first
-            Settings.VirtualFolders.RemoveAll(f => itemsToMove.Contains(f));
-
-            // If dragged item was already at root level, keep it at root level unless explicitly dropped INSIDE!
-            bool keepAtRoot = forceRootLevel || (string.IsNullOrEmpty(draggedVf.ParentId) && position != FolderDropPosition.Inside);
-
-            if (position == FolderDropPosition.Inside)
-            {
-                draggedVf.ParentId = targetVf.Id;
-                targetVf.IsOpen = true;
-
-                int targetIdx = Settings.VirtualFolders.IndexOf(targetVf);
-                if (targetIdx < 0)
-                {
-                    Settings.VirtualFolders.AddRange(itemsToMove);
-                }
-                else
-                {
-                    var targetSubtreeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                    void FindTargetDescendants(string pId)
-                    {
-                        foreach (var f in Settings.VirtualFolders)
-                        {
-                            if (string.Equals(f.ParentId, pId, StringComparison.OrdinalIgnoreCase) && targetSubtreeIds.Add(f.Id))
-                            {
-                                FindTargetDescendants(f.Id);
-                            }
-                        }
-                    }
-                    FindTargetDescendants(targetVf.Id);
-
-                    int lastTargetSubtreeIdx = targetIdx;
-                    for (int i = targetIdx + 1; i < Settings.VirtualFolders.Count; i++)
-                    {
-                        if (targetSubtreeIds.Contains(Settings.VirtualFolders[i].Id))
-                        {
-                            lastTargetSubtreeIdx = i;
-                        }
-                    }
-                    Settings.VirtualFolders.InsertRange(lastTargetSubtreeIdx + 1, itemsToMove);
-                }
-            }
-            else if (keepAtRoot)
-            {
-                draggedVf.ParentId = null; // Guarantee root level
-
-                var rootRef = GetRootAncestor(targetVf);
-                int rootIdx = Settings.VirtualFolders.IndexOf(rootRef);
-
-                if (rootIdx < 0)
-                {
-                    Settings.VirtualFolders.AddRange(itemsToMove);
-                }
-                else if (position == FolderDropPosition.Above)
-                {
-                    Settings.VirtualFolders.InsertRange(rootIdx, itemsToMove);
-                }
-                else // FolderDropPosition.Below
-                {
-                    var rootSubtreeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                    void FindRootDescendants(string pId)
-                    {
-                        foreach (var f in Settings.VirtualFolders)
-                        {
-                            if (string.Equals(f.ParentId, pId, StringComparison.OrdinalIgnoreCase) && rootSubtreeIds.Add(f.Id))
-                            {
-                                FindRootDescendants(f.Id);
-                            }
-                        }
-                    }
-                    FindRootDescendants(rootRef.Id);
-
-                    int lastRootSubtreeIdx = rootIdx;
-                    for (int i = rootIdx + 1; i < Settings.VirtualFolders.Count; i++)
-                    {
-                        if (rootSubtreeIds.Contains(Settings.VirtualFolders[i].Id))
-                        {
-                            lastRootSubtreeIdx = i;
-                        }
-                    }
-                    Settings.VirtualFolders.InsertRange(lastRootSubtreeIdx + 1, itemsToMove);
-                }
-            }
-            else if (position == FolderDropPosition.Above)
-            {
-                draggedVf.ParentId = targetVf.ParentId;
-                int targetIdx = Settings.VirtualFolders.IndexOf(targetVf);
-                if (targetIdx < 0)
-                {
-                    Settings.VirtualFolders.AddRange(itemsToMove);
-                }
-                else
-                {
-                    Settings.VirtualFolders.InsertRange(targetIdx, itemsToMove);
-                }
-            }
-            else // FolderDropPosition.Below
-            {
-                draggedVf.ParentId = targetVf.ParentId;
-                int targetIdx = Settings.VirtualFolders.IndexOf(targetVf);
-                if (targetIdx < 0)
-                {
-                    Settings.VirtualFolders.AddRange(itemsToMove);
-                }
-                else
-                {
-                    var targetSubtreeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                    void FindTargetDescendants(string pId)
-                    {
-                        foreach (var f in Settings.VirtualFolders)
-                        {
-                            if (string.Equals(f.ParentId, pId, StringComparison.OrdinalIgnoreCase) && targetSubtreeIds.Add(f.Id))
-                            {
-                                FindTargetDescendants(f.Id);
-                            }
-                        }
-                    }
-                    FindTargetDescendants(targetVf.Id);
-
-                    int lastTargetSubtreeIdx = targetIdx;
-                    for (int i = targetIdx + 1; i < Settings.VirtualFolders.Count; i++)
-                    {
-                        if (targetSubtreeIds.Contains(Settings.VirtualFolders[i].Id))
-                        {
-                            lastTargetSubtreeIdx = i;
-                        }
-                    }
-                    Settings.VirtualFolders.InsertRange(lastTargetSubtreeIdx + 1, itemsToMove);
-                }
-            }
-
-            await SaveSettingsAsync();
-            return true;
-        }
-
-        public async Task<bool> MoveToRootEndAsync(string folderId)
-        {
-            var draggedVf = Settings.VirtualFolders.FirstOrDefault(f => f.Id.Equals(folderId, StringComparison.OrdinalIgnoreCase));
-            if (draggedVf == null) return false;
-
-            draggedVf.ParentId = null;
-
-            var itemsToMove = new List<VirtualFolder> { draggedVf };
-            var movedDescendantIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            void CollectDescendants(string pId)
-            {
-                var children = Settings.VirtualFolders.Where(f => string.Equals(f.ParentId, pId, StringComparison.OrdinalIgnoreCase)).ToList();
-                foreach (var c in children)
-                {
-                    if (movedDescendantIds.Add(c.Id))
-                    {
-                        itemsToMove.Add(c);
-                        CollectDescendants(c.Id);
-                    }
-                }
-            }
-            CollectDescendants(draggedVf.Id);
-
-            Settings.VirtualFolders.RemoveAll(f => itemsToMove.Contains(f));
-            Settings.VirtualFolders.AddRange(itemsToMove);
 
             await SaveSettingsAsync();
             return true;
@@ -2624,18 +2459,19 @@ namespace ZStationStudio.Services
                     }
                 }
 
-                var scannedPhysicalRoots = new List<string>();
+                var scannedRoots = new List<(string Id, string NormPath)>();
 
                 foreach (var vf in candidates)
                 {
                     string normDir = NormalizePath(vf.LinkedPath);
-                    bool alreadyCovered = scannedPhysicalRoots.Any(r =>
-                        normDir.Equals(r, StringComparison.OrdinalIgnoreCase) ||
-                        normDir.StartsWith(r + "\\", StringComparison.OrdinalIgnoreCase));
+                    bool alreadyCovered = scannedRoots.Any(r =>
+                        IsDescendantOf(vf.Id, r.Id) &&
+                        (normDir.Equals(r.NormPath, StringComparison.OrdinalIgnoreCase) ||
+                         normDir.StartsWith(r.NormPath + "\\", StringComparison.OrdinalIgnoreCase)));
 
                     if (alreadyCovered) continue;
 
-                    scannedPhysicalRoots.Add(normDir);
+                    scannedRoots.Add((vf.Id, normDir));
                     var res = SyncSingleLinkedFolderCore(vf, allFiles, allFilesMap);
                     totalAdded += res.AddedFiles;
                     totalRemoved += res.RemovedFiles;
@@ -2694,13 +2530,25 @@ namespace ZStationStudio.Services
             var allExistingInSubtree = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var linkedDirToFolder = new Dictionary<string, VirtualFolder>(StringComparer.OrdinalIgnoreCase);
 
+            // Include ALL linked Bins globally (sorted deepest path first) so moved child Bins
+            // never get duplicated or pushed back through deleted wrapper folders.
+            var allLinkedBinsDesc = Settings.VirtualFolders
+                .Where(f => !string.IsNullOrWhiteSpace(f.LinkedPath))
+                .Select(f => (Folder: f, NormPath: NormalizePath(f.LinkedPath)))
+                .Where(x => !string.IsNullOrEmpty(x.NormPath))
+                .OrderByDescending(x => x.NormPath.Length)
+                .ToList();
+
+            foreach (var entry in allLinkedBinsDesc)
+            {
+                if (!linkedDirToFolder.ContainsKey(entry.NormPath))
+                {
+                    linkedDirToFolder[entry.NormPath] = entry.Folder;
+                }
+            }
+
             foreach (var vf in subtreeFolders)
             {
-                if (!string.IsNullOrWhiteSpace(vf.LinkedPath))
-                {
-                    linkedDirToFolder[NormalizePath(vf.LinkedPath)] = vf;
-                }
-
                 if (!string.IsNullOrWhiteSpace(vf.LinkedPath) && Directory.Exists(vf.LinkedPath))
                 {
                     int before = vf.Files.Count;
@@ -2766,6 +2614,22 @@ namespace ZStationStudio.Services
                 string normFile = NormalizePath(filePath);
                 if (string.IsNullOrEmpty(normFile)) continue;
 
+                string fileDir = Path.GetDirectoryName(filePath) ?? rootDir;
+                string normFileDir = NormalizePath(fileDir);
+
+                if (IsPathInDeletedFolders(fileDir)) continue;
+
+                // Resolve the deepest existing linked Bin that owns this file's directory
+                var ownerMatch = allLinkedBinsDesc.FirstOrDefault(x =>
+                    normFileDir.Equals(x.NormPath, StringComparison.OrdinalIgnoreCase) ||
+                    normFileDir.StartsWith(x.NormPath + "\\", StringComparison.OrdinalIgnoreCase));
+
+                // If a child Bin was moved outside rootVf's virtual subtree, let that Bin own its own files
+                if (ownerMatch.Folder != null && !subtreeIds.Contains(ownerMatch.Folder.Id))
+                {
+                    continue;
+                }
+
                 // Ensure file is in global _allFiles list
                 if (!allFilesMap.ContainsKey(normFile))
                 {
@@ -2785,26 +2649,23 @@ namespace ZStationStudio.Services
                 // If already in rootVf or any of its sub-bins, skip
                 if (allExistingInSubtree.Contains(normFile)) continue;
 
-                // New file discovered on disk! Place into matching sub-bin or rootVf
-                string fileDir = Path.GetDirectoryName(filePath) ?? rootDir;
-                string normFileDir = NormalizePath(fileDir);
+                VirtualFolder startBin = ownerMatch.Folder ?? rootVf;
+                string startPhys = startBin.LinkedPath ?? rootDir;
+                string normStartPhys = NormalizePath(startPhys);
+                VirtualFolder? targetBin = startBin;
 
-                if (IsPathInDeletedFolders(fileDir)) continue;
-
-                VirtualFolder? targetBin = rootVf;
-
-                if (linkedDirToFolder.TryGetValue(normFileDir, out var exactBin))
+                if (linkedDirToFolder.TryGetValue(normFileDir, out var exactBin) && subtreeIds.Contains(exactBin.Id))
                 {
                     targetBin = exactBin;
                 }
-                else if (!normFileDir.Equals(normRootDir, StringComparison.OrdinalIgnoreCase) &&
-                         normFileDir.StartsWith(normRootDir + "\\", StringComparison.OrdinalIgnoreCase))
+                else if (!normFileDir.Equals(normStartPhys, StringComparison.OrdinalIgnoreCase) &&
+                         normFileDir.StartsWith(normStartPhys + "\\", StringComparison.OrdinalIgnoreCase))
                 {
-                    string relDir = Path.GetRelativePath(rootDir, fileDir);
+                    string relDir = Path.GetRelativePath(startPhys, fileDir);
                     string[] parts = relDir.Split(new[] { '\\', '/' }, StringSplitOptions.RemoveEmptyEntries);
 
-                    VirtualFolder currentParent = rootVf;
-                    string currentPhys = rootDir;
+                    VirtualFolder currentParent = startBin;
+                    string currentPhys = startPhys;
                     bool skippedSubtree = false;
 
                     foreach (var part in parts)
@@ -2839,6 +2700,8 @@ namespace ZStationStudio.Services
                                 subtreeIds.Add(childVf.Id);
                                 newSubBins++;
                                 linkedDirToFolder[normCurPhys] = childVf;
+                                allLinkedBinsDesc.Add((childVf, normCurPhys));
+                                allLinkedBinsDesc.Sort((a, b) => b.NormPath.Length.CompareTo(a.NormPath.Length));
                             }
                             else if (string.IsNullOrWhiteSpace(childVf.LinkedPath))
                             {
@@ -2868,6 +2731,225 @@ namespace ZStationStudio.Services
             }
 
             return (addedFiles, removedFiles, newSubBins);
+        }
+
+
+        public int GetTaggedCountFromDictionary(string tag)
+        {
+            if (string.IsNullOrWhiteSpace(tag)) return 0;
+            string normTag = SearchNormalizer.Normalize(tag);
+            int count = 0;
+            if (_fastTagsByNormPath != null && _fastTagsByNormPath.Count > 0)
+            {
+                foreach (var tagList in _fastTagsByNormPath.Values)
+                {
+                    if (tagList.Any(t => SearchNormalizer.Normalize(t) == normTag))
+                        count++;
+                }
+            }
+            else if (Settings.Tags != null)
+            {
+                foreach (var tagList in Settings.Tags.Values)
+                {
+                    if (tagList != null && tagList.Any(t => SearchNormalizer.Normalize(t) == normTag))
+                        count++;
+                }
+            }
+            return count;
+        }
+
+        public bool SanitizeVirtualFolderHierarchy()
+        {
+            if (Settings.VirtualFolders == null || Settings.VirtualFolders.Count == 0)
+                return false;
+
+            bool changed = false;
+            var map = new Dictionary<string, VirtualFolder>(StringComparer.OrdinalIgnoreCase);
+            foreach (var vf in Settings.VirtualFolders)
+            {
+                if (!string.IsNullOrWhiteSpace(vf.Id) && !map.ContainsKey(vf.Id))
+                {
+                    map[vf.Id] = vf;
+                }
+            }
+
+            foreach (var vf in Settings.VirtualFolders)
+            {
+                if (string.IsNullOrWhiteSpace(vf.ParentId)) continue;
+
+                // 1. Self-parent check
+                if (vf.ParentId.Equals(vf.Id, StringComparison.OrdinalIgnoreCase))
+                {
+                    vf.ParentId = null;
+                    changed = true;
+                    continue;
+                }
+
+                // 2. Parent must exist
+                if (!map.ContainsKey(vf.ParentId))
+                {
+                    vf.ParentId = null;
+                    changed = true;
+                    continue;
+                }
+
+                // 3. Cycle detection
+                var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { vf.Id };
+                string? currParentId = vf.ParentId;
+                bool hasCycle = false;
+                int guard = 0;
+
+                while (!string.IsNullOrEmpty(currParentId) && guard++ < 64)
+                {
+                    if (visited.Contains(currParentId))
+                    {
+                        hasCycle = true;
+                        break;
+                    }
+                    visited.Add(currParentId);
+                    if (map.TryGetValue(currParentId, out var parentVf))
+                    {
+                        currParentId = parentVf.ParentId;
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+
+                if (hasCycle)
+                {
+                    vf.ParentId = null;
+                    changed = true;
+                }
+            }
+
+            return changed;
+        }
+
+        public async Task<bool> ReorderVirtualFolderAsync(string draggedId, string targetId, FolderDropPosition position)
+        {
+            if (string.IsNullOrWhiteSpace(draggedId) || string.IsNullOrWhiteSpace(targetId)) return false;
+            if (draggedId.Equals(targetId, StringComparison.OrdinalIgnoreCase)) return false;
+
+            lock (Settings.VirtualFolders)
+            {
+                var draggedVf = Settings.VirtualFolders.FirstOrDefault(f => f.Id.Equals(draggedId, StringComparison.OrdinalIgnoreCase));
+                var targetVf = Settings.VirtualFolders.FirstOrDefault(f => f.Id.Equals(targetId, StringComparison.OrdinalIgnoreCase));
+                if (draggedVf == null || targetVf == null) return false;
+
+                if (position == FolderDropPosition.Inside)
+                {
+                    if (IsDescendantOf(targetId, draggedId)) return false;
+                    draggedVf.ParentId = targetId;
+                }
+                else
+                {
+                    draggedVf.ParentId = targetVf.ParentId;
+                    Settings.VirtualFolders.Remove(draggedVf);
+                    int targetIdx = Settings.VirtualFolders.IndexOf(targetVf);
+                    if (targetIdx >= 0)
+                    {
+                        int insertIdx = position == FolderDropPosition.After ? targetIdx + 1 : targetIdx;
+                        if (insertIdx > Settings.VirtualFolders.Count) insertIdx = Settings.VirtualFolders.Count;
+                        Settings.VirtualFolders.Insert(insertIdx, draggedVf);
+                    }
+                    else
+                    {
+                        Settings.VirtualFolders.Add(draggedVf);
+                    }
+                }
+            }
+
+            await SaveSettingsAsync();
+            return true;
+        }
+
+
+        public static string ResolveExistingPath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path)) return string.Empty;
+            if (File.Exists(path)) return path;
+
+            if (path.Length >= 2 && path[1] == ':')
+            {
+                char drive = char.ToUpperInvariant(path[0]);
+                char altDrive = drive == 'F' ? 'V' : (drive == 'V' ? 'F' : drive);
+                string altPath = altDrive + path.Substring(1);
+                if (File.Exists(altPath)) return altPath;
+            }
+
+            return path;
+        }
+
+        public List<VirtualFolder> FindBinsContainingFile(string filePath)
+        {
+            var results = new List<VirtualFolder>();
+            if (string.IsNullOrWhiteSpace(filePath) || Settings.VirtualFolders == null || Settings.VirtualFolders.Count == 0)
+                return results;
+
+            var candidates = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            string norm = NormalizePath(filePath);
+            if (!string.IsNullOrEmpty(norm)) candidates.Add(norm);
+
+            string resolved = ResolveExistingPath(filePath);
+            if (!string.IsNullOrEmpty(resolved))
+            {
+                string normResolved = NormalizePath(resolved);
+                if (!string.IsNullOrEmpty(normResolved)) candidates.Add(normResolved);
+            }
+
+            // Cross-drive candidate variations (F: <-> V:)
+            if (filePath.Length >= 2 && filePath[1] == ':')
+            {
+                char d = char.ToUpperInvariant(filePath[0]);
+                if (d == 'F')
+                {
+                    candidates.Add(NormalizePath("V" + filePath.Substring(1)));
+                    candidates.Add(NormalizePath(filePath.Replace(@"F:\Business Dropbox\Tran Vinh_Tai Nguyen Dung Phim_Audio & Sound FX", @"V:_Tai Nguyen Dung Phim\Audio & SFX", StringComparison.OrdinalIgnoreCase)));
+                    candidates.Add(NormalizePath(filePath.Replace(@"F:\Business Dropbox\Tran Vinh_Tai Nguyen Dung Phim", @"V:_Tai Nguyen Dung Phim", StringComparison.OrdinalIgnoreCase)));
+                }
+                else if (d == 'V')
+                {
+                    candidates.Add(NormalizePath("F" + filePath.Substring(1)));
+                    candidates.Add(NormalizePath(filePath.Replace(@"V:_Tai Nguyen Dung Phim\Audio & SFX", @"F:\Business Dropbox\Tran Vinh_Tai Nguyen Dung Phim_Audio & Sound FX", StringComparison.OrdinalIgnoreCase)));
+                    candidates.Add(NormalizePath(filePath.Replace(@"V:_Tai Nguyen Dung Phim", @"F:\Business Dropbox\Tran Vinh_Tai Nguyen Dung Phim", StringComparison.OrdinalIgnoreCase)));
+                }
+            }
+
+            foreach (var vf in Settings.VirtualFolders)
+            {
+                if (vf.Files == null || vf.Files.Count == 0) continue;
+                bool match = vf.Files.Any(f =>
+                {
+                    string nf = NormalizePath(f);
+                    return candidates.Contains(nf);
+                });
+                if (match)
+                {
+                    results.Add(vf);
+                }
+            }
+
+            return results;
+        }
+
+        public string GetVirtualFolderBreadcrumb(string folderId)
+        {
+            if (string.IsNullOrWhiteSpace(folderId) || Settings.VirtualFolders == null) return string.Empty;
+            var parts = new List<string>();
+            var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            string? currId = folderId;
+            int guard = 0;
+            while (!string.IsNullOrEmpty(currId) && guard++ < 32 && visited.Add(currId))
+            {
+                var vf = Settings.VirtualFolders.FirstOrDefault(f => f.Id.Equals(currId, StringComparison.OrdinalIgnoreCase));
+                if (vf == null) break;
+                parts.Add(vf.Name);
+                currId = vf.ParentId;
+            }
+            parts.Reverse();
+            return string.Join(" / ", parts);
         }
 
         #endregion

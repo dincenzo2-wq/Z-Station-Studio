@@ -12,15 +12,21 @@ namespace ZStationStudio.Controls
     public enum ZDialogKind { Info, Success, Warning, Danger, Question, Error }
 
     /// <summary>
-    /// Netflix dark-styled dialog replacing the native Windows MessageBox
-    /// so confirmations/notifications match the Z-Station Studio UI.
+    /// WinUI 3 Light-styled dialog replacing the native Windows MessageBox
+    /// so confirmations/notifications match the Z-Station Studio Fluent UI.
     /// </summary>
     public class ZDialog : Window
     {
-        private static readonly Color BgColor = Color.FromRgb(0x1C, 0x1C, 0x1C);
-        private static readonly Color BorderColor = Color.FromRgb(0x33, 0x33, 0x33);
-        private static readonly Color Red = Color.FromRgb(0xE5, 0x09, 0x14);
-        private static readonly Color RedHover = Color.FromRgb(0xF4, 0x06, 0x12);
+        public static bool IsDarkTheme { get; set; } = true;
+
+        private static Color BgColor => IsDarkTheme ? Color.FromRgb(0x27, 0x27, 0x27) : Color.FromRgb(0xFF, 0xFF, 0xFF);
+        private static Color BorderColor => IsDarkTheme ? Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF) : Color.FromRgb(0xE2, 0xE5, 0xEA);
+        private static Color TitleColor => IsDarkTheme ? Color.FromRgb(0xFF, 0xFF, 0xFF) : Color.FromRgb(0x1A, 0x1A, 0x1A);
+        private static Color MsgColor => IsDarkTheme ? Color.FromArgb(0xC5, 0xFF, 0xFF, 0xFF) : Color.FromRgb(0x52, 0x58, 0x66);
+        private static readonly Color AccentBlue = Color.FromRgb(0x00, 0x5F, 0xB8);
+        private static readonly Color AccentBlueHover = Color.FromRgb(0x00, 0x52, 0xA3);
+        private static readonly Color Red = Color.FromRgb(0xC4, 0x2B, 0x1C);
+        private static readonly Color RedHover = Color.FromRgb(0xA8, 0x22, 0x15);
 
         // Lucide icon paths
         private const string IconAlert = "M 21.73,18 L 13.73,4 a 2,2 0 0,0 -3.48,0 L 2.25,18 A 2,2 0 0,0 4,21 h 16 a 2,2 0 0,0 1.73,-3 Z M 12,9 v 4 M 12,17 h 0.01";
@@ -51,17 +57,17 @@ namespace ZStationStudio.Controls
             else
             {
                 WindowStartupLocation = WindowStartupLocation.CenterScreen;
-                FontFamily = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Quicksand, Segoe UI");
+                FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI, sans-serif");
             }
 
             (string iconData, Color accent) = kind switch
             {
                 ZDialogKind.Danger => (IconTrash, Red),
-                ZDialogKind.Warning => (IconAlert, Color.FromRgb(0xF5, 0xA6, 0x23)),
-                ZDialogKind.Success => (IconCheck, Color.FromRgb(0x46, 0xD3, 0x69)),
-                ZDialogKind.Question => (IconHelp, Color.FromRgb(0xB3, 0xB3, 0xB3)),
+                ZDialogKind.Warning => (IconAlert, Color.FromRgb(0x9D, 0x5D, 0x00)),
+                ZDialogKind.Success => (IconCheck, Color.FromRgb(0x0F, 0x7B, 0x0F)),
+                ZDialogKind.Question => (IconHelp, AccentBlue),
                 ZDialogKind.Error => (IconX, Red),
-                _ => (IconInfo, Color.FromRgb(0xB3, 0xB3, 0xB3))
+                _ => (IconInfo, AccentBlue)
             };
 
             // ---- Header ----
@@ -93,8 +99,8 @@ namespace ZStationStudio.Controls
             {
                 Text = title,
                 FontSize = 16,
-                FontWeight = FontWeights.Bold,
-                Foreground = Brushes.White,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = new SolidColorBrush(TitleColor),
                 Margin = new Thickness(0, 0, 0, 6),
                 TextWrapping = TextWrapping.Wrap
             };
@@ -104,7 +110,7 @@ namespace ZStationStudio.Controls
                 Text = message,
                 FontSize = 13.5,
                 LineHeight = 20,
-                Foreground = new SolidColorBrush(Color.FromRgb(0xB3, 0xB3, 0xB3)),
+                Foreground = new SolidColorBrush(MsgColor),
                 TextWrapping = TextWrapping.Wrap,
                 MaxWidth = 340
             };
@@ -145,7 +151,7 @@ namespace ZStationStudio.Controls
                 Margin = new Thickness(24),
                 MinWidth = 380,
                 Child = body,
-                Effect = new DropShadowEffect { BlurRadius = 30, ShadowDepth = 0, Opacity = 0.85, Color = Colors.Black },
+                Effect = new DropShadowEffect { BlurRadius = 28, ShadowDepth = 6, Opacity = 0.22, Color = Colors.Black },
                 RenderTransformOrigin = new Point(0.5, 0.5),
                 RenderTransform = new ScaleTransform(0.96, 0.96),
                 Opacity = 0
@@ -168,70 +174,87 @@ namespace ZStationStudio.Controls
             PreviewKeyDown += (_, e) =>
             {
                 if (e.Key == Key.Escape) { Finish(cancelText == null); e.Handled = true; }
-                else if (e.Key == Key.Enter) { Finish(true); e.Handled = true; }
+                else if (e.Key == Key.Enter && Keyboard.FocusedElement is not Button) { Finish(true); e.Handled = true; }
             };
         }
 
-        private Border CreateButton(string text, bool primary, ZDialogKind kind, Action onClick)
+        private Button CreateButton(string text, bool primary, ZDialogKind kind, Action onClick)
         {
-            bool redPrimary = primary && (kind == ZDialogKind.Danger || kind == ZDialogKind.Warning || kind == ZDialogKind.Error || kind == ZDialogKind.Question);
-            bool neutralPrimary = primary && !redPrimary;
+            bool redPrimary = primary && (kind == ZDialogKind.Danger || kind == ZDialogKind.Error);
+            bool bluePrimary = primary && !redPrimary;
 
             Color bg, bgHover, border, borderHover, fg;
             if (redPrimary)
             {
                 bg = Red; bgHover = RedHover; border = Red; borderHover = RedHover; fg = Colors.White;
             }
-            else if (neutralPrimary)
+            else if (bluePrimary)
             {
-                bg = Colors.White; bgHover = Color.FromRgb(0xE0, 0xE0, 0xE0); border = Colors.White; borderHover = bgHover; fg = Color.FromRgb(0x14, 0x14, 0x14);
+                bg = AccentBlue; bgHover = AccentBlueHover; border = AccentBlue; borderHover = AccentBlueHover; fg = Colors.White;
             }
             else
             {
-                bg = Color.FromRgb(0x26, 0x26, 0x26); bgHover = Color.FromRgb(0x33, 0x33, 0x33);
-                border = Color.FromRgb(0x38, 0x38, 0x38); borderHover = Color.FromRgb(0x4D, 0x4D, 0x4D);
-                fg = Color.FromRgb(0xE5, 0xE5, 0xE5);
+                if (IsDarkTheme)
+                {
+                    bg = Color.FromRgb(0x34, 0x37, 0x3F); bgHover = Color.FromRgb(0x41, 0x45, 0x4F);
+                    border = Color.FromRgb(0x4A, 0x4F, 0x5A); borderHover = Color.FromRgb(0x64, 0x6A, 0x78);
+                    fg = Color.FromRgb(0xF3, 0xF4, 0xF6);
+                }
+                else
+                {
+                    bg = Color.FromRgb(0xF9, 0xF9, 0xF9); bgHover = Color.FromRgb(0xF0, 0xF2, 0xF5);
+                    border = Color.FromRgb(0xD1, 0xD5, 0xDB); borderHover = Color.FromRgb(0x9C, 0xA3, 0xAF);
+                    fg = Color.FromRgb(0x1A, 0x1A, 0x1A);
+                }
             }
 
             var bgBrush = new SolidColorBrush(bg);
             var borderBrush = new SolidColorBrush(border);
 
-            var btn = new Border
+            var template = new ControlTemplate(typeof(Button));
+            var borderFactory = new FrameworkElementFactory(typeof(Border));
+            borderFactory.Name = "BtnBorder";
+            borderFactory.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Control.BackgroundProperty));
+            borderFactory.SetValue(Border.BorderBrushProperty, new TemplateBindingExtension(Control.BorderBrushProperty));
+            borderFactory.SetValue(Border.BorderThicknessProperty, new TemplateBindingExtension(Control.BorderThicknessProperty));
+            borderFactory.SetValue(Border.CornerRadiusProperty, new CornerRadius(4));
+            borderFactory.SetValue(Border.PaddingProperty, new TemplateBindingExtension(Control.PaddingProperty));
+
+            var presenterFactory = new FrameworkElementFactory(typeof(ContentPresenter));
+            presenterFactory.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+            presenterFactory.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+            borderFactory.AppendChild(presenterFactory);
+            template.VisualTree = borderFactory;
+
+            var focusTrigger = new Trigger { Property = UIElement.IsKeyboardFocusedProperty, Value = true };
+            focusTrigger.Setters.Add(new Setter(Border.BorderBrushProperty, Brushes.White, "BtnBorder"));
+            focusTrigger.Setters.Add(new Setter(Border.BorderThicknessProperty, new Thickness(1.5), "BtnBorder"));
+            template.Triggers.Add(focusTrigger);
+
+            var btn = new Button
             {
+                Content = text,
                 Background = bgBrush,
                 BorderBrush = borderBrush,
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(4),
                 Padding = new Thickness(18, 7, 18, 7),
                 MinWidth = 84,
+                FontSize = 13,
+                FontWeight = primary ? FontWeights.Bold : FontWeights.SemiBold,
+                Foreground = new SolidColorBrush(fg),
                 Cursor = Cursors.Hand,
-                Child = new TextBlock
-                {
-                    Text = text,
-                    FontSize = 13,
-                    FontWeight = primary ? FontWeights.Bold : FontWeights.SemiBold,
-                    Foreground = new SolidColorBrush(fg),
-                    HorizontalAlignment = HorizontalAlignment.Center
-                }
+                Focusable = true,
+                IsTabStop = true,
+                FocusVisualStyle = null,
+                Template = template
             };
 
             btn.MouseEnter += (_, _) => { bgBrush.Color = bgHover; borderBrush.Color = borderHover; };
             btn.MouseLeave += (_, _) => { bgBrush.Color = bg; borderBrush.Color = border; };
-            // Handle MouseDown here so it never bubbles to the card's DragMove (which would swallow MouseUp)
-            btn.MouseLeftButtonDown += (_, e) =>
-            {
-                e.Handled = true;
-                btn.CaptureMouse();
-                bgBrush.Color = bg;
-            };
-            btn.MouseLeftButtonUp += (_, e) =>
-            {
-                e.Handled = true;
-                var p = e.GetPosition(btn);
-                bool inside = p.X >= 0 && p.Y >= 0 && p.X <= btn.ActualWidth && p.Y <= btn.ActualHeight;
-                btn.ReleaseMouseCapture();
-                if (inside) onClick();
-            };
+            // Stop DragMove on card from swallowing clicks
+            btn.PreviewMouseLeftButtonDown += (_, e) => { e.Handled = false; };
+            btn.MouseLeftButtonDown += (_, e) => { e.Handled = true; };
+            btn.Click += (_, _) => onClick();
             return btn;
         }
 

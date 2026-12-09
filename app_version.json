@@ -1,7 +1,7 @@
 {
-  "Version": "3.2.0",
-  "PublishedAt": "2026-12-09 17:15",
-  "ReleaseNotes": "• Tích hợp Trình tải nhạc Z-Station (Spotify, YouTube MP3/MP4, Artlist, Musicbed) đồng bộ giao diện Spotify Dark Studio.\n• Cài đặt tự động chỉ 1 bấm cho yt-dlp.exe, spotdl.exe & ffmpeg.exe vào Tools và tự động thêm nhạc tải về vào Bin đang chọn.\n• Tích hợp sẵn API Chrome Extension (127.0.0.1:5500).",
+  "Version": "3.2.1",
+  "PublishedAt": "2026-12-09 17:20",
+  "ReleaseNotes": "• Tăng độ tương phản chữ xám, cột thông số Media, thẻ Tag trong danh sách, TagStrip & Kho Tag (Quick Tag) sang tông Spotify Silver/White & xanh #1ed760 giúp đọc rõ nét trên nền tối.\n• Bao gồm toàn bộ tính năng Trình tải nhạc Z-Station (Spotify, YouTube MP3/MP4, Artlist, Musicbed) từ v3.2.0.",
   "PackageUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/Z-Station_Studio_Update.zip",
   "ManifestUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/version.json",
   "PackageSizeBytes": 0,

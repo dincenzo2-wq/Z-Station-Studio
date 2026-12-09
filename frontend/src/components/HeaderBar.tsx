@@ -58,14 +58,14 @@ export function HeaderBar({
                     <div className="min-w-0">
                         <h1 className="text-xl font-semibold tracking-tight truncate">{title}</h1>
                         {breadcrumb.length > 1 ? (
-                            <div className="flex items-center gap-1.5 text-small text-default-500 mt-0.5 truncate">
+                            <div className="flex items-center gap-1.5 text-small text-[#b3b3b3] mt-0.5 truncate">
                                 {breadcrumb.map((seg, idx) => (
                                     <span key={seg.id ?? 'root'} className="flex items-center gap-1.5">
-                                        {idx > 0 && <span className="text-default-400">/</span>}
+                                        {idx > 0 && <span className="text-[#8e8e8e]">/</span>}
                                         <button
                                             type="button"
                                             onClick={() => onSelectBreadcrumb(seg.id)}
-                                            className="hover:text-foreground transition-colors cursor-pointer truncate max-w-[160px]"
+                                            className="hover:text-white transition-colors cursor-pointer truncate max-w-[160px]"
                                         >
                                             {seg.name}
                                         </button>
@@ -73,7 +73,7 @@ export function HeaderBar({
                                 ))}
                             </div>
                         ) : (
-                            <p className="text-small text-default-500 mt-0.5 truncate">
+                            <p className="text-small text-[#b3b3b3] mt-0.5 truncate">
                                 Quản lý SFX, nhạc nền, video &amp; kéo thả trực tiếp vào DaVinci Resolve / Premiere.
                             </p>
                         )}

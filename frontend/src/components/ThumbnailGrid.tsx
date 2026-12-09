@@ -177,7 +177,7 @@ function ThumbnailCard({
                 <div className="text-[13px] font-semibold truncate text-foreground">
                     {item.fileName}
                 </div>
-                <div className="flex items-center justify-between gap-2 text-[11.5px] text-default-500">
+                <div className="flex items-center justify-between gap-2 text-[11.5px] text-[#b3b3b3]">
                     <span className="truncate">{item.folderName}</span>
                     <span className="tabular-nums shrink-0">{item.fileSizeText}</span>
                 </div>

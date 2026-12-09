@@ -124,7 +124,7 @@ export function MediaList({
             {/* Subfolders List Section (when viewing a folder/root with child bins & no items or subfolders present) */}
             {subfolders.length > 0 && items.length === 0 && (
                 <div className="flex-1 min-h-0 overflow-y-auto show-scrollbar p-4">
-                    <div className="grid grid-cols-[minmax(200px,1fr)_140px_100px_48px] items-center px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-default-400 border-b border-white/[0.06]">
+                    <div className="grid grid-cols-[minmax(200px,1fr)_140px_100px_48px] items-center px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-[#b3b3b3] border-b border-white/[0.06]">
                         <span>Tên thư mục</span>
                         <span>Thư mục con</span>
                         <span>Số file</span>
@@ -164,7 +164,7 @@ export function MediaList({
             {items.length > 0 && (
                 <>
                     {/* Column Headers */}
-                    <div className="grid grid-cols-[36px_minmax(220px,1fr)_150px_130px_76px_74px_76px] items-center gap-2 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-default-400 border-b border-white/[0.06] shrink-0">
+                    <div className="grid grid-cols-[36px_minmax(220px,1fr)_150px_130px_76px_74px_76px] items-center gap-2 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-[#b3b3b3] border-b border-white/[0.06] shrink-0">
                         <span />
                         <button
                             type="button"
@@ -283,37 +283,37 @@ export function MediaList({
                                                     key={tag}
                                                     size="sm"
                                                     variant="flat"
-                                                    className="h-5 text-[11px] bg-white/[0.06] text-default-400 shrink-0"
+                                                    className="h-5 text-[11px] font-medium bg-[#1ed760]/15 border border-[#1ed760]/30 text-[#4ade80] shrink-0"
                                                 >
                                                     {tag}
                                                 </Chip>
                                             ))}
                                             {item.tags.length > 2 && (
-                                                <span className="text-[11px] text-default-400 shrink-0">
+                                                <span className="text-[11px] font-medium text-[#4ade80] shrink-0">
                                                     +{item.tags.length - 2}
                                                 </span>
                                             )}
                                         </div>
 
-                                        <span className="text-xs text-default-500 truncate">
+                                        <span className="text-xs text-[#b3b3b3] truncate">
                                             {item.folderName}
                                         </span>
 
-                                        <span className="text-xs text-default-500 tabular-nums truncate">
+                                        <span className="text-xs text-[#b3b3b3] tabular-nums truncate">
                                             {item.createdDateText}
                                         </span>
 
-                                        <span className="text-xs text-default-400 tabular-nums">
+                                        <span className="text-xs text-[#cbcbcb] tabular-nums">
                                             {item.durationText}
                                         </span>
 
                                         <span>
-                                            <span className="inline-block px-1.5 py-0.5 text-[10.5px] font-semibold rounded bg-white/[0.07] text-default-500">
+                                            <span className="inline-block px-1.5 py-0.5 text-[10.5px] font-semibold rounded bg-[#282828] border border-white/10 text-[#e5e5e5]">
                                                 {item.extension}
                                             </span>
                                         </span>
 
-                                        <span className="text-xs text-default-500 tabular-nums text-right">
+                                        <span className="text-xs text-[#b3b3b3] tabular-nums text-right">
                                             {item.fileSizeText}
                                         </span>
                                     </div>

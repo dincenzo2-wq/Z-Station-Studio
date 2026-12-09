@@ -292,7 +292,7 @@ function BinTreeRow({
                     </span>
                 )}
 
-                <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-default-200/70 dark:bg-white/[0.08] text-default-500 tabular-nums shrink-0">
+                <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-default-200/70 dark:bg-white/[0.08] text-[#cbcbcb] tabular-nums shrink-0">
                     {count}
                 </span>
             </div>
@@ -568,7 +568,7 @@ export function Sidebar({
                         <IconTile icon={HardDriveIcon} tone="violet" size="xs" />
                         <span className="truncate">Quản lý Cache</span>
                     </span>
-                    <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-white/[0.07] text-default-500 tabular-nums shrink-0">
+                    <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-white/[0.07] text-[#cbcbcb] tabular-nums shrink-0">
                         {appState.cacheSizeText}
                     </span>
                 </button>
@@ -582,7 +582,7 @@ export function Sidebar({
                         <IconTile icon={GearIcon} tone="green" size="xs" />
                         <span className="truncate">Kiểm tra cập nhật</span>
                     </span>
-                    <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-white/[0.07] text-default-500 tabular-nums shrink-0">
+                    <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-white/[0.07] text-[#cbcbcb] tabular-nums shrink-0">
                         v{appState.version}
                     </span>
                 </button>

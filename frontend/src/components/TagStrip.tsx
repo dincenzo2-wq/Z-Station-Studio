@@ -52,7 +52,7 @@ export function TagStrip({
                             'h-7 min-w-0 px-3 text-xs font-semibold rounded-full transition-colors',
                             isAllActive
                                 ? 'bg-[#1ed760] text-black font-bold'
-                                : 'bg-[#1f1f1f] text-[#b3b3b3] hover:text-white hover:bg-[#282828]'
+                                : 'bg-[#242424] text-[#e5e5e5] border border-white/[0.08] hover:text-white hover:bg-[#2e2e2e]'
                         )}
                     >
                         Tất cả
@@ -66,7 +66,7 @@ export function TagStrip({
                             'h-7 min-w-0 px-3 text-xs font-semibold rounded-full transition-colors',
                             untaggedOnly
                                 ? 'bg-[#1ed760] text-black font-bold'
-                                : 'bg-[#1f1f1f] text-[#b3b3b3] hover:text-white hover:bg-[#282828]'
+                                : 'bg-[#242424] text-[#e5e5e5] border border-white/[0.08] hover:text-white hover:bg-[#2e2e2e]'
                         )}
                     >
                         Chưa tag ({untaggedCount})
@@ -85,7 +85,7 @@ export function TagStrip({
                                     'h-7 min-w-0 px-3 text-xs font-medium rounded-full transition-colors',
                                     active
                                         ? 'bg-[#1ed760] text-black font-bold'
-                                        : 'bg-[#1f1f1f] text-[#b3b3b3] hover:text-white hover:bg-[#282828]'
+                                        : 'bg-[#242424] text-[#e5e5e5] border border-white/[0.08] hover:text-white hover:bg-[#2e2e2e]'
                                 )}
                             >
                                 {tag.name}
@@ -99,7 +99,7 @@ export function TagStrip({
                         <Button
                             size="sm"
                             variant="flat"
-                            className="h-7 min-w-0 px-3 text-xs rounded-full bg-[#1f1f1f] text-[#b3b3b3] hover:text-white"
+                            className="h-7 min-w-0 px-3 text-xs rounded-full bg-[#242424] text-[#e5e5e5] border border-white/[0.08] hover:text-white hover:bg-[#2e2e2e]"
                             endContent={
                                 expanded ? (
                                     <AngleUpSmallIcon className="size-3.5" />
@@ -119,7 +119,9 @@ export function TagStrip({
                         color={tagLogicAnd ? 'default' : 'primary'}
                         className={cn(
                             'h-7 min-w-0 px-3 text-xs font-semibold rounded-full',
-                            tagLogicAnd ? 'bg-[#1f1f1f] text-[#b3b3b3] hover:text-white' : 'font-bold'
+                            tagLogicAnd
+                                ? 'bg-[#242424] text-[#e5e5e5] border border-white/[0.08] hover:text-white hover:bg-[#2e2e2e]'
+                                : 'font-bold'
                         )}
                         onPress={onToggleLogic}
                     >

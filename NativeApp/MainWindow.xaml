@@ -10,13 +10,13 @@
         Title="Z-Station Studio" Height="800" Width="1140"
         Icon="app.ico"
         MinWidth="880" MinHeight="620"
-        Background="Transparent"
+        Background="#111113"
         Foreground="{DynamicResource AppTextPrimary}"
         FontFamily="Segoe UI Variable Text, Segoe UI Variable, Segoe UI, system-ui, sans-serif"
         FontSize="14"
         WindowStartupLocation="CenterScreen"
         ExtendsContentIntoTitleBar="True"
-        WindowBackdropType="Mica"
+        WindowBackdropType="None"
         WindowCornerPreference="Round"
         Topmost="True"
         AllowDrop="True"
@@ -28,28 +28,43 @@
         <sys:Double x:Key="ThumbnailCardWidth">240</sys:Double>
         <sys:Double x:Key="ThumbnailCardImageHeight">135</sys:Double>
 
-        <!-- Official Microsoft Fluent 2 Dark Design Tokens -->
-        <SolidColorBrush x:Key="AppTextPrimary" Color="#FFFFFFFF"/>
-        <SolidColorBrush x:Key="AppTextSecondary" Color="#D6FFFFFF"/>
-        <SolidColorBrush x:Key="AppTextMuted" Color="#A3FFFFFF"/>
-        <SolidColorBrush x:Key="AppSurfaceHeader" Color="#00000000"/>
-        <SolidColorBrush x:Key="AppSurfacePane" Color="#00000000"/>
-        <SolidColorBrush x:Key="AppSurfaceToolbar" Color="#0DFFFFFF"/>
-        <SolidColorBrush x:Key="AppSurfaceElevated" Color="#47202020"/>
-        <SolidColorBrush x:Key="AppSurfaceCard" Color="#0DFFFFFF"/>
-        <SolidColorBrush x:Key="AppSurfaceCardHover" Color="#15FFFFFF"/>
-        <SolidColorBrush x:Key="AppSurfaceSubtle" Color="#0FFFFFFF"/>
-        <SolidColorBrush x:Key="AppBorderSubtle" Color="#14FFFFFF"/>
-        <SolidColorBrush x:Key="AppControlBg" Color="#0FFFFFFF"/>
-        <SolidColorBrush x:Key="AppControlHover" Color="#16FFFFFF"/>
-        <SolidColorBrush x:Key="AppControlPressed" Color="#08FFFFFF"/>
-        <SolidColorBrush x:Key="AppAccentBrush" Color="#60CDFF"/>
-        <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#99EBFF"/>
-        <SolidColorBrush x:Key="AppAccentTintedBg" Color="#2660CDFF"/>
-        <SolidColorBrush x:Key="AppAccentTintedBorder" Color="#5560CDFF"/>
-        <SolidColorBrush x:Key="AppMenuBg" Color="#2C2C2C"/>
-        <SolidColorBrush x:Key="AppModalBg" Color="#272727"/>
-        <SolidColorBrush x:Key="AppSmokeBackdrop" Color="#4D000000"/>
+        <!-- Neutral Graphite Design Tokens (Linear / Raycast / Eagle inspired) -->
+        <SolidColorBrush x:Key="AppTextPrimary" Color="#FFF4F4F5"/>
+        <SolidColorBrush x:Key="AppTextSecondary" Color="#FFA1A1AA"/>
+        <SolidColorBrush x:Key="AppTextMuted" Color="#FF8E8E98"/>
+        <SolidColorBrush x:Key="AppSurfaceHeader" Color="#FF111113"/>
+        <SolidColorBrush x:Key="AppSurfacePane" Color="#FF18181B"/>
+        <SolidColorBrush x:Key="AppSurfaceToolbar" Color="#FF18181B"/>
+        <SolidColorBrush x:Key="AppSurfaceElevated" Color="#FF18181B"/>
+        <SolidColorBrush x:Key="AppSurfaceCard" Color="#FF18181B"/>
+        <SolidColorBrush x:Key="AppSurfaceCardHover" Color="#FF222226"/>
+        <SolidColorBrush x:Key="AppSurfaceSubtle" Color="#FF222226"/>
+        <SolidColorBrush x:Key="AppBorderSubtle" Color="#FF27272A"/>
+        <SolidColorBrush x:Key="AppControlBg" Color="#FF1E1E22"/>
+        <SolidColorBrush x:Key="AppControlHover" Color="#FF27272C"/>
+        <SolidColorBrush x:Key="AppControlPressed" Color="#FF141417"/>
+        <SolidColorBrush x:Key="AppAccentBrush" Color="#FFF4F4F5"/>
+        <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#FFFFFFFF"/>
+        <SolidColorBrush x:Key="AppAccentTextBrush" Color="#FFE4E4E7"/>
+        <SolidColorBrush x:Key="AppAccentTintedBg" Color="#FF27272A"/>
+        <SolidColorBrush x:Key="AppAccentTintedBorder" Color="#FF3F3F46"/>
+        <SolidColorBrush x:Key="AppMenuBg" Color="#FF18181B"/>
+        <SolidColorBrush x:Key="AppModalBg" Color="#FF18181B"/>
+        <SolidColorBrush x:Key="AppSmokeBackdrop" Color="#8009090B"/>
+
+        <!-- Override WPF-UI CheckBox & Slider system accent brushes -->
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#5E6AD2"/>
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#6E7BE2"/>
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#4E5AC2"/>
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#5E6AD2"/>
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#6E7BE2"/>
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#4E5AC2"/>
+        <SolidColorBrush x:Key="SliderThumbBackground" Color="#F4F4F5"/>
+        <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#D4D4D8"/>
+        <SolidColorBrush x:Key="SliderTrackValueFill" Color="#5E6AD2"/>
+        <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#6E7BE2"/>
+        <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#4E5AC2"/>
 
         <!-- Official Fluent 2 Type Ramp -->
         <Style x:Key="FluentCaptionStyle" TargetType="TextBlock">
@@ -89,11 +104,26 @@
         <SolidColorBrush x:Key="TextPrimary" Color="#E4000000"/>
         <SolidColorBrush x:Key="TextSecondary" Color="#525866"/>
         <SolidColorBrush x:Key="TextMuted" Color="#6E7480"/>
-        <SolidColorBrush x:Key="NetflixRed" Color="#005FB8"/>
+        <SolidColorBrush x:Key="NetflixRed" Color="#F4F4F5"/>
         <SolidColorBrush x:Key="NetflixRedHover" Color="#0052A3"/>
-        <SolidColorBrush x:Key="StudioAmber" Color="#9D5D00"/>
-        <SolidColorBrush x:Key="StudioSky" Color="#0078D4"/>
-        <SolidColorBrush x:Key="StudioGreen" Color="#0F7B0F"/>
+        <SolidColorBrush x:Key="StudioAmber" Color="#A1A1AA"/>
+        <SolidColorBrush x:Key="StudioSky" Color="#6088FF"/>
+        <SolidColorBrush x:Key="StudioGreen" Color="#4ADE80"/>
+
+        <!-- Neutral Graphite Keyboard Focus Ring (Subtle Indigo #5E6AD2) -->
+        <Style x:Key="GlasslineFocusVisual">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border Margin="-2"
+                                CornerRadius="8"
+                                BorderThickness="2"
+                                BorderBrush="#5E6AD2"
+                                SnapsToDevicePixels="True"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
         <!-- ================= OFFICIAL LUCIDE VECTOR ICONS ================= -->
         <Geometry x:Key="IconAudioWave">M 2,13 a 2,2 0 0,0 2,-2 V 7 a 2,2 0 0,1 4,0 v 13 a 2,2 0 0,0 4,0 V 4 a 2,2 0 0,1 4,0 v 13 a 2,2 0 0,0 4,0 v -4 a 2,2 0 0,1 2,-2</Geometry>
@@ -156,50 +186,52 @@
         <Geometry x:Key="IconSun">M 12,17 a 5,5 0 1,0 0,-10 a 5,5 0 0,0 0,10 z M 12,1 v 2 M 12,21 v 2 M 4.22,4.22 l 1.42,1.42 M 18.36,18.36 l 1.42,1.42 M 1,12 h 2 M 21,12 h 2 M 4.22,19.78 l 1.42,-1.42 M 18.36,5.64 l 1.42,-1.42</Geometry>
         <Geometry x:Key="IconMoon">M 21,12.79 A 9,9 0 1,1 11.21,3 A 7,7 0 0,0 21,12.79 z</Geometry>
         <Geometry x:Key="IconMoreHorizontal">M 5,12 a 1,1 0 1,0 2,0 a 1,1 0 1,0 -2,0 M 11,12 a 1,1 0 1,0 2,0 a 1,1 0 1,0 -2,0 M 17,12 a 1,1 0 1,0 2,0 a 1,1 0 1,0 -2,0</Geometry>
+        <Geometry x:Key="IconCheck">M 20,6 L 9,17 L 4,12</Geometry>
+        <Geometry x:Key="IconX">M 18,6 L 6,18 M 6,6 L 18,18</Geometry>
 
         <!-- ContextMenu, MenuItem, Separator use WPF-UI native Fluent styles -->
         <Style x:Key="DangerMenuItem" TargetType="{x:Type MenuItem}" BasedOn="{StaticResource {x:Type MenuItem}}">
-            <Setter Property="Foreground" Value="#C42B1C"/>
+            <Setter Property="Foreground" Value="#F87171"/>
         </Style>
 
         <!-- ContextMenu for Bin Tree Items -->
         <ContextMenu x:Key="FolderItemContextMenu">
             <MenuItem Header="Mở vị trí thư mục trong File Explorer" Click="OpenFolderLocationMenuItem_Click">
                 <MenuItem.Icon>
-                    <Path Data="{StaticResource IconFolder}" Stroke="#9D5D00" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
+                    <Path Data="{StaticResource IconFolder}" Stroke="#A1A1AA" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
                 </MenuItem.Icon>
             </MenuItem>
             <Separator/>
             <MenuItem Header="Liên kết thư mục ổ đĩa (Auto-Update)..." Click="LinkBinFolderMenuItem_Click">
                 <MenuItem.Icon>
-                    <Path Data="{StaticResource IconLink}" Stroke="#0078D4" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
+                    <Path Data="{StaticResource IconLink}" Stroke="#6088FF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
                 </MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="Đồng bộ file mới từ ổ đĩa ngay" Click="SyncBinFolderMenuItem_Click">
                 <MenuItem.Icon>
-                    <Path Data="{StaticResource IconRefresh}" Stroke="#0F7B0F" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
+                    <Path Data="{StaticResource IconRefresh}" Stroke="#4ADE80" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
                 </MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="Hủy liên kết thư mục ổ đĩa" Click="UnlinkBinFolderMenuItem_Click">
                 <MenuItem.Icon>
-                    <Path Data="{StaticResource IconUnlink}" Stroke="#9D5D00" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
+                    <Path Data="{StaticResource IconUnlink}" Stroke="#A1A1AA" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
                 </MenuItem.Icon>
             </MenuItem>
             <Separator/>
             <MenuItem Header="Tạo Bin con..." Click="CreateSubBinMenuItem_Click">
                 <MenuItem.Icon>
-                    <Path Data="{StaticResource IconFolderPlus}" Stroke="#525866" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
+                    <Path Data="{StaticResource IconFolderPlus}" Stroke="#94A3B8" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
                 </MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="Đổi tên Bin..." Click="RenameBinMenuItem_Click">
                 <MenuItem.Icon>
-                    <Path Data="{StaticResource IconEdit}" Stroke="#525866" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
+                    <Path Data="{StaticResource IconEdit}" Stroke="#94A3B8" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
                 </MenuItem.Icon>
             </MenuItem>
             <Separator/>
             <MenuItem Header="Xóa Bin..." Click="DeleteBinMenuItem_Click" Style="{StaticResource DangerMenuItem}">
                 <MenuItem.Icon>
-                    <Path Data="{StaticResource IconTrash}" Stroke="#C42B1C" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
+                    <Path Data="{StaticResource IconTrash}" Stroke="#F87171" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
                 </MenuItem.Icon>
             </MenuItem>
         </ContextMenu>
@@ -209,6 +241,7 @@
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Padding" Value="10,5"/>
             <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource GlasslineFocusVisual}"/>
         </Style>
 
         <Style x:Key="MenuRowButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -222,7 +255,7 @@
                         <Border Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="4"
+                                CornerRadius="6"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
                         </Border>
@@ -236,22 +269,27 @@
             </Style.Triggers>
         </Style>
 
-        <!-- WinUI 3 Dark Primary Accent Button Style (Windows 11 #60CDFF + Black Text) -->
+        <!-- Neutral Graphite Monochrome Primary CTA (Crisp White #F4F4F5 + Dark Ink #111113) -->
         <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="#60CDFF"/>
-            <Setter Property="BorderBrush" Value="#60CDFF"/>
-            <Setter Property="Foreground" Value="#000000"/>
+            <Setter Property="Background" Value="#F4F4F5"/>
+            <Setter Property="BorderBrush" Value="#F4F4F5"/>
+            <Setter Property="Foreground" Value="#111113"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#99EBFF"/>
-                    <Setter Property="BorderBrush" Value="#99EBFF"/>
-                    <Setter Property="Foreground" Value="#000000"/>
+                    <Setter Property="Background" Value="#FFFFFF"/>
+                    <Setter Property="BorderBrush" Value="#FFFFFF"/>
+                    <Setter Property="Foreground" Value="#111113"/>
                 </Trigger>
                 <Trigger Property="IsPressed" Value="True">
-                    <Setter Property="Background" Value="#4CC2FF"/>
-                    <Setter Property="BorderBrush" Value="#4CC2FF"/>
-                    <Setter Property="Foreground" Value="#000000"/>
+                    <Setter Property="Background" Value="#E4E4E7"/>
+                    <Setter Property="BorderBrush" Value="#E4E4E7"/>
+                    <Setter Property="Foreground" Value="#111113"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="#27272A"/>
+                    <Setter Property="BorderBrush" Value="#27272A"/>
+                    <Setter Property="Foreground" Value="#71717A"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -280,7 +318,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="4">
+                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="6">
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                         </Border>
                     </ControlTemplate>
@@ -303,7 +341,7 @@
         <Style x:Key="HeaderSortArrowStyle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Foreground" Value="#60CDFF"/>
+            <Setter Property="Foreground" Value="{DynamicResource AppAccentTextBrush}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
@@ -321,7 +359,7 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="Padding" Value="4,6"/>
         </Style>
 
         <!-- Sidebar Primary Action Button Style (Tinted Fluent Accent) -->
@@ -421,8 +459,8 @@
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
                     <Path Data="{StaticResource IconAudioWave}" Stroke="{DynamicResource AppAccentBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="18" Height="18" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
                     <TextBlock Text="Z-Station" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource AppTextPrimary}" VerticalAlignment="Center"/>
-                    <Border Background="{DynamicResource AppAccentBrush}" CornerRadius="4" Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="STUDIO" FontSize="11.5" FontWeight="Bold" Foreground="#000000"/>
+                    <Border Background="#27272A" CornerRadius="6" Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="STUDIO" FontSize="11.5" FontWeight="SemiBold" Foreground="#A1A1AA"/>
                     </Border>
                 </StackPanel>
 
@@ -444,8 +482,8 @@
                                VerticalAlignment="Center"
                                Margin="34,0,64,0"
                                TextTrimming="CharacterEllipsis"/>
-                    <Border HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,28,0" Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="4" Padding="5,1" IsHitTestVisible="False">
-                        <TextBlock Text="Ctrl+F" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AppTextMuted}"/>
+                    <Border HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,28,0" Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="5,1" IsHitTestVisible="False">
+                        <TextBlock Text="Ctrl+F" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AppTextMuted}"/>
                     </Border>
                     <Button x:Name="ClearSearchBtn"
                             Content="✕"
@@ -498,19 +536,19 @@
                                     </Button>
                                     <Button x:Name="CacheManageBtn" Style="{StaticResource MenuRowButtonStyle}" ToolTip="Quản lý bộ nhớ đệm Cache &amp; Chọn địa chỉ lưu Cache" Click="CacheManageBtn_Click">
                                         <DockPanel LastChildFill="True">
-                                            <Border x:Name="HeaderCacheSizeBadge" DockPanel.Dock="Right" Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                                <TextBlock x:Name="HeaderCacheSizeText" Text="0 KB" Foreground="{DynamicResource AppTextMuted}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            <Border x:Name="HeaderCacheSizeBadge" DockPanel.Dock="Right" Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock x:Name="HeaderCacheSizeText" Text="0 KB" Foreground="{DynamicResource AppTextMuted}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                             </Border>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <ui:SymbolIcon Symbol="Database16" FontSize="14" Foreground="#60CDFF" Margin="0,0,10,0"/>
+                                                <ui:SymbolIcon Symbol="Database16" FontSize="14" Foreground="#F4F4F5" Margin="0,0,10,0"/>
                                                 <TextBlock Text="Quản lý Cache" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </DockPanel>
                                     </Button>
                                     <Button x:Name="UpdateManageBtn" Style="{StaticResource MenuRowButtonStyle}" ToolTip="Kiểm tra &amp; Cập nhật phiên bản mới trực tiếp trong ứng dụng" Click="UpdateManageBtn_Click">
                                         <DockPanel LastChildFill="True">
-                                            <Border x:Name="HeaderVersionBadge" DockPanel.Dock="Right" Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                                <TextBlock x:Name="HeaderVersionText" Text="v1.3.1" Foreground="{DynamicResource AppTextMuted}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            <Border x:Name="HeaderVersionBadge" DockPanel.Dock="Right" Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock x:Name="HeaderVersionText" Text="v1.3.1" Foreground="{DynamicResource AppTextMuted}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                             </Border>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                 <ui:SymbolIcon Symbol="Cloud16" FontSize="14" Foreground="#6CCB5F" Margin="0,0,10,0"/>
@@ -521,7 +559,7 @@
                                     <Separator Margin="4,4"/>
                                     <Button x:Name="ShortcutsHelpBtn" Style="{StaticResource MenuRowButtonStyle}" ToolTip="Bảng tra cứu Phím tắt (Phím tắt: F1)" Click="ShortcutsHelpBtn_Click">
                                         <DockPanel LastChildFill="True">
-                                            <TextBlock DockPanel.Dock="Right" Text="F1" FontSize="11.5" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                            <TextBlock DockPanel.Dock="Right" Text="F1" FontSize="12" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                 <ui:SymbolIcon Symbol="Keyboard16" FontSize="14" Foreground="{DynamicResource AppTextSecondary}" Margin="0,0,10,0"/>
                                                 <TextBlock Text="Bảng Phím tắt" FontWeight="SemiBold" VerticalAlignment="Center"/>
@@ -595,15 +633,15 @@
                             ToolTip="Chế độ lọc multi tag: VÀ (Khớp tất cả các tag đã chọn) - Click để chuyển sang HOẶC"
                             Click="TagFilterLogicBtn_Click"/>
 
-                    <!-- Toggle Right Sidebar Button: Sidebar Tag Nhanh -->
+                    <!-- Toggle Right Sidebar Button: Sidebar Tag Nhanh (Collapsed by default) -->
                     <Button x:Name="ToggleRightSidebarBtn"
                             Margin="0,0,0,2"
                             Padding="10,4"
                             FontWeight="SemiBold"
                             FontSize="12"
-                            Background="{DynamicResource AppAccentTintedBg}"
-                            BorderBrush="{DynamicResource AppAccentTintedBorder}"
-                            Foreground="{DynamicResource AppTextPrimary}"
+                            Background="{DynamicResource AppControlBg}"
+                            BorderBrush="{DynamicResource AppBorderSubtle}"
+                            Foreground="{DynamicResource AppTextSecondary}"
                             ToolTip="Bật/Tắt Sidebar Tag Nhanh ở cạnh phải (Phím tắt: Ctrl + T)"
                             Click="ToggleRightSidebarBtn_Click">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -622,7 +660,7 @@
                 <ColumnDefinition Width="Auto"/> <!-- Col 1: Left Splitter -->
                 <ColumnDefinition Width="*"/>    <!-- Col 2: Center Content (SFX List / Grid) -->
                 <ColumnDefinition Width="Auto"/> <!-- Col 3: Right Splitter -->
-                <ColumnDefinition x:Name="RightSidebarColumn" Width="305" MinWidth="240" MaxWidth="450"/> <!-- Col 4: Right Sidebar (Tag Nhanh) -->
+                <ColumnDefinition x:Name="RightSidebarColumn" Width="0" MinWidth="0" MaxWidth="450"/> <!-- Col 4: Right Sidebar (Tag Nhanh - Collapsed by default) -->
             </Grid.ColumnDefinitions>
 
             <!-- Left Sidebar (Translucent over Mica) -->
@@ -639,16 +677,16 @@
                             <Grid Margin="0,0,0,9">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <Border Width="22" Height="22" CornerRadius="5" Background="{DynamicResource AppAccentTintedBg}" BorderBrush="{DynamicResource AppAccentTintedBorder}" BorderThickness="1" Margin="0,0,7,0" VerticalAlignment="Center">
-                                        <Path Data="{StaticResource IconFolder}" Stroke="#FBBF24" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Width="11" Height="11" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Path Data="{StaticResource IconFolder}" Stroke="#A1A1AA" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Width="11" Height="11" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
-                                    <TextBlock Text="THƯ MỤC &amp; BIN" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="THƯ MỤC &amp; BIN" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" VerticalAlignment="Center"/>
                                 </StackPanel>
 
                                 <CheckBox x:Name="IncludeSubfoldersCheck"
                                           Style="{StaticResource StudioPillCheckBoxStyle}"
                                           Content="Thư mục con"
                                           IsChecked="False"
-                                          FontSize="11.5"
+                                          FontSize="12"
                                           Padding="7,3"
                                           HorizontalAlignment="Right"
                                           VerticalAlignment="Center"
@@ -673,7 +711,7 @@
                                         ToolTip="Tạo thư mục Bin ảo mới (Phím tắt: Ctrl + N)"
                                         Click="CreateBinBtn_Click">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <ui:SymbolIcon Symbol="FolderAdd16" FontSize="14" Foreground="#FBBF24" Margin="0,0,5,0"/>
+                                        <ui:SymbolIcon Symbol="FolderAdd16" FontSize="14" Foreground="#A1A1AA" Margin="0,0,5,0"/>
                                         <TextBlock Text="Tạo Bin" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
@@ -684,7 +722,7 @@
                                         ToolTip="Import một thư mục từ máy tính thành Bin mới"
                                         Click="ImportFolderBtn_Click">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <ui:SymbolIcon Symbol="FolderOpen16" FontSize="14" Foreground="#60CDFF" Margin="0,0,5,0"/>
+                                        <ui:SymbolIcon Symbol="FolderOpen16" FontSize="14" Foreground="#F4F4F5" Margin="0,0,5,0"/>
                                         <TextBlock Text="Thư mục" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
@@ -695,7 +733,7 @@
                                         ToolTip="Import các file âm thanh lẻ vào thư viện SFX"
                                         Click="ImportFileBtn_Click">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <ui:SymbolIcon Symbol="DocumentAdd16" FontSize="14" Foreground="#C084FC" Margin="0,0,5,0"/>
+                                        <ui:SymbolIcon Symbol="DocumentAdd16" FontSize="14" Foreground="#94A3B8" Margin="0,0,5,0"/>
                                         <TextBlock Text="File" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
@@ -717,7 +755,7 @@
                             <Button x:Name="AllSfxFolderBtn"
                                     HorizontalContentAlignment="Stretch"
                                     Background="{DynamicResource AppAccentTintedBg}"
-                                    BorderBrush="#BFDBFE"
+                                    BorderBrush="{DynamicResource AppAccentTintedBorder}"
                                     Padding="9,7"
                                     Margin="0,0,0,6"
                                     Cursor="Hand"
@@ -731,13 +769,13 @@
                                                 Background="{TemplateBinding Background}"
                                                 BorderBrush="{TemplateBinding BorderBrush}"
                                                 BorderThickness="1"
-                                                CornerRadius="7"
+                                                CornerRadius="10"
                                                 Padding="{TemplateBinding Padding}">
                                             <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="RootCardBd" Property="BorderBrush" Value="#005FB8"/>
+                                                <Setter TargetName="RootCardBd" Property="BorderBrush" Value="#F4F4F5"/>
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -748,12 +786,12 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Width="22" Height="22" CornerRadius="5" Background="{DynamicResource AppModalBg}" BorderBrush="#BFDBFE" BorderThickness="1" Margin="0,0,8,0" VerticalAlignment="Center">
-                                        <Path Data="{StaticResource IconLibrary}" Stroke="#60CDFF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="11" Height="11" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Border Grid.Column="0" Width="22" Height="22" CornerRadius="5" Background="{DynamicResource AppModalBg}" BorderBrush="{DynamicResource AppAccentTintedBorder}" BorderThickness="1" Margin="0,0,8,0" VerticalAlignment="Center">
+                                        <Path Data="{StaticResource IconLibrary}" Stroke="#F4F4F5" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="11" Height="11" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
-                                    <TextBlock Grid.Column="1" Text="Thư viện gốc (Tất cả SFX)" FontSize="12.5" FontWeight="SemiBold" Foreground="#60CDFF" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Column="1" Text="Thư viện gốc (Tất cả SFX)" FontSize="12.5" FontWeight="SemiBold" Foreground="#F4F4F5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                     <Border Grid.Column="2" Background="{DynamicResource AppModalBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="5" Padding="7,2" Margin="6,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock x:Name="AllCountBadge" Text="0" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}"/>
+                                        <TextBlock x:Name="AllCountBadge" Text="0" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}"/>
                                     </Border>
                                 </Grid>
                             </Button>
@@ -806,7 +844,7 @@
                                 </TreeView.ContextMenu>
                                 <TreeView.ItemTemplate>
                                     <HierarchicalDataTemplate ItemsSource="{Binding Children}">
-                                        <Border x:Name="RowBorder" CornerRadius="4" Padding="4,2" Margin="0,1"
+                                        <Border x:Name="RowBorder" CornerRadius="6" Padding="4,2" Margin="0,1"
                                                 ContextMenu="{StaticResource FolderItemContextMenu}"
                                                 Tag="{Binding}">
                                             <Border.Style>
@@ -817,7 +855,7 @@
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsDropInside}" Value="True">
                                                             <Setter Property="Background" Value="{DynamicResource AppAccentTintedBg}"/>
-                                                            <Setter Property="BorderBrush" Value="#9D5D00"/>
+                                                            <Setter Property="BorderBrush" Value="#F4F4F5"/>
                                                             <Setter Property="BorderThickness" Value="1.5"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
@@ -832,7 +870,7 @@
                                                 </Grid.ColumnDefinitions>
 
                                                 <!-- Drop Line Indicator Top (Reorder Before) -->
-                                                <Rectangle Grid.ColumnSpan="4" VerticalAlignment="Top" Height="2.5" Fill="#0078D4" Margin="-4,-3,-4,0" Panel.ZIndex="10">
+                                                <Rectangle Grid.ColumnSpan="4" VerticalAlignment="Top" Height="2.5" Fill="#F4F4F5" Margin="-4,-3,-4,0" Panel.ZIndex="10">
                                                     <Rectangle.Style>
                                                         <Style TargetType="Rectangle">
                                                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -846,7 +884,7 @@
                                                 </Rectangle>
 
                                                 <!-- Drop Line Indicator Bottom (Reorder After) -->
-                                                <Rectangle Grid.ColumnSpan="4" VerticalAlignment="Bottom" Height="2.5" Fill="#0078D4" Margin="-4,0,-4,-3" Panel.ZIndex="10">
+                                                <Rectangle Grid.ColumnSpan="4" VerticalAlignment="Bottom" Height="2.5" Fill="#F4F4F5" Margin="-4,0,-4,-3" Panel.ZIndex="10">
                                                     <Rectangle.Style>
                                                         <Style TargetType="Rectangle">
                                                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -859,7 +897,7 @@
                                                     </Rectangle.Style>
                                                 </Rectangle>
 
-                                                <Path Grid.Column="0" Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconFolder}" Stroke="#FBBF24" Width="13" Height="12" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                <Path Grid.Column="0" Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconFolder}" Stroke="#A1A1AA" Width="13" Height="12" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                                 
                                                 <!-- Container for TextBlock and Inline TextBox -->
                                                 <Grid Grid.Column="1" VerticalAlignment="Center">
@@ -887,8 +925,8 @@
                                                              FontSize="12.5"
                                                              Background="{DynamicResource AppSurfaceSubtle}"
                                                              Foreground="{DynamicResource AppTextPrimary}"
-                                                             CaretBrush="#60CDFF"
-                                                             BorderBrush="#60CDFF"
+                                                             CaretBrush="#F4F4F5"
+                                                             BorderBrush="#F4F4F5"
                                                              BorderThickness="1"
                                                              Padding="3,1"
                                                              VerticalAlignment="Center"
@@ -929,7 +967,7 @@
                                                                 <Style.Triggers>
                                                                     <DataTrigger Binding="{Binding HasLinkedPath}" Value="True">
                                                                         <Setter Property="Visibility" Value="Visible"/>
-                                                                        <Setter Property="Foreground" Value="#0078D4"/>
+                                                                        <Setter Property="Foreground" Value="#A1A1AA"/>
                                                                     </DataTrigger>
                                                                     <DataTrigger Binding="{Binding IsMouseOver, ElementName=RowBorder}" Value="True">
                                                                         <Setter Property="Visibility" Value="Visible"/>
@@ -960,7 +998,7 @@
                                                                     </DataTrigger>
                                                                     <Trigger Property="IsMouseOver" Value="True">
                                                                         <Setter Property="Background" Value="{DynamicResource AppControlHover}"/>
-                                                                        <Setter Property="Foreground" Value="#0F7B0F"/>
+                                                                        <Setter Property="Foreground" Value="#4ADE80"/>
                                                                     </Trigger>
                                                                 </Style.Triggers>
                                                             </Style>
@@ -969,7 +1007,7 @@
                                                     </Button>
                                                 </StackPanel>
 
-                                                <Border Grid.Column="3" Background="{DynamicResource AppSurfaceToolbar}" CornerRadius="4" Padding="6,2" Margin="4,0,4,0" VerticalAlignment="Center">
+                                                <Border Grid.Column="3" Background="{DynamicResource AppSurfaceToolbar}" CornerRadius="6" Padding="6,2" Margin="4,0,4,0" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding CountDisplay}" FontSize="12.5" Foreground="{DynamicResource AppTextSecondary}"/>
                                                 </Border>
                                             </Grid>
@@ -1024,16 +1062,16 @@
                                 <!-- Media Counter Status Pill -->
                                 <Border Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="10,4" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Ellipse Width="6" Height="6" Fill="#60CDFF" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                        <Ellipse Width="6" Height="6" Fill="#F4F4F5" Margin="0,0,7,0" VerticalAlignment="Center"/>
                                         <TextBlock x:Name="ResultCountText" Text="0 SFX" FontWeight="SemiBold" FontSize="12.5" Foreground="{DynamicResource AppTextPrimary}" VerticalAlignment="Center"/>
-                                        <TextBlock x:Name="ActiveFilterBadge" Text="" Margin="6,0,0,0" Foreground="#FF99A4" FontSize="12" FontWeight="SemiBold" MaxWidth="180" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="ActiveFilterBadge" Text="" Margin="6,0,0,0" Foreground="#6088FF" FontSize="12" FontWeight="SemiBold" MaxWidth="180" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Border>
 
                                 <!-- Active Folder Tag Pill -->
                                 <Border x:Name="ActiveFolderPill" Visibility="Collapsed" Background="{DynamicResource AppAccentTintedBg}" BorderBrush="{DynamicResource AppAccentTintedBorder}" BorderThickness="1" CornerRadius="6" Padding="9,4" Margin="8,0,0,0" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Path Data="{StaticResource IconFolder}" Stroke="#FBBF24" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Width="11" Height="11" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <Path Data="{StaticResource IconFolder}" Stroke="#A1A1AA" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Width="11" Height="11" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                         <TextBlock x:Name="ActiveFolderNameText" Text="Thư mục" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AppTextPrimary}" MaxWidth="150" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" VerticalAlignment="Center"/>
                                         <Button x:Name="ClearActiveFolderBtn" Content="✕" Margin="6,0,0,0" Padding="3,0" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource AppTextMuted}" Click="ClearActiveFolderBtn_Click" ToolTip="Bỏ lọc thư mục"/>
                                     </StackPanel>
@@ -1057,7 +1095,7 @@
                                               Checked="AutoPreviewCheck_Changed"
                                               Unchecked="AutoPreviewCheck_Changed">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Path Data="{StaticResource IconLightning}" Fill="#FBBF24" Width="9" Height="11" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                            <Path Data="{StaticResource IconLightning}" Fill="#A1A1AA" Width="9" Height="11" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center"/>
                                             <TextBlock Text="Auto preview" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </CheckBox>
@@ -1128,7 +1166,7 @@
                                             ToolTip="Gán các file đang chọn vào một thư mục Bin ảo"
                                             Click="AddSelectionToBinBtn_Click">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconFolderPlus}" Stroke="#FBBF24" Width="12" Height="12" Margin="0,0,5,0"/>
+                                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconFolderPlus}" Stroke="#A1A1AA" Width="12" Height="12" Margin="0,0,5,0"/>
                                             <TextBlock Text="Cho vào Bin..." FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
@@ -1140,12 +1178,12 @@
                                             Margin="0,2,8,2"
                                             Background="{DynamicResource AppAccentTintedBg}"
                                             BorderBrush="#FDE7E9"
-                                            Foreground="#FF99A4"
+                                            Foreground="#F87171"
                                             VerticalAlignment="Center"
                                             ToolTip="Xóa các thư mục hoặc file đang chọn khỏi phần mềm (Phím tắt: Delete)"
                                             Click="RemoveSelectionFromBinBtn_Click">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconTrash}" Stroke="#FF99A4" Width="12" Height="12" Margin="0,0,5,0"/>
+                                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconTrash}" Stroke="#F87171" Width="12" Height="12" Margin="0,0,5,0"/>
                                             <TextBlock x:Name="RemoveSelectionFromBinText" Text="Xóa đã chọn" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
@@ -1153,11 +1191,11 @@
                                     <!-- Quick Media Type Filter Segmented Pills -->
                                     <Border Background="{DynamicResource AppModalBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="2" Margin="0,2,0,2" VerticalAlignment="Center">
                                         <StackPanel Orientation="Horizontal">
-                                            <Button x:Name="MediaFilterAllBtn" Style="{StaticResource StudioToolbarChipButtonStyle}" Tag="All" Content="Tất cả" Padding="8,3" FontSize="11.5" Background="#005FB8" BorderBrush="#005FB8" Foreground="#FFFFFF" Click="MediaTypeFilterBtn_Click"/>
-                                            <Button x:Name="MediaFilterAudioBtn" Style="{StaticResource StudioToolbarChipButtonStyle}" Tag="Audio" Content="Audio" Padding="8,3" Margin="2,0,0,0" FontSize="11.5" Background="Transparent" BorderBrush="Transparent" Foreground="{DynamicResource AppTextMuted}" Click="MediaTypeFilterBtn_Click"/>
-                                            <Button x:Name="MediaFilterVideoBtn" Style="{StaticResource StudioToolbarChipButtonStyle}" Tag="Video" Content="Video" Padding="8,3" Margin="2,0,0,0" FontSize="11.5" Background="Transparent" BorderBrush="Transparent" Foreground="{DynamicResource AppTextMuted}" Click="MediaTypeFilterBtn_Click"/>
-                                            <Button x:Name="MediaFilterImageBtn" Style="{StaticResource StudioToolbarChipButtonStyle}" Tag="Image" Content="Ảnh" Padding="8,3" Margin="2,0,0,0" FontSize="11.5" Background="Transparent" BorderBrush="Transparent" Foreground="{DynamicResource AppTextMuted}" Click="MediaTypeFilterBtn_Click"/>
-                                            <Button x:Name="MediaFilterDesignBtn" Style="{StaticResource StudioToolbarChipButtonStyle}" Tag="Design" Content="Design" Padding="8,3" Margin="2,0,0,0" FontSize="11.5" Background="Transparent" BorderBrush="Transparent" Foreground="{DynamicResource AppTextMuted}" Click="MediaTypeFilterBtn_Click"/>
+                                            <Button x:Name="MediaFilterAllBtn" Style="{StaticResource StudioToolbarChipButtonStyle}" Tag="All" Content="Tất cả" Padding="8,3" FontSize="12" Background="#F4F4F5" BorderBrush="#F4F4F5" Foreground="#FFFFFF" Click="MediaTypeFilterBtn_Click"/>
+                                            <Button x:Name="MediaFilterAudioBtn" Style="{StaticResource StudioToolbarChipButtonStyle}" Tag="Audio" Content="Audio" Padding="8,3" Margin="2,0,0,0" FontSize="12" Background="Transparent" BorderBrush="Transparent" Foreground="{DynamicResource AppTextMuted}" Click="MediaTypeFilterBtn_Click"/>
+                                            <Button x:Name="MediaFilterVideoBtn" Style="{StaticResource StudioToolbarChipButtonStyle}" Tag="Video" Content="Video" Padding="8,3" Margin="2,0,0,0" FontSize="12" Background="Transparent" BorderBrush="Transparent" Foreground="{DynamicResource AppTextMuted}" Click="MediaTypeFilterBtn_Click"/>
+                                            <Button x:Name="MediaFilterImageBtn" Style="{StaticResource StudioToolbarChipButtonStyle}" Tag="Image" Content="Ảnh" Padding="8,3" Margin="2,0,0,0" FontSize="12" Background="Transparent" BorderBrush="Transparent" Foreground="{DynamicResource AppTextMuted}" Click="MediaTypeFilterBtn_Click"/>
+                                            <Button x:Name="MediaFilterDesignBtn" Style="{StaticResource StudioToolbarChipButtonStyle}" Tag="Design" Content="Design" Padding="8,3" Margin="2,0,0,0" FontSize="12" Background="Transparent" BorderBrush="Transparent" Foreground="{DynamicResource AppTextMuted}" Click="MediaTypeFilterBtn_Click"/>
                                         </StackPanel>
                                     </Border>
                                 </WrapPanel>
@@ -1168,7 +1206,7 @@
                                 <!-- Thumbnail Size Slider (Visible in Thumbnail Grid Mode) -->
                                 <Border x:Name="ThumbnailSizeSliderPanel" Background="{DynamicResource AppSurfaceCard}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="9,3" Margin="0,0,10,0" Visibility="Collapsed" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="Cỡ khung:" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                        <TextBlock Text="Cỡ khung:" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center" Margin="0,0,7,0"/>
                                         <Slider x:Name="ThumbnailSizeSlider"
                                                 Width="84"
                                                 Minimum="160"
@@ -1181,15 +1219,15 @@
                                 </Border>
 
                                 <!-- Segmented View Mode Switcher: Danh sách (List) vs Thumbnail (DaVinci Grid) -->
-                                <Border Background="{DynamicResource AppModalBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="7" Padding="2" Margin="0">
+                                <Border Background="{DynamicResource AppModalBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="2" Margin="0">
                                     <StackPanel Orientation="Horizontal">
                                         <Button x:Name="ListViewModeBtn"
                                                 Style="{StaticResource StudioToolbarChipButtonStyle}"
                                                 Padding="10,4"
                                                 FontSize="12"
                                                 FontWeight="SemiBold"
-                                                Background="#005FB8"
-                                                BorderBrush="#005FB8"
+                                                Background="#F4F4F5"
+                                                BorderBrush="#F4F4F5"
                                                 Foreground="#FFFFFF"
                                                 ToolTip="Chế độ xem Danh sách File (List View)"
                                                 Click="ListViewModeBtn_Click">
@@ -1287,14 +1325,14 @@
                                         Background="{DynamicResource AppSurfaceSubtle}"
                                         BorderBrush="{DynamicResource AppBorderSubtle}"
                                         BorderThickness="1"
-                                        CornerRadius="4"
+                                        CornerRadius="6"
                                         Padding="8,2"
                                         Margin="8,0,0,0"
                                         VerticalAlignment="Center">
                                     <TextBlock x:Name="SubfolderCountBadgeText"
                                                Text="0 thư mục"
                                                FontSize="12"
-                                               Foreground="#FBBF24"
+                                               Foreground="#A1A1AA"
                                                FontWeight="SemiBold"/>
                                 </Border>
                             </Grid>
@@ -1327,10 +1365,10 @@
                                             <ColumnDefinition Width="240"/> <!-- Liên kết ổ đĩa -->
                                             <ColumnDefinition Width="36"/>  <!-- Action -->
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="1" Text="TÊN THƯ MỤC" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AppTextMuted}" Margin="8,0,0,0"/>
-                                        <TextBlock Grid.Column="2" Text="THƯ MỤC CON" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AppTextMuted}"/>
-                                        <TextBlock Grid.Column="3" Text="LIÊN KẾT Ổ ĐĨA" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AppTextMuted}"/>
-                                        <TextBlock Grid.Column="4" Text="MỞ" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AppTextMuted}" HorizontalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="TÊN THƯ MỤC" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppTextMuted}" Margin="8,0,0,0"/>
+                                        <TextBlock Grid.Column="2" Text="THƯ MỤC CON" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppTextMuted}"/>
+                                        <TextBlock Grid.Column="3" Text="LIÊN KẾT Ổ ĐĨA" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppTextMuted}"/>
+                                        <TextBlock Grid.Column="4" Text="MỞ" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppTextMuted}" HorizontalAlignment="Center"/>
                                     </Grid>
                                 </Border>
 
@@ -1377,7 +1415,7 @@
                                                                             BorderBrush="{DynamicResource AppAccentTintedBorder}"
                                                                             BorderThickness="1">
                                                                         <Path Data="{StaticResource IconFolder}"
-                                                                              Stroke="#FBBF24"
+                                                                              Stroke="#A1A1AA"
                                                                               StrokeThickness="1.8"
                                                                               StrokeStartLineCap="Round"
                                                                               StrokeEndLineCap="Round"
@@ -1393,14 +1431,14 @@
                                                                             Width="16"
                                                                             Height="16"
                                                                             CornerRadius="8"
-                                                                            Background="#005FB8"
+                                                                            Background="#F4F4F5"
                                                                             BorderBrush="#1A1A1A"
                                                                             BorderThickness="1"
                                                                             HorizontalAlignment="Right"
                                                                             VerticalAlignment="Top"
                                                                             Margin="0,-3,-3,0"
                                                                             Visibility="Collapsed">
-                                                                        <TextBlock Text="✓" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
+                                                                        <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconCheck}" Stroke="#FFFFFF" Width="10" Height="10" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                     </Border>
                                                                 </Grid>
 
@@ -1415,7 +1453,7 @@
 
                                                                 <!-- Subfolder Count -->
                                                                 <StackPanel Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal">
-                                                                    <Border Background="{DynamicResource AppSurfaceToolbar}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="4" Padding="7,2">
+                                                                    <Border Background="{DynamicResource AppSurfaceToolbar}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="7,2">
                                                                         <TextBlock Text="{Binding Children.Count, StringFormat='{}{0} thư mục con'}"
                                                                                    FontSize="12"
                                                                                    FontWeight="SemiBold"
@@ -1448,7 +1486,7 @@
                                                             </Trigger>
                                                             <DataTrigger Binding="{Binding IsCardSelected}" Value="True">
                                                                 <Setter TargetName="FolderRowBorder" Property="Background" Value="{DynamicResource AppAccentTintedBg}"/>
-                                                                <Setter TargetName="FolderRowBorder" Property="BorderBrush" Value="#005FB8"/>
+                                                                <Setter TargetName="FolderRowBorder" Property="BorderBrush" Value="#F4F4F5"/>
                                                                 <Setter TargetName="SelectedCheckBadge" Property="Visibility" Value="Visible"/>
                                                             </DataTrigger>
                                                             <Trigger Property="IsPressed" Value="True">
@@ -1495,20 +1533,15 @@
                                                                     <RowDefinition Height="Auto"/> <!-- Title & Meta Footer -->
                                                                 </Grid.RowDefinitions>
 
-                                                                <!-- Thumbnail Graphic Frame: scales with ThumbnailCardImageHeight -->
+                                                                <!-- Thumbnail Graphic Frame: flat Dark Glassline surface -->
                                                                 <Border Grid.Row="0"
                                                                         x:Name="TileVisualBox"
                                                                         Height="{DynamicResource ThumbnailCardImageHeight}"
-                                                                        CornerRadius="7,7,0,0">
-                                                                    <Border.Background>
-                                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                                            <GradientStop Color="#F9F9F9" Offset="0.0"/>
-                                                                            <GradientStop Color="#F3F3F3" Offset="1.0"/>
-                                                                        </LinearGradientBrush>
-                                                                    </Border.Background>
+                                                                        Background="{DynamicResource AppControlBg}"
+                                                                        CornerRadius="10,10,0,0">
                                                                     <Grid>
                                                                         <!-- Ambient glowing circle behind icon -->
-                                                                        <Ellipse Width="76" Height="76" Fill="#FBBF24" Opacity="0.06" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                        <Ellipse Width="76" Height="76" Fill="#A1A1AA" Opacity="0.06" HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
                                                                         <!-- Central Folder Emblem -->
                                                                         <Border Width="52" Height="44"
@@ -1519,7 +1552,7 @@
                                                                                 HorizontalAlignment="Center"
                                                                                 VerticalAlignment="Center">
                                                                             <Path Data="{StaticResource IconFolder}"
-                                                                                  Stroke="#FBBF24"
+                                                                                  Stroke="#A1A1AA"
                                                                                   StrokeThickness="2.0"
                                                                                   StrokeStartLineCap="Round"
                                                                                   StrokeEndLineCap="Round"
@@ -1536,15 +1569,15 @@
                                                                         <Border Background="{DynamicResource AppAccentTintedBg}"
                                                                                 BorderBrush="{DynamicResource AppAccentTintedBorder}"
                                                                                 BorderThickness="1"
-                                                                                CornerRadius="4"
+                                                                                CornerRadius="6"
                                                                                 Padding="6,2"
                                                                                 HorizontalAlignment="Right"
                                                                                 VerticalAlignment="Top"
                                                                                 Margin="0,7,7,0">
                                                                             <TextBlock Text="{Binding TotalCount, StringFormat='{}{0:N0} media'}"
-                                                                                       FontSize="11.5"
+                                                                                       FontSize="12"
                                                                                        FontWeight="Bold"
-                                                                                       Foreground="#FBBF24"/>
+                                                                                       Foreground="#A1A1AA"/>
                                                                         </Border>
 
                                                                         <!-- Top-Left: Subfolder Count (if any) -->
@@ -1552,14 +1585,14 @@
                                                                                 Background="{DynamicResource AppSurfaceCard}"
                                                                                 BorderBrush="{DynamicResource AppBorderSubtle}"
                                                                                 BorderThickness="1"
-                                                                                CornerRadius="4"
+                                                                                CornerRadius="6"
                                                                                 Padding="6,2"
                                                                                 HorizontalAlignment="Left"
                                                                                 VerticalAlignment="Top"
                                                                                 Margin="7,7,0,0"
                                                                                 Visibility="Collapsed">
                                                                             <TextBlock Text="{Binding Children.Count, StringFormat='{}{0} con'}"
-                                                                                       FontSize="11.5"
+                                                                                       FontSize="12"
                                                                                        FontWeight="SemiBold"
                                                                                        Foreground="{DynamicResource AppTextMuted}"/>
                                                                         </Border>
@@ -1569,7 +1602,7 @@
                                                                                 Background="#2222C55E"
                                                                                 BorderBrush="#DFF6DD"
                                                                                 BorderThickness="1"
-                                                                                CornerRadius="4"
+                                                                                CornerRadius="6"
                                                                                 Padding="6,2"
                                                                                 HorizontalAlignment="Left"
                                                                                 VerticalAlignment="Bottom"
@@ -1578,7 +1611,7 @@
                                                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                                                 <Path Data="{StaticResource IconLink}" Stroke="#6CCB5F" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="10" Height="10" Stretch="Uniform" Margin="0,0,4,0" VerticalAlignment="Center"/>
                                                                                 <TextBlock Text="Auto-Sync"
-                                                                                           FontSize="11"
+                                                                                           FontSize="12"
                                                                                            FontWeight="Bold"
                                                                                            Foreground="#6CCB5F"/>
                                                                             </StackPanel>
@@ -1589,14 +1622,14 @@
                                                                                 Width="20"
                                                                                 Height="20"
                                                                                 CornerRadius="10"
-                                                                                Background="#005FB8"
+                                                                                Background="#F4F4F5"
                                                                                 BorderBrush="#1A1A1A"
                                                                                 BorderThickness="1.5"
                                                                                 HorizontalAlignment="Right"
                                                                                 VerticalAlignment="Top"
                                                                                 Margin="0,6,6,0"
                                                                                 Visibility="Collapsed">
-                                                                            <TextBlock Text="✓" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
+                                                                            <TextBlock Text="✓" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
                                                                         </Border>
                                                                     </Grid>
                                                                 </Border>
@@ -1614,7 +1647,7 @@
                                                                                    Foreground="{DynamicResource AppTextPrimary}"
                                                                                    TextTrimming="CharacterEllipsis"/>
                                                                         <TextBlock Text="{Binding SubfolderSummaryText}"
-                                                                                   FontSize="11.5"
+                                                                                   FontSize="12"
                                                                                    Foreground="{DynamicResource AppTextMuted}"
                                                                                    Margin="0,3,0,0"
                                                                                    TextTrimming="CharacterEllipsis"/>
@@ -1624,7 +1657,7 @@
                                                         </Border>
                                                         <ControlTemplate.Triggers>
                                                             <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="FolderTileBorder" Property="BorderBrush" Value="#005FB8"/>
+                                                                <Setter TargetName="FolderTileBorder" Property="BorderBrush" Value="#F4F4F5"/>
                                                                 <Setter TargetName="FolderTileBorder" Property="Background" Value="{DynamicResource AppControlHover}"/>
                                                             </Trigger>
                                                             <DataTrigger Binding="{Binding HasChildren}" Value="True">
@@ -1635,7 +1668,7 @@
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding IsCardSelected}" Value="True">
                                                                 <Setter TargetName="FolderTileBorder" Property="Background" Value="{DynamicResource AppAccentTintedBg}"/>
-                                                                <Setter TargetName="FolderTileBorder" Property="BorderBrush" Value="#005FB8"/>
+                                                                <Setter TargetName="FolderTileBorder" Property="BorderBrush" Value="#F4F4F5"/>
                                                                 <Setter TargetName="FolderTileBorder" Property="BorderThickness" Value="2"/>
                                                                 <Setter TargetName="SelectedCheckBadge" Property="Visibility" Value="Visible"/>
                                                             </DataTrigger>
@@ -1767,7 +1800,7 @@
                                     <StackPanel VerticalAlignment="Center" Margin="0,0,64,0">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <Border Visibility="{Binding MediaTypeBadgeVisibility}" Background="{Binding MediaTypeBadgeBackground}" BorderBrush="{Binding MediaTypeBadgeBorder}" BorderThickness="1" CornerRadius="3" Padding="5,1" Margin="0,0,6,0" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding MediaTypeBadgeText}" FontSize="11" FontWeight="Bold" Foreground="{Binding MediaTypeBadgeForeground}"/>
+                                                <TextBlock Text="{Binding MediaTypeBadgeText}" FontSize="12" FontWeight="Bold" Foreground="{Binding MediaTypeBadgeForeground}"/>
                                             </Border>
                                             <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource AppTextPrimary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                                         </StackPanel>
@@ -1777,7 +1810,7 @@
                                     <Button HorizontalAlignment="Right"
                                             VerticalAlignment="Center"
                                             Padding="7,3"
-                                            FontSize="11.5"
+                                            FontSize="12"
                                             FontWeight="SemiBold"
                                             ToolTip="Gán tag nhanh cho âm thanh này"
                                             Click="RowHoverTagBtn_Click">
@@ -1810,8 +1843,8 @@
                                 <TextBlock Grid.Column="4" Text="{Binding DurationText}" FontSize="13" Typography.NumeralAlignment="Tabular" FontWeight="SemiBold" Foreground="{DynamicResource AppTextSecondary}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
 
                                 <!-- Format -->
-                                <Border Grid.Column="5" Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="4" Padding="5,1" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Extension}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AppTextMuted}"/>
+                                <Border Grid.Column="5" Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="5,1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Extension}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppTextMuted}"/>
                                 </Border>
 
                                 <!-- Size (Tabular Figures) -->
@@ -1894,7 +1927,7 @@
                                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                                                 <Path Data="{StaticResource IconVideo}"
                                                       Visibility="{Binding VideoBadgeVisibility}"
-                                                      Stroke="#60CDFF"
+                                                      Stroke="#F4F4F5"
                                                       StrokeThickness="1.6"
                                                       StrokeStartLineCap="Round"
                                                       StrokeEndLineCap="Round"
@@ -1918,7 +1951,7 @@
                                                       HorizontalAlignment="Center"/>
                                                 <Path Data="{StaticResource IconPalette}"
                                                       Visibility="{Binding DesignBadgeVisibility}"
-                                                      Stroke="#C084FC"
+                                                      Stroke="#94A3B8"
                                                       StrokeThickness="1.6"
                                                       StrokeStartLineCap="Round"
                                                       StrokeEndLineCap="Round"
@@ -1930,7 +1963,7 @@
                                                       HorizontalAlignment="Center"/>
                                                 <Path Data="{StaticResource IconAudioWave}"
                                                       Visibility="{Binding AudioIconVisibility}"
-                                                      Stroke="#60CDFF"
+                                                      Stroke="#F4F4F5"
                                                       StrokeThickness="1.8"
                                                       StrokeStartLineCap="Round"
                                                       StrokeEndLineCap="Round"
@@ -1941,7 +1974,7 @@
                                                       Opacity="0.65"
                                                       HorizontalAlignment="Center"/>
                                                 <TextBlock Text="{Binding Extension}"
-                                                            FontSize="11.5"
+                                                            FontSize="12"
                                                             FontWeight="Bold"
                                                             Foreground="{DynamicResource AppTextMuted}"
                                                             HorizontalAlignment="Center"
@@ -1959,13 +1992,13 @@
 
                                         <!-- Top-Left Badge: Resolution / Format -->
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6,6,0,0" IsHitTestVisible="False">
-                                            <Border Background="#CC000000" BorderBrush="#44FFFFFF" BorderThickness="0.5" CornerRadius="4" Padding="5,1.5">
-                                                <TextBlock Text="{Binding ResolutionBadge}" FontSize="11" FontWeight="Bold" Foreground="#FFFFFF"/>
+                                            <Border Background="#CC000000" BorderBrush="#44FFFFFF" BorderThickness="0.5" CornerRadius="6" Padding="5,1.5">
+                                                <TextBlock Text="{Binding ResolutionBadge}" FontSize="12" FontWeight="Bold" Foreground="#FFFFFF"/>
                                             </Border>
-                                            <Border Visibility="{Binding CloudBadgeVisibility}" Background="#CCEBF5FF" BorderBrush="#0078D4" BorderThickness="0.8" CornerRadius="3" Padding="5,1.5" Margin="4,0,0,0">
+                                            <Border Visibility="{Binding CloudBadgeVisibility}" Background="#E6161C24" BorderBrush="{DynamicResource AppAccentTintedBorder}" BorderThickness="1" CornerRadius="6" Padding="6,2" Margin="4,0,0,0">
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <Path Data="{StaticResource IconCloud}" Stroke="#60CDFF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="10" Height="10" Stretch="Uniform" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="Cloud" FontSize="11" FontWeight="SemiBold" Foreground="#60CDFF"/>
+                                                    <Path Data="{StaticResource IconCloud}" Stroke="{DynamicResource AppAccentTextBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="10" Height="10" Stretch="Uniform" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Cloud" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AppAccentTextBrush}"/>
                                                 </StackPanel>
                                             </Border>
                                         </StackPanel>
@@ -1977,7 +2010,7 @@
                                                 Width="24"
                                                 Height="24"
                                                 CornerRadius="12"
-                                                Background="#CCF9F9F9"
+                                                Background="#E6161C24"
                                                 BorderBrush="#551A1A1A"
                                                 BorderThickness="1"
                                                 Cursor="Hand"
@@ -1991,10 +2024,10 @@
                                                 VerticalAlignment="Bottom"
                                                 Margin="0,0,6,6"
                                                 Background="#CC000000"
-                                                CornerRadius="4"
+                                                CornerRadius="6"
                                                 Padding="5,1.5"
                                                 IsHitTestVisible="False">
-                                            <TextBlock Text="{Binding DurationText}" FontSize="11" Typography.NumeralAlignment="Tabular" FontFamily="Consolas" Foreground="#FFFFFF"/>
+                                            <TextBlock Text="{Binding DurationText}" FontSize="12" Typography.NumeralAlignment="Tabular" FontFamily="Consolas" Foreground="#FFFFFF"/>
                                         </Border>
 
                                         <!-- ================= DAVINCI RESOLVE HOVER SCRUBBING OVERLAY ================= -->
@@ -2003,17 +2036,17 @@
                                             <Border HorizontalAlignment="Right"
                                                     VerticalAlignment="Top"
                                                     Margin="0,6,6,0"
-                                                    Background="#005FB8"
+                                                    Background="#F4F4F5"
                                                     CornerRadius="3"
                                                     Padding="6,1.5">
-                                                <TextBlock Text="{Binding ScrubTimeText}" FontSize="10.5" FontWeight="Bold" FontFamily="Consolas" Foreground="{DynamicResource AppTextPrimary}"/>
+                                                <TextBlock Text="{Binding ScrubTimeText}" FontSize="12" FontWeight="Bold" FontFamily="Consolas" Foreground="{DynamicResource AppTextPrimary}"/>
                                             </Border>
 
                                             <!-- Vertical Red Playhead Scrub Line (follows mouse cursor X!) -->
                                             <Border Width="2"
                                                     HorizontalAlignment="Left"
                                                     VerticalAlignment="Stretch"
-                                                    Background="#005FB8"
+                                                    Background="#F4F4F5"
                                                     Margin="{Binding ScrubLineMargin}">
                                                 <Border.Effect>
                                                     <DropShadowEffect Color="#FFFFFF" BlurRadius="4" ShadowDepth="0" Opacity="0.9"/>
@@ -2022,7 +2055,7 @@
 
                                             <!-- Bottom Track Background + Red Progress Bar -->
                                             <Border Height="3" VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Background="#66000000"/>
-                                            <Border Height="3" VerticalAlignment="Bottom" HorizontalAlignment="Left" Background="#005FB8" Width="{Binding ScrubProgressWidth}"/>
+                                            <Border Height="3" VerticalAlignment="Bottom" HorizontalAlignment="Left" Background="#F4F4F5" Width="{Binding ScrubProgressWidth}"/>
                                         </Grid>
                                     </Grid>
                                 </Border>
@@ -2043,12 +2076,12 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0"
                                                        Text="{Binding FolderName}"
-                                                       FontSize="11.5"
+                                                       FontSize="12"
                                                        Foreground="{DynamicResource AppTextMuted}"
                                                        TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Grid.Column="1"
                                                        Text="{Binding FileSizeText}"
-                                                       FontSize="11"
+                                                       FontSize="12"
                                                        Foreground="{DynamicResource AppTextMuted}"
                                                        Margin="6,0,0,0"/>
                                         </Grid>
@@ -2105,7 +2138,7 @@
                                     Visibility="Collapsed"
                                     Click="ImportFolderBtn_Click">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconFolderImport}" Stroke="#60CDFF" Width="13" Height="13" Margin="0,0,6,0"/>
+                                    <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconFolderImport}" Stroke="#F4F4F5" Width="13" Height="13" Margin="0,0,6,0"/>
                                     <TextBlock Text="Import thư mục ngay" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
@@ -2123,7 +2156,7 @@
                         Visibility="Collapsed">
                     <Border x:Name="MarqueeSelectionBorder"
                             Background="#2E005FB8"
-                            BorderBrush="#005FB8"
+                            BorderBrush="#F4F4F5"
                             BorderThickness="1.5"
                             CornerRadius="3"/>
                 </Canvas>
@@ -2134,14 +2167,14 @@
                         Grid.RowSpan="3"
                         Margin="8"
                         Background="#D8000000"
-                        BorderBrush="#9D5D00"
+                        BorderBrush="#F4F4F5"
                         BorderThickness="2"
                         CornerRadius="8"
                         Visibility="Collapsed"
                         IsHitTestVisible="False">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Border Width="54" Height="54" CornerRadius="27" Background="{DynamicResource AppAccentTintedBg}" BorderBrush="#9D5D00" BorderThickness="1.5" HorizontalAlignment="Center" Margin="0,0,0,12">
-                            <Path Data="{StaticResource IconFolderImport}" Stroke="#FBBF24" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Width="24" Height="24" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Width="54" Height="54" CornerRadius="27" Background="{DynamicResource AppAccentTintedBg}" BorderBrush="#F4F4F5" BorderThickness="1.5" HorizontalAlignment="Center" Margin="0,0,0,12">
+                            <Path Data="{StaticResource IconFolderImport}" Stroke="#A1A1AA" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Width="24" Height="24" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <TextBlock Text="Thả Thư mục hoặc File vào đây để Import (như Bin DaVinci)"
                                    FontSize="16"
@@ -2151,7 +2184,7 @@
                         <TextBlock x:Name="ExternalDropOverlayTargetText"
                                    Text="Giữ nguyên 100% cấu trúc thư mục con &amp; tự động bật Auto-Sync"
                                    FontSize="13.5"
-                                   Foreground="#FBBF24"
+                                   Foreground="#A1A1AA"
                                    Margin="0,6,0,0"
                                    HorizontalAlignment="Center"/>
                     </StackPanel>
@@ -2159,18 +2192,18 @@
                 </Grid>
             </Border>
 
-            <!-- Right Grid Splitter -->
-            <GridSplitter x:Name="RightGridSplitter" Grid.Column="3" Width="4" Background="Transparent" HorizontalAlignment="Stretch"/>
+            <!-- Right Grid Splitter (Collapsed by default) -->
+            <GridSplitter x:Name="RightGridSplitter" Grid.Column="3" Width="4" Background="Transparent" HorizontalAlignment="Stretch" Visibility="Collapsed"/>
 
-            <!-- Right Sidebar: WinUI 3 Quick Tag Panel & Inspector (Translucent over Mica) -->
-            <Border x:Name="RightSidebarBorder" Grid.Column="4" Background="{DynamicResource AppSurfacePane}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1,0,0,0">
+            <!-- Right Sidebar: Dark Glassline Quick Tag Drawer (Collapsed by default) -->
+            <Border x:Name="RightSidebarBorder" Grid.Column="4" Background="{DynamicResource AppSurfacePane}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1,0,0,0" Visibility="Collapsed">
                 <Border.Resources>
                     <!-- Style for Available Tag Buttons (Pills) -->
                     <Style x:Key="RightTagPillStyle" TargetType="{x:Type Button}">
                         <Setter Property="FontSize" Value="12.5"/>
                         <Setter Property="FontWeight" Value="SemiBold"/>
                         <Setter Property="Cursor" Value="Hand"/>
-                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                        <Setter Property="FocusVisualStyle" Value="{StaticResource GlasslineFocusVisual}"/>
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="{x:Type Button}">
@@ -2206,7 +2239,7 @@
                         <Grid>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Border Width="24" Height="24" CornerRadius="5" Background="{DynamicResource AppAccentTintedBg}" BorderBrush="{DynamicResource AppAccentTintedBorder}" BorderThickness="1" Margin="0,0,8,0" VerticalAlignment="Center">
-                                    <Path Data="{StaticResource IconTag}" Stroke="#FBBF24" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path Data="{StaticResource IconTag}" Stroke="#A1A1AA" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <TextBlock Text="TAG NHANH" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" VerticalAlignment="Center"/>
                             </StackPanel>
@@ -2242,7 +2275,7 @@
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
                                         <Border Grid.Column="0" Width="24" Height="24" CornerRadius="5" Background="{DynamicResource AppAccentTintedBg}" BorderBrush="#FDE7E9" BorderThickness="1" Margin="0,0,8,0" VerticalAlignment="Center">
-                                            <Path x:Name="RightSelectedFileIcon" Data="{StaticResource IconAudioWave}" Stroke="#FF99A4" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <Path x:Name="RightSelectedFileIcon" Data="{StaticResource IconAudioWave}" Stroke="#6088FF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                         <TextBlock Grid.Column="1"
                                                    x:Name="RightSelectedFileTitle"
@@ -2350,17 +2383,17 @@
             </Border>
         </Grid>
 
-        <!-- 4. BOTTOM PLAYER & WAVEFORM (WinUI 3 Elevated Floating Dock over Mica) -->
-        <Border Grid.Row="4" Background="{DynamicResource AppSurfaceElevated}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="8" Margin="8,0,8,8" Padding="14,10">
+        <!-- 4. BOTTOM PLAYER & WAVEFORM (Smart Compact Neutral Graphite Card) -->
+        <Border Grid.Row="4" Background="{DynamicResource AppSurfaceElevated}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="14" Margin="14,0,14,14" Padding="18,12">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/> <!-- Now Playing Info -->
-                    <RowDefinition Height="78"/>   <!-- Video Monitor + Waveform Canvas -->
+                    <RowDefinition Height="Auto"/> <!-- Video Monitor + Waveform Canvas (Collapsed when no audio/video) -->
                     <RowDefinition Height="Auto"/> <!-- Play Controls & Drag Handle -->
                 </Grid.RowDefinitions>
 
                 <!-- Now Playing Info -->
-                <Grid Grid.Row="0" Margin="0,0,0,6">
+                <Grid Grid.Row="0" Margin="0,0,0,10">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock x:Name="NowPlayingTitle" Text="Chưa chọn SFX" FontWeight="Bold" FontSize="15" Foreground="{DynamicResource AppTextPrimary}" Cursor="Hand" ToolTip="Click chuột phải để mở menu tùy chọn (Tìm trong Bin, Mở thư mục...)" PreviewMouseRightButtonUp="NowPlaying_PreviewMouseRightButtonUp"/>
                         <TextBlock x:Name="NowPlayingMeta" Text="" Margin="10,0,0,0" FontSize="13" Foreground="{DynamicResource AppTextSecondary}" VerticalAlignment="Center"/>
@@ -2370,8 +2403,8 @@
                     </StackPanel>
                 </Grid>
 
-                <!-- Video Preview Monitor (when Video selected) + Waveform Control -->
-                <Grid Grid.Row="1">
+                <!-- Video Preview Monitor (when Video selected) + Waveform Control (Smart Compact: hidden until Audio/Video selected) -->
+                <Grid x:Name="WaveformContainerGrid" Grid.Row="1" Height="74" Visibility="Collapsed">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
@@ -2380,11 +2413,11 @@
                     <Border x:Name="BottomVideoMonitorBorder"
                             Grid.Column="0"
                             Width="138"
-                            Margin="0,0,10,0"
+                            Margin="0,0,12,0"
                             Background="{DynamicResource AppControlBg}"
                             BorderBrush="{DynamicResource AppBorderSubtle}"
                             BorderThickness="1"
-                            CornerRadius="6"
+                            CornerRadius="10"
                             ClipToBounds="True"
                             Cursor="Hand"
                             ToolTip="Click để phóng to xem trước Video / Ảnh / Thiết kế"
@@ -2392,82 +2425,67 @@
                             Visibility="Collapsed">
                         <Grid>
                             <Image x:Name="BottomVideoMonitorImage" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4,4,0,0" Background="#CC000000" CornerRadius="3" Padding="4,1">
-                                <TextBlock Text="PREVIEW" FontSize="11" FontWeight="Bold" Foreground="#4CC2FF"/>
+                            <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4,4,0,0" Background="#E60F1419" CornerRadius="6" Padding="6,2">
+                                <TextBlock Text="PREVIEW" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppAccentTextBrush}"/>
                             </Border>
-                            <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,4,0" Background="#CC000000" CornerRadius="3" Padding="3">
-                                <Path Data="{StaticResource IconMaximize}" Stroke="#FFFFFF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="10" Height="10" Stretch="Uniform"/>
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,4,0" Background="#CC0F1419" CornerRadius="6" Padding="4">
+                                <Path Data="{StaticResource IconMaximize}" Stroke="#F1F3F5" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="10" Height="10" Stretch="Uniform"/>
                             </Border>
                         </Grid>
                     </Border>
 
-                    <Border Grid.Column="1" CornerRadius="6" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" ClipToBounds="True">
+                    <Border Grid.Column="1" CornerRadius="10" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" ClipToBounds="True">
                         <controls:WaveformControl x:Name="WaveformView"/>
                     </Border>
                 </Grid>
 
                 <!-- Controls & Drag Handle -->
-                <Grid Grid.Row="2" Margin="0,10,0,0">
+                <Grid Grid.Row="2" Margin="0,12,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/> <!-- Play, Pause, Loop -->
-                        <ColumnDefinition Width="Auto"/> <!-- In/Out Segmented Control -->
                         <ColumnDefinition Width="*"/>    <!-- Spacer -->
                         <ColumnDefinition Width="Auto"/> <!-- Volume -->
                         <ColumnDefinition Width="Auto"/> <!-- Drag to Timeline Button -->
                     </Grid.ColumnDefinitions>
 
-                    <!-- Play Controls: WinUI 3 Dark Accent Hero Button -->
+                    <!-- Play Controls: Crisp Monochrome Hero Button -->
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="PlayBtn" Style="{StaticResource PrimaryButton}" Padding="16,6" Click="PlayBtn_Click" Margin="0,0,6,0">
+                        <Button x:Name="PlayBtn" Style="{StaticResource PrimaryButton}" IsEnabled="False" Padding="18,8" Click="PlayBtn_Click" Margin="0,0,8,0">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Path x:Name="PlayIconPath" Data="{StaticResource IconPlay}" Fill="#000000" Width="10" Height="10" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="PlayBtnText" Text="Phát (Space)" FontWeight="SemiBold" Foreground="#000000" VerticalAlignment="Center"/>
+                                <Path x:Name="PlayIconPath" Data="{StaticResource IconPlay}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="10" Height="10" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="PlayBtnText" Text="Phát (Space)" FontWeight="SemiBold" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        <Button x:Name="LoopBtn" Click="LoopBtn_Click" Margin="0,0,12,0" Padding="10,6">
+                        <Button x:Name="LoopBtn" Click="LoopBtn_Click" Margin="0,0,12,0" Padding="12,8">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <ui:SymbolIcon Symbol="ArrowRepeatAll16" FontSize="14" Foreground="{DynamicResource AppTextPrimary}" Margin="0,0,5,0"/>
+                                <ui:SymbolIcon Symbol="ArrowRepeatAll16" FontSize="14" Foreground="{DynamicResource AppTextPrimary}" Margin="0,0,6,0"/>
                                 <TextBlock Text="Lặp (L)" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                     </StackPanel>
 
-                    <!-- In/Out Trimming Segmented Pill Control -->
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Background="{DynamicResource AppControlBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="1" Margin="0,0,10,0">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Button x:Name="SetInBtn" Content="[ I ] In" BorderThickness="0" Background="Transparent" Padding="10,5" ToolTip="Đặt điểm bắt đầu In (phím I)" Click="SetInBtn_Click"/>
-                                <Border Width="1" Height="16" Background="{DynamicResource AppBorderSubtle}" VerticalAlignment="Center"/>
-                                <Button x:Name="SetOutBtn" Content="[ O ] Out" BorderThickness="0" Background="Transparent" Padding="10,5" ToolTip="Đặt điểm kết thúc Out (phím O)" Click="SetOutBtn_Click"/>
-                                <Border Width="1" Height="16" Background="{DynamicResource AppBorderSubtle}" VerticalAlignment="Center"/>
-                                <Button x:Name="ClearInOutBtn" Content="✕ Xóa mốc" BorderThickness="0" Background="Transparent" Padding="10,5" ToolTip="Xóa mốc chọn để lấy toàn bộ file" Click="ClearInOutBtn_Click"/>
-                            </StackPanel>
-                        </Border>
-                        <TextBlock x:Name="TrimInfoText" Text="" Foreground="{DynamicResource AppTextPrimary}" FontWeight="SemiBold" FontSize="13" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center"/>
-                    </StackPanel>
-
                     <!-- Volume Slider -->
-                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
-                        <Button x:Name="MuteBtn" Background="Transparent" BorderThickness="0" Padding="4,4" Click="MuteBtn_Click" Margin="0,0,4,0">
-                            <Path x:Name="MuteIconPath" Data="{StaticResource IconSpeaker}" Stroke="{DynamicResource AppTextSecondary}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                        <Button x:Name="MuteBtn" Width="36" Height="36" Background="Transparent" BorderThickness="0" Padding="0" Click="MuteBtn_Click" Margin="0,0,4,0" ToolTip="Bật/Tắt tiếng">
+                            <Path x:Name="MuteIconPath" Data="{StaticResource IconSpeaker}" Stroke="{DynamicResource AppTextSecondary}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                         </Button>
-                        <Slider x:Name="VolumeSlider" Width="90" Minimum="0" Maximum="1" Value="1" VerticalAlignment="Center" ValueChanged="VolumeSlider_ValueChanged"/>
+                        <Slider x:Name="VolumeSlider" Width="96" Minimum="0" Maximum="1" Value="1" VerticalAlignment="Center" ValueChanged="VolumeSlider_ValueChanged"/>
                     </StackPanel>
 
-                    <!-- TINTED ACCENT DRAG HANDLE BUTTON -->
-                    <Border Grid.Column="4"
+                    <!-- Glassline Drag Handle Button -->
+                    <Border Grid.Column="3"
                             x:Name="DragHandleTarget"
-                            Background="{DynamicResource AppAccentTintedBg}"
-                            BorderBrush="{DynamicResource AppAccentTintedBorder}"
+                            Background="{DynamicResource AppControlBg}"
+                            BorderBrush="{DynamicResource AppBorderSubtle}"
                             BorderThickness="1"
-                            CornerRadius="6"
-                            Padding="14,6"
+                            CornerRadius="10"
+                            Padding="16,8"
                             Cursor="Hand"
-                            ToolTip="BẤM GIỮ CHUỘT VÀO ĐÂY rồi kéo thả thẳng vào Timeline DaVinci Resolve, Premiere Pro, CapCut..."
+                            ToolTip="BẤM GIỮ CHUỘT VÀO ĐÂY rồi kéo thả thẳng vào phần mềm khác (DaVinci Resolve, Premiere Pro, CapCut, Figma, Explorer...)"
                             PreviewMouseLeftButtonDown="DragHandle_PreviewMouseLeftButtonDown">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Path Data="{StaticResource IconDragTimeline}" Stroke="{DynamicResource AppAccentBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="Kéo vào Timeline" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" FontSize="13.5"/>
+                            <Path Data="{StaticResource IconDragTimeline}" Stroke="{DynamicResource AppAccentBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="13" Height="13" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Kéo file vào phần mềm" FontWeight="SemiBold" Foreground="{DynamicResource AppTextPrimary}" FontSize="13.5"/>
                             <TextBlock x:Name="DragModeBadge" Text="(Toàn bộ)" FontSize="12.5" Foreground="{DynamicResource AppTextSecondary}" Margin="6,1,0,0"/>
                         </StackPanel>
                     </Border>
@@ -2475,9 +2493,9 @@
             </Grid>
         </Border>
 
-        <!-- 5. TAG MANAGEMENT & TAG SYNC FILE MODAL OVERLAY (WINDOWS 11 FLUENT LIGHT) -->
-        <Grid x:Name="TagManageModal" Visibility="Collapsed" Grid.Row="0" Grid.RowSpan="5" Background="#55000000" Panel.ZIndex="130">
-            <Border Background="{DynamicResource AppModalBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="8"
+        <!-- 5. TAG MANAGEMENT & TAG SYNC FILE MODAL OVERLAY (DARK GLASSLINE) -->
+        <Grid x:Name="TagManageModal" Visibility="Collapsed" Grid.Row="0" Grid.RowSpan="5" Background="#800F1419" Panel.ZIndex="130">
+            <Border Background="{DynamicResource AppModalBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="16"
                     Width="660" MaxHeight="680" HorizontalAlignment="Center" VerticalAlignment="Center" SnapsToDevicePixels="True">
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="32" ShadowDepth="8" Opacity="0.22" Direction="270" Color="#000000"/>
@@ -2489,8 +2507,8 @@
                         <RowDefinition Height="Auto"/> <!-- 2. Footer Bar -->
                     </Grid.RowDefinitions>
 
-                    <!-- 0. Modal Header Bar (WinUI 3 ContentDialog Header) -->
-                    <Border Grid.Row="0" Background="{DynamicResource AppModalBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="0,0,0,1" CornerRadius="8,8,0,0" Padding="20,15">
+                    <!-- 0. Modal Header Bar (Dark Glassline Modal Header) -->
+                    <Border Grid.Row="0" Background="{DynamicResource AppModalBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="0,0,0,1" CornerRadius="16,16,0,0" Padding="20,16">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -2498,8 +2516,8 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <Border Grid.Column="0" Width="38" Height="38" CornerRadius="8" Background="#EBF3FC" BorderBrush="#CCE0F5" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
-                                <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconTag}" Stroke="#60CDFF" Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Border Grid.Column="0" Width="38" Height="38" CornerRadius="10" Background="{DynamicResource AppAccentTintedBg}" BorderBrush="{DynamicResource AppAccentTintedBorder}" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
+                                <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconTag}" Stroke="{DynamicResource AppAccentTextBrush}" Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -2507,7 +2525,9 @@
                                 <TextBlock Text="Quản lý danh sách Tag, tối ưu tốc độ nạp &amp; bảo vệ file sfx-settings-sync.json" FontSize="12" Foreground="{DynamicResource AppTextSecondary}" Margin="0,2,0,0"/>
                             </StackPanel>
 
-                            <Button Grid.Column="2" Content="✕" Width="30" Height="30" Padding="0" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource AppTextSecondary}" FontSize="14" Click="CloseTagManageModal_Click" Cursor="Hand" VerticalAlignment="Center"/>
+                            <Button Grid.Column="2" Width="36" Height="36" Padding="0" Background="Transparent" BorderThickness="0" Click="CloseTagManageModal_Click" Cursor="Hand" VerticalAlignment="Center" ToolTip="Đóng">
+                                <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconX}" Stroke="{DynamicResource AppTextSecondary}" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Button>
                         </Grid>
                     </Border>
 
@@ -2520,30 +2540,34 @@
                             <RowDefinition Height="*"/>    <!-- Scrollable Tag List -->
                         </Grid.RowDefinitions>
 
-                        <!-- TAG FILE MANAGER CARD (Win11 CardBackgroundFillColorSecondary) -->
-                        <Border Grid.Row="0" Background="{DynamicResource AppSurfaceCard}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="15,13" Margin="0,0,0,16">
+                        <!-- TAG FILE MANAGER CARD (Dark Glassline) -->
+                        <Border Grid.Row="0" Background="{DynamicResource AppSurfaceCard}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="15,13" Margin="0,0,0,16">
                             <StackPanel>
                                 <Grid Margin="0,0,0,9">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconDatabase}" Stroke="#60CDFF" Width="13" Height="13" Margin="0,0,7,0"/>
-                                        <TextBlock Text="FILE DỮ LIỆU TAG &amp; CẤU TRÚC BIN (sfx-settings-sync.json)" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AppTextSecondary}" VerticalAlignment="Center"/>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                                        <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconDatabase}" Stroke="{DynamicResource AppAccentTextBrush}" Width="13" Height="13" Margin="0,0,7,0"/>
+                                        <TextBlock Text="FILE DỮ LIỆU TAG &amp; CẤU TRÚC BIN (sfx-settings-sync.json)" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppTextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
 
-                                    <Border HorizontalAlignment="Right" Background="#2222C55E" BorderBrush="#BCE3BA" BorderThickness="1" CornerRadius="4" Padding="8,2.5" VerticalAlignment="Center">
+                                    <Border Grid.Column="1" HorizontalAlignment="Right" Background="#1F4ADE80" BorderBrush="#444ADE80" BorderThickness="1" CornerRadius="6" Padding="8,2.5" VerticalAlignment="Center">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Ellipse Width="6" Height="6" Fill="#6CCB5F" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                            <Ellipse Width="6" Height="6" Fill="#4ADE80" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                             <TextBlock x:Name="TagFileStatsSummaryText"
                                                        Text="Đang kết nối..."
-                                                       FontSize="11.5"
+                                                       FontSize="12"
                                                        FontWeight="SemiBold"
-                                                       Foreground="#6CCB5F"
+                                                       Foreground="#4ADE80"
                                                        VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Border>
                                 </Grid>
 
                                 <!-- Win11 ControlFillColorDefault Path Box -->
-                                <Border Background="{DynamicResource AppModalBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="4" Padding="11,7" Margin="0,0,0,11">
+                                <Border Background="{DynamicResource AppModalBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="11,7" Margin="0,0,0,11">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto"/>
@@ -2553,7 +2577,7 @@
                                         <TextBlock x:Name="TagFileCurrentPathText"
                                                    Grid.Column="1"
                                                    Text="F:\Business Dropbox\Tran Vinh\Tài Nguyên Dựng Phim\DaVinci Resolve Studio\Z-Station_Studio\sfx-settings-sync.json"
-                                                   FontSize="11.5"
+                                                   FontSize="12"
                                                    Foreground="{DynamicResource AppTextPrimary}"
                                                    TextTrimming="CharacterEllipsis"
                                                    VerticalAlignment="Center"
@@ -2574,7 +2598,7 @@
                                             ToolTip="Chọn hoặc liên kết tới file sfx-settings-sync.json trên máy tính của bạn"
                                             Click="SelectTagFileBtn_Click">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconFolderImport}" Stroke="#60CDFF" Width="12" Height="12" Margin="0,0,6,0"/>
+                                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconFolderImport}" Stroke="#F4F4F5" Width="12" Height="12" Margin="0,0,6,0"/>
                                             <TextBlock Text="Liên kết File" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
@@ -2584,13 +2608,13 @@
                                             Margin="4,0,4,0"
                                             Padding="8,0"
                                             FontSize="12"
-                                            Background="#2222C55E"
-                                            BorderBrush="#BCE3BA"
-                                            Foreground="#6CCB5F"
+                                            Background="#1F4ADE80"
+                                            BorderBrush="#444ADE80"
+                                            Foreground="#4ADE80"
                                             ToolTip="Tối ưu hóa file sfx-settings-sync.json và bộ nhớ đệm chỉ mục để mở phần mềm &amp; load Tag siêu tốc"
                                             Click="OptimizeTagFileBtn_Click">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconLightning}" Stroke="#6CCB5F" Width="12" Height="12" Margin="0,0,6,0"/>
+                                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconLightning}" Stroke="#4ADE80" Width="12" Height="12" Margin="0,0,6,0"/>
                                             <TextBlock Text="Tối ưu Load" FontWeight="Bold" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
@@ -2606,7 +2630,7 @@
                                             ToolTip="Tạo bản sao lưu dự phòng (Backup) cho file Tag vào thư mục TagBackups"
                                             Click="BackupTagFileBtn_Click">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconCloud}" Stroke="#FBBF24" Width="12" Height="12" Margin="0,0,6,0"/>
+                                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconCloud}" Stroke="#A1A1AA" Width="12" Height="12" Margin="0,0,6,0"/>
                                             <TextBlock Text="Sao lưu" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
@@ -2632,8 +2656,8 @@
 
                         <!-- Section Label -->
                         <Grid Grid.Row="1" Margin="2,0,2,8">
-                            <TextBlock Text="DANH SÁCH TAG HIỆN CÓ" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AppTextSecondary}" VerticalAlignment="Center"/>
-                            <TextBlock Text="Sửa tên trực tiếp bên dưới rồi nhấn 'Lưu' (hoặc Enter)" FontSize="11.5" Foreground="{DynamicResource AppTextMuted}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            <TextBlock Text="DANH SÁCH TAG HIỆN CÓ" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppTextSecondary}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Sửa tên trực tiếp bên dưới rồi nhấn 'Lưu' (hoặc Enter)" FontSize="12" Foreground="{DynamicResource AppTextMuted}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
 
                         <!-- Add Tag Row -->
@@ -2643,7 +2667,7 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <Border Grid.Column="0" Background="{DynamicResource AppModalBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="4" Height="36">
+                            <Border Grid.Column="0" Background="{DynamicResource AppModalBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="6" Height="36">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
@@ -2655,7 +2679,7 @@
                                              Background="Transparent"
                                              BorderThickness="0"
                                              Foreground="{DynamicResource AppTextPrimary}"
-                                             CaretBrush="#005FB8"
+                                             CaretBrush="#F4F4F5"
                                              FontSize="13.5"
                                              VerticalContentAlignment="Center"
                                              Padding="4,0,10,0"
@@ -2727,10 +2751,12 @@
 
                     <Grid Grid.Row="0" Margin="0,0,0,8">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconFolderPlus}" Stroke="#FBBF24" Width="14" Height="14" Margin="0,0,8,0"/>
+                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconFolderPlus}" Stroke="#A1A1AA" Width="14" Height="14" Margin="0,0,8,0"/>
                             <TextBlock Text="Chọn Bin Để Cho SFX Vào" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <Button Content="✕" HorizontalAlignment="Right" Padding="8,4" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource AppTextSecondary}" Click="ClosePickBinModal_Click" Cursor="Hand"/>
+                        <Button HorizontalAlignment="Right" Width="36" Height="36" Padding="0" Background="Transparent" BorderThickness="0" Click="ClosePickBinModal_Click" Cursor="Hand" ToolTip="Đóng">
+                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconX}" Stroke="{DynamicResource AppTextSecondary}" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Button>
                     </Grid>
 
                     <TextBlock x:Name="PickBinModalDesc" Grid.Row="1" Text="Chọn một thư mục Bin để gán các SFX đang chọn vào:" FontSize="13" Foreground="{DynamicResource AppTextMuted}" Margin="0,0,0,12"/>
@@ -2758,10 +2784,12 @@
                     <!-- Header -->
                     <Grid Margin="0,0,0,10">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconLink}" Stroke="#60CDFF" Width="15" Height="15" Margin="0,0,8,0"/>
+                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconLink}" Stroke="#F4F4F5" Width="15" Height="15" Margin="0,0,8,0"/>
                             <TextBlock Text="Liên kết Thư mục Ổ đĩa (Auto-Update)" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <Button Content="✕" HorizontalAlignment="Right" Padding="8,4" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource AppTextSecondary}" Click="CloseBinLinkModal_Click" Cursor="Hand"/>
+                        <Button HorizontalAlignment="Right" Width="36" Height="36" Padding="0" Background="Transparent" BorderThickness="0" Click="CloseBinLinkModal_Click" Cursor="Hand" ToolTip="Đóng">
+                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconX}" Stroke="{DynamicResource AppTextSecondary}" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Button>
                     </Grid>
 
                     <TextBlock Text="Liên kết Bin với một thư mục trên ổ đĩa để tự động cập nhật khi có file nhạc / SFX mới được thêm vào."
@@ -2774,7 +2802,7 @@
                              Padding="8,5"
                              Background="{DynamicResource AppSurfaceSubtle}"
                              Foreground="{DynamicResource AppTextPrimary}"
-                             CaretBrush="#005FB8"
+                             CaretBrush="#F4F4F5"
                              BorderBrush="{DynamicResource AppBorderSubtle}"
                              FontSize="13.5"
                              Margin="0,0,0,14">
@@ -2790,7 +2818,7 @@
                         <StackPanel>
                             <Grid Margin="0,0,0,6">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconLink}" Stroke="#60CDFF" Width="12" Height="12" Margin="0,0,6,0"/>
+                                    <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconLink}" Stroke="#F4F4F5" Width="12" Height="12" Margin="0,0,6,0"/>
                                     <TextBlock Text="Thư mục liên kết trên ổ đĩa (Auto-Sync):" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AppTextSecondary}" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <Button x:Name="ClearBinLinkPathBtn"
@@ -2799,8 +2827,8 @@
                                         Padding="7,2"
                                         FontSize="12"
                                         Background="#FDE7E9"
-                                        BorderBrush="#005FB8"
-                                        Foreground="#FF99A4"
+                                        BorderBrush="#F4F4F5"
+                                        Foreground="#F87171"
                                         Visibility="Collapsed"
                                         Click="ClearBinLinkPathBtn_Click"/>
                             </Grid>
@@ -2816,7 +2844,7 @@
                                          Padding="8,4"
                                          Background="{DynamicResource AppSurfaceCard}"
                                          Foreground="{DynamicResource AppTextPrimary}"
-                                         CaretBrush="#005FB8"
+                                         CaretBrush="#F4F4F5"
                                          BorderBrush="{DynamicResource AppBorderSubtle}"
                                          FontSize="12.5"
                                          VerticalContentAlignment="Center"
@@ -2841,7 +2869,7 @@
                                         Padding="12,5"
                                         Click="BrowseBinLinkPathBtn_Click">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconFolderImport}" Stroke="#60CDFF" Width="12" Height="12" Margin="0,0,6,0"/>
+                                        <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconFolderImport}" Stroke="#F4F4F5" Width="12" Height="12" Margin="0,0,6,0"/>
                                         <TextBlock Text="Chọn thư mục..." VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
@@ -2905,15 +2933,15 @@
 
                             <!-- Left Vector Icon Badge -->
                             <Border Grid.Column="0" Width="38" Height="38" CornerRadius="9" Background="{DynamicResource AppAccentTintedBg}" BorderBrush="{DynamicResource AppAccentTintedBorder}" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
-                                <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconDatabase}" Stroke="#60CDFF" Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconDatabase}" Stroke="#F4F4F5" Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
 
                             <!-- Title & Subtitle -->
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="Quản lý Bộ nhớ đệm (Cache)" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" VerticalAlignment="Center"/>
-                                    <Border x:Name="CacheLocationBadge" Background="{DynamicResource AppAccentTintedBg}" BorderBrush="{DynamicResource AppAccentTintedBorder}" BorderThickness="1" CornerRadius="4" Padding="7,1.5" Margin="10,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock x:Name="CacheLocationBadgeText" Text="Mặc định" FontSize="11" FontWeight="SemiBold" Foreground="#60CDFF"/>
+                                    <Border x:Name="CacheLocationBadge" Background="{DynamicResource AppAccentTintedBg}" BorderBrush="{DynamicResource AppAccentTintedBorder}" BorderThickness="1" CornerRadius="6" Padding="7,1.5" Margin="10,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock x:Name="CacheLocationBadgeText" Text="Mặc định" FontSize="12" FontWeight="SemiBold" Foreground="#F4F4F5"/>
                                     </Border>
                                 </StackPanel>
                                 <TextBlock Text="Tăng tốc khởi động, chuyển Bin/Tag tức thì (0ms) và lưu sóng âm thông minh"
@@ -2936,23 +2964,23 @@
                             <StackPanel>
                                 <Grid Margin="0,0,0,8">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="TỔNG DUNG LƯỢNG CACHE:" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="TỔNG DUNG LƯỢNG CACHE:" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center"/>
                                         <TextBlock x:Name="CacheTotalSizeText" Text="0 KB" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                                     </StackPanel>
 
                                     <!-- Legend Dots -->
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <Border Width="7" Height="7" CornerRadius="3.5" Background="#0078D4" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                                        <TextBlock Text="Sóng âm" FontSize="11" Foreground="{DynamicResource AppTextMuted}" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                        <Border Width="7" Height="7" CornerRadius="3.5" Background="#0F7B0F" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                                        <TextBlock Text="Chỉ mục" FontSize="11" Foreground="{DynamicResource AppTextMuted}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                        <Border Width="7" Height="7" CornerRadius="3.5" Background="#F4F4F5" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                        <TextBlock Text="Sóng âm" FontSize="12" Foreground="{DynamicResource AppTextMuted}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                        <Border Width="7" Height="7" CornerRadius="3.5" Background="#4ADE80" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                        <TextBlock Text="Chỉ mục" FontSize="12" Foreground="{DynamicResource AppTextMuted}" Margin="0,0,12,0" VerticalAlignment="Center"/>
                                         <Border Width="7" Height="7" CornerRadius="3.5" Background="#7346C0" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                                        <TextBlock Text="Video Preview" FontSize="11" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Video Preview" FontSize="12" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Grid>
 
                                 <!-- Segmented Multi-Color Bar -->
-                                <Border Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="4" Height="8" ClipToBounds="True">
+                                <Border Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="6" Height="8" ClipToBounds="True">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition x:Name="CacheWaveBarCol" Width="1*"/>
@@ -2960,8 +2988,8 @@
                                             <ColumnDefinition x:Name="CacheVideoBarCol" Width="1*"/>
                                             <ColumnDefinition x:Name="CacheEmptyBarCol" Width="0*"/>
                                         </Grid.ColumnDefinitions>
-                                        <Border Grid.Column="0" Background="#0078D4" Margin="0,0,1,0"/>
-                                        <Border Grid.Column="1" Background="#0F7B0F" Margin="0,0,1,0"/>
+                                        <Border Grid.Column="0" Background="#F4F4F5" Margin="0,0,1,0"/>
+                                        <Border Grid.Column="1" Background="#4ADE80" Margin="0,0,1,0"/>
                                         <Border Grid.Column="2" Background="#7346C0"/>
                                         <Border Grid.Column="3" Background="{DynamicResource AppModalBg}"/>
                                     </Grid>
@@ -2974,14 +3002,14 @@
                             <StackPanel>
                                 <Grid Margin="0,0,0,8">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconFolder}" Stroke="#FBBF24" Width="13" Height="13" Margin="0,0,7,0"/>
+                                        <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconFolder}" Stroke="#A1A1AA" Width="13" Height="13" Margin="0,0,7,0"/>
                                         <TextBlock Text="Địa chỉ lưu Cache trên ổ đĩa" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AppTextPrimary}" VerticalAlignment="Center"/>
                                     </StackPanel>
 
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                         <Button x:Name="OpenCacheDirBtn"
                                                 Padding="9,3"
-                                                FontSize="11.5"
+                                                FontSize="12"
                                                 Margin="0,0,6,0"
                                                 Background="{DynamicResource AppSurfaceSubtle}"
                                                 BorderBrush="{DynamicResource AppBorderSubtle}"
@@ -2994,14 +3022,14 @@
                                         </Button>
                                         <Button x:Name="ResetDefaultCacheDirBtn"
                                                 Padding="9,3"
-                                                FontSize="11.5"
+                                                FontSize="12"
                                                 Background="{DynamicResource AppAccentTintedBg}"
                                                 BorderBrush="#FDE7E9"
-                                                Foreground="#FF99A4"
+                                                Foreground="#F87171"
                                                 Visibility="Collapsed"
                                                 Click="ResetDefaultCacheDirBtn_Click">
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconRefresh}" Stroke="#FF99A4" Width="11" Height="11" Margin="0,0,5,0"/>
+                                                <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconRefresh}" Stroke="#F87171" Width="11" Height="11" Margin="0,0,5,0"/>
                                                 <TextBlock Text="Về mặc định" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </Button>
@@ -3045,14 +3073,14 @@
                                             Foreground="{DynamicResource AppTextPrimary}"
                                             Click="BrowseCacheDirBtn_Click">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconFolderImport}" Stroke="#60CDFF" Width="13" Height="13" Margin="0,0,6,0"/>
+                                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconFolderImport}" Stroke="#F4F4F5" Width="13" Height="13" Margin="0,0,6,0"/>
                                             <TextBlock Text="Chọn thư mục lưu..." FontWeight="SemiBold" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
                                 </Grid>
 
                                 <TextBlock Text="Khi đổi địa chỉ lưu, toàn bộ dữ liệu Cache hiện có sẽ tự động được di chuyển sang thư mục mới."
-                                           FontSize="11.5"
+                                           FontSize="12"
                                            Foreground="{DynamicResource AppTextMuted}"/>
                             </StackPanel>
                         </Border>
@@ -3069,36 +3097,36 @@
                                     </Grid.ColumnDefinitions>
 
                                     <Border Grid.Column="0" Width="34" Height="34" CornerRadius="8" Background="{DynamicResource AppAccentTintedBg}" BorderBrush="{DynamicResource AppAccentTintedBorder}" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
-                                        <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconAudioWave}" Stroke="#60CDFF" Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconAudioWave}" Stroke="#F4F4F5" Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
 
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="Sóng âm thanh (Waveform Cache)" FontSize="13" Foreground="{DynamicResource AppTextPrimary}" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                            <Border Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="4" Padding="5,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                                <TextBlock Text="2.4 KB / bài" FontSize="10.5" Foreground="{DynamicResource AppTextMuted}" FontWeight="SemiBold"/>
+                                            <Border Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="5,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="2.4 KB / bài" FontSize="12" Foreground="{DynamicResource AppTextMuted}" FontWeight="SemiBold"/>
                                             </Border>
                                         </StackPanel>
-                                        <TextBlock x:Name="CacheWaveformStatsText" Text="0 file đã lưu • 0 KB" FontSize="11.5" Foreground="{DynamicResource AppTextMuted}" Margin="0,2,0,0"/>
+                                        <TextBlock x:Name="CacheWaveformStatsText" Text="0 file đã lưu • 0 KB" FontSize="12" Foreground="{DynamicResource AppTextMuted}" Margin="0,2,0,0"/>
                                     </StackPanel>
 
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                         <Button x:Name="PrebuildWaveformBtn"
                                                 Padding="10,4"
-                                                FontSize="11.5"
+                                                FontSize="12"
                                                 Margin="0,0,6,0"
                                                 Background="{DynamicResource AppAccentTintedBg}"
-                                                BorderBrush="#005FB8"
-                                                Foreground="#60CDFF"
+                                                BorderBrush="#F4F4F5"
+                                                Foreground="#F4F4F5"
                                                 ToolTip="Quét và tạo trước sóng âm cho toàn bộ kho nhạc để bấm bài nào cũng hiện sóng ngay lập tức"
                                                 Click="PrebuildWaveformBtn_Click">
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconLightning}" Stroke="#60CDFF" Width="11" Height="11" Margin="0,0,5,0"/>
+                                                <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconLightning}" Stroke="#F4F4F5" Width="11" Height="11" Margin="0,0,5,0"/>
                                                 <TextBlock Text="Tạo trước toàn bộ" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </Button>
                                         <Button Padding="8,4"
-                                                FontSize="11.5"
+                                                FontSize="12"
                                                 Background="{DynamicResource AppSurfaceSubtle}"
                                                 BorderBrush="{DynamicResource AppBorderSubtle}"
                                                 Foreground="{DynamicResource AppTextMuted}"
@@ -3113,18 +3141,18 @@
                                 <Border x:Name="CachePrebuildProgressPanel" Visibility="Collapsed" Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,8,0,0">
                                     <StackPanel>
                                         <Grid Margin="0,0,0,6">
-                                            <TextBlock x:Name="CachePrebuildStatusText" Text="Đang tạo cache sóng âm..." FontSize="11.5" Foreground="#60CDFF" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,60,0"/>
+                                            <TextBlock x:Name="CachePrebuildStatusText" Text="Đang tạo cache sóng âm..." FontSize="12" Foreground="#F4F4F5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,60,0"/>
                                             <Button x:Name="CancelPrebuildWaveformBtn"
                                                     Content="Dừng"
                                                     HorizontalAlignment="Right"
                                                     Padding="8,2"
-                                                    FontSize="11"
+                                                    FontSize="12"
                                                     Background="{DynamicResource AppAccentTintedBg}"
                                                     BorderBrush="#FDE7E9"
-                                                    Foreground="#FF99A4"
+                                                    Foreground="#F87171"
                                                     Click="CancelPrebuildWaveformBtn_Click"/>
                                         </Grid>
-                                        <ProgressBar x:Name="CachePrebuildProgressBar" Height="5" Minimum="0" Maximum="100" Value="0" Foreground="#60CDFF" Background="{DynamicResource AppSurfaceSubtle}" BorderThickness="0"/>
+                                        <ProgressBar x:Name="CachePrebuildProgressBar" Height="5" Minimum="0" Maximum="100" Value="0" Foreground="#F4F4F5" Background="{DynamicResource AppSurfaceSubtle}" BorderThickness="0"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
@@ -3145,12 +3173,12 @@
 
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock Text="Chỉ mục Thư viện (Library Index Cache)" FontSize="13" Foreground="{DynamicResource AppTextPrimary}" FontWeight="SemiBold"/>
-                                    <TextBlock x:Name="CacheIndexStatsText" Text="0 mục • 0 KB" FontSize="11.5" Foreground="{DynamicResource AppTextMuted}" Margin="0,2,0,0"/>
+                                    <TextBlock x:Name="CacheIndexStatsText" Text="0 mục • 0 KB" FontSize="12" Foreground="{DynamicResource AppTextMuted}" Margin="0,2,0,0"/>
                                 </StackPanel>
 
                                 <Button Grid.Column="2"
                                         Padding="10,4"
-                                        FontSize="11.5"
+                                        FontSize="12"
                                         VerticalAlignment="Center"
                                         Background="{DynamicResource AppSurfaceSubtle}"
                                         BorderBrush="{DynamicResource AppBorderSubtle}"
@@ -3174,17 +3202,17 @@
                                 </Grid.ColumnDefinitions>
 
                                 <Border Grid.Column="0" Width="34" Height="34" CornerRadius="8" Background="#F3E8FF" BorderBrush="#E9D5FF" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
-                                    <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconVideo}" Stroke="#C084FC" Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconVideo}" Stroke="#94A3B8" Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
 
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock Text="Khung hình Xem trước Video (Video Preview Cache)" FontSize="13" Foreground="{DynamicResource AppTextPrimary}" FontWeight="SemiBold"/>
-                                    <TextBlock x:Name="CacheVideoStatsText" Text="0 file • 0 KB" FontSize="11.5" Foreground="{DynamicResource AppTextMuted}" Margin="0,2,0,0"/>
+                                    <TextBlock x:Name="CacheVideoStatsText" Text="0 file • 0 KB" FontSize="12" Foreground="{DynamicResource AppTextMuted}" Margin="0,2,0,0"/>
                                 </StackPanel>
 
                                 <Button Grid.Column="2"
                                         Padding="8,4"
-                                        FontSize="11.5"
+                                        FontSize="12"
                                         VerticalAlignment="Center"
                                         Background="{DynamicResource AppSurfaceSubtle}"
                                         BorderBrush="{DynamicResource AppBorderSubtle}"
@@ -3206,18 +3234,18 @@
                                 </Grid.ColumnDefinitions>
 
                                 <Border Grid.Column="0" Width="34" Height="34" CornerRadius="8" Background="#FDE7E9" BorderBrush="#FDE7E9" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
-                                    <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconCpu}" Stroke="#FF99A4" Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconCpu}" Stroke="#6088FF" Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
 
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock Text="Bộ nhớ đệm Chuyển Thư mục &amp; Lọc Tag (RAM)" FontSize="13" Foreground="{DynamicResource AppTextPrimary}" FontWeight="SemiBold"/>
-                                    <TextBlock x:Name="CacheRamStatsText" Text="Đang hoạt động • Chuyển Bin &amp; Tag 0ms" FontSize="11.5" Foreground="{DynamicResource AppTextMuted}" Margin="0,2,0,0"/>
+                                    <TextBlock x:Name="CacheRamStatsText" Text="Đang hoạt động • Chuyển Bin &amp; Tag 0ms" FontSize="12" Foreground="{DynamicResource AppTextMuted}" Margin="0,2,0,0"/>
                                 </StackPanel>
 
                                 <Border Grid.Column="2" Background="#2222C55E" BorderBrush="#DFF6DD" BorderThickness="1" CornerRadius="10" Padding="8,3" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Border Width="6" Height="6" CornerRadius="3" Background="#0F7B0F" Margin="0,0,5,0" VerticalAlignment="Center"/>
-                                        <TextBlock Text="ACTIVE • 0ms" FontSize="10.5" FontWeight="Bold" Foreground="#6CCB5F" VerticalAlignment="Center"/>
+                                        <Border Width="6" Height="6" CornerRadius="3" Background="#4ADE80" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="ACTIVE • 0ms" FontSize="12" FontWeight="Bold" Foreground="#6CCB5F" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Border>
                             </Grid>
@@ -3232,10 +3260,10 @@
                                     Padding="12,6"
                                     Background="{DynamicResource AppAccentTintedBg}"
                                     BorderBrush="#FDE7E9"
-                                    Foreground="#FF99A4"
+                                    Foreground="#F87171"
                                     Click="ClearAllCacheBtn_Click">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconTrash}" Stroke="#FF99A4" Width="12" Height="12" Margin="0,0,6,0"/>
+                                    <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconTrash}" Stroke="#F87171" Width="12" Height="12" Margin="0,0,6,0"/>
                                     <TextBlock Text="Xóa toàn bộ Cache" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
@@ -3283,7 +3311,9 @@
                                 <TextBlock Text="CẬP NHẬT PHIÊN BẢN (Z-STATION OTA UPDATE)" FontWeight="Bold" FontSize="15" Foreground="{DynamicResource AppTextPrimary}"/>
                                 <TextBlock Text="Cập nhật trực tiếp trong phần mềm — Giữ nguyên 100% Tag, Thư mục Bin &amp; Dữ liệu cá nhân" FontSize="12" Foreground="{DynamicResource AppTextMuted}" Margin="0,2,0,0"/>
                             </StackPanel>
-                            <Button Grid.Column="2" Content="✕" Width="30" Height="30" Padding="0" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource AppTextMuted}" FontSize="15" VerticalAlignment="Top" Click="CloseUpdateManageModal_Click"/>
+                            <Button Grid.Column="2" Width="36" Height="36" Padding="0" Background="Transparent" BorderThickness="0" VerticalAlignment="Top" Click="CloseUpdateManageModal_Click" ToolTip="Đóng">
+                                <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconX}" Stroke="{DynamicResource AppTextMuted}" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Button>
                         </Grid>
                     </Border>
 
@@ -3301,14 +3331,14 @@
                                     </Grid.ColumnDefinitions>
 
                                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                        <TextBlock Text="PHIÊN BẢN HIỆN TẠI" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AppTextMuted}"/>
+                                        <TextBlock Text="PHIÊN BẢN HIỆN TẠI" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppTextMuted}"/>
                                         <TextBlock x:Name="UpdateCurrentVersionText" Text="v1.3.1" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" Margin="0,3,0,0"/>
                                     </StackPanel>
 
                                     <TextBlock Grid.Column="1" Text="➔" FontSize="18" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center" Margin="14,0"/>
 
                                     <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                        <TextBlock Text="PHIÊN BẢN MỚI NHẤT" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AppTextMuted}"/>
+                                        <TextBlock Text="PHIÊN BẢN MỚI NHẤT" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppTextMuted}"/>
                                         <TextBlock x:Name="UpdateLatestVersionText" Text="Đang kiểm tra..." FontSize="20" FontWeight="Bold" Foreground="#6CCB5F" Margin="0,3,0,0"/>
                                     </StackPanel>
 
@@ -3321,7 +3351,7 @@
                                             Foreground="{DynamicResource AppTextPrimary}"
                                             Click="CheckUpdateNowBtn_Click">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconRefresh}" Stroke="#60CDFF" Width="12" Height="12" Margin="0,0,6,0"/>
+                                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconRefresh}" Stroke="#F4F4F5" Width="12" Height="12" Margin="0,0,6,0"/>
                                             <TextBlock Text="Kiểm tra lại" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
@@ -3332,7 +3362,7 @@
                             <Border x:Name="UpdateStatusBanner" Background="#2222C55E" BorderBrush="#5522C55E" BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,12">
                                 <StackPanel>
                                     <TextBlock x:Name="UpdateStatusHeadlineText" Text="Đang kiểm tra phiên bản mới..." FontSize="13.5" FontWeight="Bold" Foreground="#6CCB5F"/>
-                                    <TextBlock x:Name="UpdatePublishedTimeText" Text="" FontSize="11.5" Foreground="{DynamicResource AppTextMuted}" Margin="0,3,0,0" Visibility="Collapsed"/>
+                                    <TextBlock x:Name="UpdatePublishedTimeText" Text="" FontSize="12" Foreground="{DynamicResource AppTextMuted}" Margin="0,3,0,0" Visibility="Collapsed"/>
                                     <TextBlock x:Name="UpdateReleaseNotesText"
                                                Text="Nhấn 'Kiểm tra lại' để tìm bản cập nhật mới nhất."
                                                FontSize="12.5"
@@ -3345,8 +3375,8 @@
                             <!-- Download / Install Progress Bar -->
                             <Border x:Name="UpdateProgressPanel" Visibility="Collapsed" Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
                                 <StackPanel>
-                                    <TextBlock x:Name="UpdateProgressStatusText" Text="Đang tải bản cập nhật..." FontSize="12.5" FontWeight="SemiBold" Foreground="#60CDFF" Margin="0,0,0,8"/>
-                                    <ProgressBar x:Name="UpdateProgressBar" Height="8" Minimum="0" Maximum="100" Value="0" Foreground="#60CDFF" Background="{DynamicResource AppSurfaceSubtle}" BorderThickness="0"/>
+                                    <TextBlock x:Name="UpdateProgressStatusText" Text="Đang tải bản cập nhật..." FontSize="12.5" FontWeight="SemiBold" Foreground="#F4F4F5" Margin="0,0,0,8"/>
+                                    <ProgressBar x:Name="UpdateProgressBar" Height="8" Minimum="0" Maximum="100" Value="0" Foreground="#F4F4F5" Background="{DynamicResource AppSurfaceSubtle}" BorderThickness="0"/>
                                 </StackPanel>
                             </Border>
 
@@ -3376,7 +3406,7 @@
                                 <Border Background="{DynamicResource AppSurfaceToolbar}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,8,0,0">
                                     <StackPanel>
                                         <TextBlock Text="Mỗi khi bạn chỉnh sửa hoặc nâng cấp app trên máy này, bấm nút bên dưới để đóng gói phiên bản mới. Những người dùng khác khi bấm 'Kiểm tra cập nhật' sẽ nhận được thông báo và tự động cập nhật ngay."
-                                                   FontSize="11.5"
+                                                   FontSize="12"
                                                    Foreground="{DynamicResource AppTextMuted}"
                                                    TextWrapping="Wrap"
                                                    Margin="0,0,0,10"/>
@@ -3392,7 +3422,7 @@
                                                      Text="1.3.2"
                                                      Background="{DynamicResource AppSurfaceSubtle}"
                                                      Foreground="{DynamicResource AppTextPrimary}"
-                                                     CaretBrush="#005FB8"
+                                                     CaretBrush="#F4F4F5"
                                                      BorderBrush="{DynamicResource AppBorderSubtle}"
                                                      Padding="8,5"
                                                      FontSize="12.5"
@@ -3413,7 +3443,7 @@
                                                      TextWrapping="Wrap"
                                                      Background="{DynamicResource AppSurfaceSubtle}"
                                                      Foreground="{DynamicResource AppTextPrimary}"
-                                                     CaretBrush="#005FB8"
+                                                     CaretBrush="#F4F4F5"
                                                      BorderBrush="{DynamicResource AppBorderSubtle}"
                                                      Padding="8,5"
                                                      FontSize="12"/>
@@ -3424,15 +3454,15 @@
                                                 <ColumnDefinition Width="150"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="Link Cloud version.json:" FontSize="11.5" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center" ToolTip="Dán link chia sẻ Dropbox của file Updates/version.json (tùy chọn nếu cập nhật qua Internet ngoài công ty)"/>
+                                            <TextBlock Grid.Column="0" Text="Link Cloud version.json:" FontSize="12" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center" ToolTip="Dán link chia sẻ Dropbox của file Updates/version.json (tùy chọn nếu cập nhật qua Internet ngoài công ty)"/>
                                             <TextBox x:Name="PublishManifestUrlInput"
                                                      Grid.Column="1"
                                                      Background="{DynamicResource AppSurfaceSubtle}"
                                                      Foreground="{DynamicResource AppTextSecondary}"
-                                                     CaretBrush="#005FB8"
+                                                     CaretBrush="#F4F4F5"
                                                      BorderBrush="{DynamicResource AppBorderSubtle}"
                                                      Padding="8,4"
-                                                     FontSize="11.5"/>
+                                                     FontSize="12"/>
                                         </Grid>
 
                                         <Grid Margin="0,0,0,10">
@@ -3440,15 +3470,15 @@
                                                 <ColumnDefinition Width="150"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="Link Cloud gói Update.zip:" FontSize="11.5" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center" ToolTip="Dán link chia sẻ Dropbox của file Updates/Z-Station_Studio_Update.zip (tùy chọn nếu cập nhật qua Internet ngoài công ty)"/>
+                                            <TextBlock Grid.Column="0" Text="Link Cloud gói Update.zip:" FontSize="12" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center" ToolTip="Dán link chia sẻ Dropbox của file Updates/Z-Station_Studio_Update.zip (tùy chọn nếu cập nhật qua Internet ngoài công ty)"/>
                                             <TextBox x:Name="PublishPackageUrlInput"
                                                      Grid.Column="1"
                                                      Background="{DynamicResource AppSurfaceSubtle}"
                                                      Foreground="{DynamicResource AppTextSecondary}"
-                                                     CaretBrush="#005FB8"
+                                                     CaretBrush="#F4F4F5"
                                                      BorderBrush="{DynamicResource AppBorderSubtle}"
                                                      Padding="8,4"
-                                                     FontSize="11.5"/>
+                                                     FontSize="12"/>
                                         </Grid>
 
                                         <Grid>
@@ -3466,7 +3496,7 @@
                                                     Foreground="{DynamicResource AppTextSecondary}"
                                                     Click="OpenUpdatesFolderBtn_Click">
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconFolder}" Stroke="#FBBF24" Width="12" Height="12" Margin="0,0,6,0"/>
+                                                    <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconFolder}" Stroke="#A1A1AA" Width="12" Height="12" Margin="0,0,6,0"/>
                                                     <TextBlock Text="Mở thư mục Updates" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                             </Button>
@@ -3477,11 +3507,11 @@
                                                     FontSize="12.5"
                                                     FontWeight="Bold"
                                                     Background="{DynamicResource AppAccentTintedBg}"
-                                                    BorderBrush="#005FB8"
-                                                    Foreground="#60CDFF"
+                                                    BorderBrush="#F4F4F5"
+                                                    Foreground="#F4F4F5"
                                                     Click="PublishUpdateBtn_Click">
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconCloud}" Stroke="#60CDFF" Width="12" Height="12" Margin="0,0,6,0"/>
+                                                    <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconCloud}" Stroke="#F4F4F5" Width="12" Height="12" Margin="0,0,6,0"/>
                                                     <TextBlock Text="Đóng gói &amp; Phát hành bản mới" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                             </Button>
@@ -3495,7 +3525,7 @@
                     <!-- 3. Modal Footer Bar -->
                     <Border Background="{DynamicResource AppSurfaceToolbar}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="0,1,0,0" CornerRadius="0,0,12,12" Padding="20,12">
                         <Grid>
-                            <TextBlock x:Name="UpdateSourceFooterText" Text="Nguồn cập nhật: Tự động đồng bộ Z-Station Studio" FontSize="11.5" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="UpdateSourceFooterText" Text="Nguồn cập nhật: Tự động đồng bộ Z-Station Studio" FontSize="12" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center"/>
                             <Button Content="Đóng"
                                     HorizontalAlignment="Right"
                                     Padding="24,6"
@@ -3521,14 +3551,16 @@
                         <Grid>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Border Width="34" Height="34" CornerRadius="8" Background="{DynamicResource AppAccentTintedBg}" BorderBrush="#FDE7E9" BorderThickness="1" Margin="0,0,12,0">
-                                    <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconKeyboard}" Stroke="#60CDFF" Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconKeyboard}" Stroke="#F4F4F5" Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="PHÍM TẮT &amp; THAO TÁC NHANH" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}"/>
                                     <TextBlock Text="Nhấn Esc để đóng hộp thoại này bất kỳ lúc nào" FontSize="12" Foreground="{DynamicResource AppTextMuted}" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </StackPanel>
-                            <Button Content="✕" HorizontalAlignment="Right" Width="30" Height="30" Padding="0" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource AppTextMuted}" Click="CloseShortcutsModal_Click"/>
+                            <Button HorizontalAlignment="Right" Width="36" Height="36" Padding="0" Background="Transparent" BorderThickness="0" Click="CloseShortcutsModal_Click" ToolTip="Đóng">
+                                <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconX}" Stroke="{DynamicResource AppTextMuted}" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Button>
                         </Grid>
                     </Border>
 
@@ -3540,7 +3572,7 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="PHÁT &amp; CẮT WAVEFORM" FontSize="11.5" FontWeight="Bold" Foreground="#FBBF24" Margin="0,0,0,8"/>
+                            <TextBlock Text="PHÁT &amp; CẮT WAVEFORM" FontSize="12" FontWeight="Bold" Foreground="#A1A1AA" Margin="0,0,0,8"/>
                             <Grid Margin="0,0,0,6"><TextBlock Text="Phát / Tạm dừng" FontSize="12.5" Foreground="{DynamicResource AppTextSecondary}"/><TextBlock Text="Space" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" HorizontalAlignment="Right" FontFamily="Consolas"/></Grid>
                             <Grid Margin="0,0,0,6"><TextBlock Text="Chọn bài trước / sau" FontSize="12.5" Foreground="{DynamicResource AppTextSecondary}"/><TextBlock Text="↑ / ↓" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" HorizontalAlignment="Right" FontFamily="Consolas"/></Grid>
                             <Grid Margin="0,0,0,6"><TextBlock Text="Đặt điểm In / Out" FontSize="12.5" Foreground="{DynamicResource AppTextSecondary}"/><TextBlock Text="I / O" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" HorizontalAlignment="Right" FontFamily="Consolas"/></Grid>
@@ -3549,7 +3581,7 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="TÌM KIẾM, BIN &amp; GIAO DIỆN" FontSize="11.5" FontWeight="Bold" Foreground="#60CDFF" Margin="0,0,0,8"/>
+                            <TextBlock Text="TÌM KIẾM, BIN &amp; GIAO DIỆN" FontSize="12" FontWeight="Bold" Foreground="#F4F4F5" Margin="0,0,0,8"/>
                             <Grid Margin="0,0,0,6"><TextBlock Text="Tìm kiếm nhanh" FontSize="12.5" Foreground="{DynamicResource AppTextSecondary}"/><TextBlock Text="Ctrl + F" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" HorizontalAlignment="Right" FontFamily="Consolas"/></Grid>
                             <Grid Margin="0,0,0,6"><TextBlock Text="Ẩn / Hiện Sidebar trái" FontSize="12.5" Foreground="{DynamicResource AppTextSecondary}"/><TextBlock Text="Ctrl + B" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" HorizontalAlignment="Right" FontFamily="Consolas"/></Grid>
                             <Grid Margin="0,0,0,6"><TextBlock Text="Ẩn / Hiện Tag Nhanh" FontSize="12.5" Foreground="{DynamicResource AppTextSecondary}"/><TextBlock Text="Ctrl + T" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" HorizontalAlignment="Right" FontFamily="Consolas"/></Grid>
@@ -3585,7 +3617,9 @@
                                 <TextBlock x:Name="MediaPreviewTitleText" Text="Preview" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" TextTrimming="CharacterEllipsis"/>
                                 <TextBlock x:Name="MediaPreviewMetaText" Text="" FontSize="12" Foreground="{DynamicResource AppTextMuted}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
-                            <Button Content="✕" HorizontalAlignment="Right" Width="30" Height="30" Padding="0" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource AppTextMuted}" Click="CloseMediaPreviewModal_Click"/>
+                            <Button HorizontalAlignment="Right" Width="36" Height="36" Padding="0" Background="Transparent" BorderThickness="0" Click="CloseMediaPreviewModal_Click" ToolTip="Đóng">
+                                <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconX}" Stroke="{DynamicResource AppTextMuted}" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Button>
                         </Grid>
                     </Border>
                     <Border Grid.Row="1" Background="{DynamicResource AppModalBg}" CornerRadius="0,0,12,12" Padding="14" MinHeight="380" MaxHeight="520">

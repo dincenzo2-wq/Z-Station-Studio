@@ -19,14 +19,14 @@ namespace ZStationStudio.Controls
     {
         public static bool IsDarkTheme { get; set; } = true;
 
-        private static Color BgColor => IsDarkTheme ? Color.FromRgb(0x27, 0x27, 0x27) : Color.FromRgb(0xFF, 0xFF, 0xFF);
-        private static Color BorderColor => IsDarkTheme ? Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF) : Color.FromRgb(0xE2, 0xE5, 0xEA);
-        private static Color TitleColor => IsDarkTheme ? Color.FromRgb(0xFF, 0xFF, 0xFF) : Color.FromRgb(0x1A, 0x1A, 0x1A);
-        private static Color MsgColor => IsDarkTheme ? Color.FromArgb(0xC5, 0xFF, 0xFF, 0xFF) : Color.FromRgb(0x52, 0x58, 0x66);
-        private static readonly Color AccentBlue = Color.FromRgb(0x00, 0x5F, 0xB8);
-        private static readonly Color AccentBlueHover = Color.FromRgb(0x00, 0x52, 0xA3);
-        private static readonly Color Red = Color.FromRgb(0xC4, 0x2B, 0x1C);
-        private static readonly Color RedHover = Color.FromRgb(0xA8, 0x22, 0x15);
+        private static Color BgColor => IsDarkTheme ? Color.FromRgb(0x18, 0x18, 0x1B) : Color.FromRgb(0xFF, 0xFF, 0xFF);
+        private static Color BorderColor => IsDarkTheme ? Color.FromRgb(0x27, 0x27, 0x2A) : Color.FromRgb(0xE2, 0xE5, 0xEA);
+        private static Color TitleColor => IsDarkTheme ? Color.FromRgb(0xF4, 0xF4, 0xF5) : Color.FromRgb(0x1A, 0x1A, 0x1A);
+        private static Color MsgColor => IsDarkTheme ? Color.FromRgb(0xA1, 0xA1, 0xAA) : Color.FromRgb(0x52, 0x58, 0x66);
+        private static readonly Color AccentBlue = Color.FromRgb(0x5E, 0x6A, 0xD2);
+        private static readonly Color AccentBlueHover = Color.FromRgb(0x6E, 0x7B, 0xE2);
+        private static readonly Color Red = Color.FromRgb(0xEF, 0x44, 0x44);
+        private static readonly Color RedHover = Color.FromRgb(0xDC, 0x26, 0x26);
 
         // Lucide icon paths
         private const string IconAlert = "M 21.73,18 L 13.73,4 a 2,2 0 0,0 -3.48,0 L 2.25,18 A 2,2 0 0,0 4,21 h 16 a 2,2 0 0,0 1.73,-3 Z M 12,9 v 4 M 12,17 h 0.01";
@@ -63,8 +63,8 @@ namespace ZStationStudio.Controls
             (string iconData, Color accent) = kind switch
             {
                 ZDialogKind.Danger => (IconTrash, Red),
-                ZDialogKind.Warning => (IconAlert, Color.FromRgb(0x9D, 0x5D, 0x00)),
-                ZDialogKind.Success => (IconCheck, Color.FromRgb(0x0F, 0x7B, 0x0F)),
+                ZDialogKind.Warning => (IconAlert, Color.FromRgb(0xFB, 0xBF, 0x24)),
+                ZDialogKind.Success => (IconCheck, Color.FromRgb(0x4A, 0xDE, 0x80)),
                 ZDialogKind.Question => (IconHelp, AccentBlue),
                 ZDialogKind.Error => (IconX, Red),
                 _ => (IconInfo, AccentBlue)

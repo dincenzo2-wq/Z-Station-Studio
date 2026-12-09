@@ -10,14 +10,9 @@ namespace ZStationStudio.Controls
         private float[]? _peaks;
         private double _duration;
         private double _currentTime;
-        private double _inPosition;
-        private double _outPosition;
-        private bool _isDraggingRange;
-        private Point _dragStartPoint;
         private double? _hoverX;
 
         public event Action<double>? SeekRequested;
-        public event Action<double, double>? RangeSelected;
 
         public float[]? Peaks
         {
@@ -43,20 +38,6 @@ namespace ZStationStudio.Controls
                 }
             }
         }
-
-        public double InPosition
-        {
-            get => _inPosition;
-            set { _inPosition = Math.Max(0, value); InvalidateVisual(); }
-        }
-
-        public double OutPosition
-        {
-            get => _outPosition;
-            set { _outPosition = Math.Max(0, value); InvalidateVisual(); }
-        }
-
-        public bool HasSelection => OutPosition > InPosition;
 
         private bool _isDarkTheme;
         public bool IsDarkTheme
@@ -84,16 +65,16 @@ namespace ZStationStudio.Controls
         private static readonly Brush LightHoverPillBg = new SolidColorBrush(Color.FromArgb(230, 0xFF, 0xFF, 0xFF));
         private static readonly Pen LightCenterLinePen = new(new SolidColorBrush(Color.FromArgb(25, 0x00, 0x00, 0x00)), 1.0);
 
-        private static readonly Brush DarkBgBrush = new SolidColorBrush(Color.FromRgb(0x1C, 0x1C, 0x1C));
-        private static readonly Brush DarkUnplayedBrush = new SolidColorBrush(Color.FromArgb(0x45, 0xFF, 0xFF, 0xFF));
-        private static readonly Brush DarkPlayedBrush = new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF));
-        private static readonly Brush DarkSelectionBrush = new SolidColorBrush(Color.FromArgb(48, 0x60, 0xCD, 0xFF));
-        private static readonly Pen DarkInPen = new(new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF)), 2.0);
-        private static readonly Pen DarkOutPen = new(new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF)), 2.0);
-        private static readonly Pen DarkPlayheadPen = new(new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF)), 2.0);
-        private static readonly Pen DarkHoverLinePen = new(new SolidColorBrush(Color.FromArgb(130, 0x60, 0xCD, 0xFF)), 1.0);
-        private static readonly Brush DarkHoverPillBg = new SolidColorBrush(Color.FromArgb(230, 0x2C, 0x2C, 0x2C));
-        private static readonly Pen DarkCenterLinePen = new(new SolidColorBrush(Color.FromArgb(24, 0xFF, 0xFF, 0xFF)), 1.0);
+        private static readonly Brush DarkBgBrush = new SolidColorBrush(Color.FromRgb(0x11, 0x11, 0x13));
+        private static readonly Brush DarkUnplayedBrush = new SolidColorBrush(Color.FromRgb(0x3F, 0x3F, 0x46));
+        private static readonly Brush DarkPlayedBrush = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5));
+        private static readonly Brush DarkSelectionBrush = new SolidColorBrush(Color.FromArgb(48, 0x5E, 0x6A, 0xD2));
+        private static readonly Pen DarkInPen = new(new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5)), 2.0);
+        private static readonly Pen DarkOutPen = new(new SolidColorBrush(Color.FromRgb(0x5E, 0x6A, 0xD2)), 2.0);
+        private static readonly Pen DarkPlayheadPen = new(new SolidColorBrush(Color.FromRgb(0x5E, 0x6A, 0xD2)), 2.0);
+        private static readonly Pen DarkHoverLinePen = new(new SolidColorBrush(Color.FromArgb(140, 0xA1, 0xA1, 0xAA)), 1.0);
+        private static readonly Brush DarkHoverPillBg = new SolidColorBrush(Color.FromRgb(0x27, 0x27, 0x2A));
+        private static readonly Pen DarkCenterLinePen = new(new SolidColorBrush(Color.FromRgb(0x27, 0x27, 0x2A)), 1.0);
 
         private Brush BgBrush => _isDarkTheme ? DarkBgBrush : LightBgBrush;
         private Brush WaveformUnplayedBrush => _isDarkTheme ? DarkUnplayedBrush : LightUnplayedBrush;
@@ -132,17 +113,9 @@ namespace ZStationStudio.Controls
             if (e.LeftButton == MouseButtonState.Pressed && Duration > 0)
             {
                 CaptureMouse();
-                _dragStartPoint = e.GetPosition(this);
-                double clickSec = Math.Clamp((_dragStartPoint.X / ActualWidth) * Duration, 0, Duration);
-
-                if (Keyboard.IsKeyDown(Key.LeftShift) || Keyboard.IsKeyDown(Key.RightShift))
-                {
-                    _isDraggingRange = true;
-                }
-                else
-                {
-                    SeekRequested?.Invoke(clickSec);
-                }
+                Point pt = e.GetPosition(this);
+                double clickSec = Math.Clamp((pt.X / ActualWidth) * Duration, 0, Duration);
+                SeekRequested?.Invoke(clickSec);
             }
         }
 
@@ -157,22 +130,8 @@ namespace ZStationStudio.Controls
 
             if (IsMouseCaptured && Duration > 0)
             {
-                double startSec = Math.Clamp((_dragStartPoint.X / ActualWidth) * Duration, 0, Duration);
                 double curSec = Math.Clamp((current.X / ActualWidth) * Duration, 0, Duration);
-
-                if (Math.Abs(current.X - _dragStartPoint.X) > 4)
-                {
-                    _isDraggingRange = true;
-                    double min = Math.Min(startSec, curSec);
-                    double max = Math.Max(startSec, curSec);
-                    InPosition = min;
-                    OutPosition = max;
-                    RangeSelected?.Invoke(min, max);
-                }
-                else if (!_isDraggingRange)
-                {
-                    SeekRequested?.Invoke(curSec);
-                }
+                SeekRequested?.Invoke(curSec);
             }
         }
 
@@ -190,7 +149,6 @@ namespace ZStationStudio.Controls
             if (IsMouseCaptured)
             {
                 ReleaseMouseCapture();
-                _isDraggingRange = false;
             }
         }
 
@@ -231,23 +189,7 @@ namespace ZStationStudio.Controls
                 dc.DrawRectangle(brush, null, new Rect(x, y, Math.Max(1.0, barWidth - 1), barHeight));
             }
 
-            // 3. Selection Range (In / Out)
-            if (HasSelection)
-            {
-                double inX = (InPosition / Duration) * w;
-                double outX = (OutPosition / Duration) * w;
-                double rangeW = Math.Max(1, outX - inX);
-
-                dc.DrawRectangle(SelectionOverlayBrush, null, new Rect(inX, 0, rangeW, h));
-                dc.DrawLine(InPen, new Point(inX, 0), new Point(inX, h));
-                dc.DrawLine(OutPen, new Point(outX, 0), new Point(outX, h));
-
-                // Draw small [I] and [O] flags
-                DrawFlag(dc, inX, 14, "I", InPen.Brush);
-                DrawFlag(dc, outX, 14, "O", OutPen.Brush);
-            }
-
-            // 4. Playhead Line
+            // 3. Playhead Line
             if (playheadX >= 0 && playheadX <= w)
             {
                 dc.DrawLine(PlayheadPen, new Point(playheadX, 0), new Point(playheadX, h));

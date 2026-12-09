@@ -10,6 +10,15 @@
                 <ui:ThemesDictionary Theme="Dark" />
                 <ui:ControlsDictionary />
             </ResourceDictionary.MergedDictionaries>
+            <!-- Override WPF-UI / Windows System Accent (removes yellow CheckBox & Slider thumb) -->
+            <Color x:Key="SystemAccentColor">#5E6AD2</Color>
+            <Color x:Key="SystemAccentColorPrimary">#5E6AD2</Color>
+            <Color x:Key="SystemAccentColorSecondary">#6E7BE2</Color>
+            <Color x:Key="SystemAccentColorTertiary">#4E5AC2</Color>
+            <SolidColorBrush x:Key="SystemAccentColorLight2Brush" Color="#5E6AD2"/>
+            <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#5E6AD2"/>
+            <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#6E7BE2"/>
+            <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#4E5AC2"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

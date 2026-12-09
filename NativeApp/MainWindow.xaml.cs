@@ -66,7 +66,7 @@ namespace ZStationStudio
         private VirtualFolderNode? _selectedVirtualFolder = null;
         private List<VirtualFolderNode> _rootFolders = new();
         private bool _filterUntaggedOnly = false;
-        private bool _isRightSidebarOpen = true;
+        private bool _isRightSidebarOpen = false;
         private bool _isLeftSidebarOpen = true;
         private bool _isTagChipsExpanded = false;
         private string _selectedMediaTypeFilter = "All";
@@ -117,9 +117,8 @@ namespace ZStationStudio
                 _audioPlayer.Seek(sec);
                 UpdateVideoMonitorFrameForTime(sec, WaveformView.Duration);
             };
-            WaveformView.RangeSelected += OnWaveformRangeSelected;
 
-            // Global Tunneling Key Down for audio shortcuts (Space, I, O, L, Ctrl+F)
+            // Global Tunneling Key Down for audio shortcuts (Space, L, Ctrl+F)
             PreviewKeyDown += OnMainWindowPreviewKeyDown;
             Activated += MainWindow_Activated;
             Loaded += MainWindow_Loaded;
@@ -251,21 +250,21 @@ namespace ZStationStudio
             if (PinWindowBtn == null || PinWindowIconPath == null || PinWindowText == null) return;
             if (Topmost)
             {
-                PinWindowBtn.Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x3A, 0x5F));
-                PinWindowBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF));
-                PinWindowBtn.Foreground = Brushes.White;
-                PinWindowIconPath.Stroke = new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF));
+                PinWindowBtn.Background = new SolidColorBrush(Color.FromRgb(0x27, 0x27, 0x2A));
+                PinWindowBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0x3F, 0x3F, 0x46));
+                PinWindowBtn.Foreground = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5));
+                PinWindowIconPath.Stroke = new SolidColorBrush(Color.FromRgb(0x5E, 0x6A, 0xD2));
                 PinWindowText.Text = "Đang ghim";
-                PinWindowBtn.ToolTip = "Cửa sổ đang ghim nổi trên cùng DaVinci Resolve / Premiere (Click để bỏ ghim)";
+                PinWindowBtn.ToolTip = "Cửa sổ đang ghim nổi trên cùng (Click để bỏ ghim)";
             }
             else
             {
-                PinWindowBtn.Background = new SolidColorBrush(Color.FromRgb(0x32, 0x36, 0x40));
-                PinWindowBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0xD1, 0xD5, 0xDB));
-                PinWindowBtn.Foreground = new SolidColorBrush(Color.FromRgb(0xF2, 0xF4, 0xF8));
-                PinWindowIconPath.Stroke = new SolidColorBrush(Color.FromRgb(0xB4, 0xBA, 0xC6));
+                PinWindowBtn.Background = Brushes.Transparent;
+                PinWindowBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0x27, 0x27, 0x2A));
+                PinWindowBtn.Foreground = new SolidColorBrush(Color.FromRgb(0xA1, 0xA1, 0xAA));
+                PinWindowIconPath.Stroke = new SolidColorBrush(Color.FromRgb(0xA1, 0xA1, 0xAA));
                 PinWindowText.Text = "Ghim";
-                PinWindowBtn.ToolTip = "Ghim cửa sổ nổi trên cùng DaVinci Resolve / Premiere (Always on top)";
+                PinWindowBtn.ToolTip = "Ghim cửa sổ nổi trên cùng (Always on top)";
             }
         }
 
@@ -425,9 +424,9 @@ namespace ZStationStudio
 
                 if (ToggleRightSidebarBtn != null)
                 {
-                    ToggleRightSidebarBtn.Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x3A, 0x5F));
-                    ToggleRightSidebarBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0xBF, 0xDB, 0xFE));
-                    ToggleRightSidebarBtn.Foreground = new SolidColorBrush(Color.FromRgb(0x00, 0x3E, 0x92));
+                    ToggleRightSidebarBtn.Background = new SolidColorBrush(Color.FromArgb(0x1F, 0xFF, 0xFF, 0xFF));
+                    ToggleRightSidebarBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0x3F, 0x3F, 0x46));
+                    ToggleRightSidebarBtn.Foreground = new SolidColorBrush(Color.FromRgb(0xF1, 0xF3, 0xF5));
                 }
             }
             else
@@ -439,9 +438,9 @@ namespace ZStationStudio
 
                 if (ToggleRightSidebarBtn != null)
                 {
-                    ToggleRightSidebarBtn.Background = new SolidColorBrush(Color.FromRgb(0x3B, 0x2F, 0x1E));
-                    ToggleRightSidebarBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0x80, 0x5B, 0x10));
-                    ToggleRightSidebarBtn.Foreground = new SolidColorBrush(Color.FromRgb(0xF2, 0xF4, 0xF8));
+                    ToggleRightSidebarBtn.Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x22));
+                    ToggleRightSidebarBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0x27, 0x27, 0x2A));
+                    ToggleRightSidebarBtn.Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
                 }
             }
 
@@ -840,7 +839,7 @@ namespace ZStationStudio
                 if (allHave)
                 {
                     btn.Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x3A, 0x5F));
-                    btn.BorderBrush = new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF));
+                    btn.BorderBrush = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5));
                     btn.BorderThickness = new Thickness(1.2);
                     btn.Foreground = Brushes.White;
                     btn.Content = $"✓  {tag}";
@@ -1036,9 +1035,9 @@ namespace ZStationStudio
             {
                 if (btn == null) continue;
                 bool active = string.Equals(btn.Tag as string, _selectedMediaTypeFilter, StringComparison.OrdinalIgnoreCase);
-                btn.Background = active ? new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF)) : Brushes.Transparent;
-                btn.BorderBrush = active ? new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF)) : Brushes.Transparent;
-                btn.Foreground = active ? Brushes.White : new SolidColorBrush(Color.FromRgb(0x8E, 0x96, 0xA4));
+                btn.Background = active ? new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5)) : Brushes.Transparent;
+                btn.BorderBrush = active ? new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5)) : Brushes.Transparent;
+                btn.Foreground = active ? new SolidColorBrush(Color.FromRgb(0x11, 0x11, 0x13)) : new SolidColorBrush(Color.FromRgb(0xA1, 0xA1, 0xAA));
             }
         }
 
@@ -1091,12 +1090,12 @@ namespace ZStationStudio
             int untaggedCount = _allFiles.Count(f => f.Tags.Count == 0);
             UntaggedCountBadge.Text = untaggedCount.ToString("N0");
 
-            Brush inactiveBg = TryFindResource("AppControlBg") as Brush ?? new SolidColorBrush(Color.FromArgb(0x0F, 0xFF, 0xFF, 0xFF));
-            Brush inactiveBorder = TryFindResource("AppBorderSubtle") as Brush ?? new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF));
-            Brush inactiveFg = TryFindResource("AppTextSecondary") as Brush ?? new SolidColorBrush(Color.FromArgb(0xC5, 0xFF, 0xFF, 0xFF));
-            Brush mutedFg = TryFindResource("AppTextMuted") as Brush ?? new SolidColorBrush(Color.FromArgb(0x8B, 0xFF, 0xFF, 0xFF));
-            Brush activeBg = new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF)); // Fluent 2 Dark Accent
-            Brush activeFg = Brushes.Black; // Fluent 2 TextOnAccentFillColorPrimary
+            Brush inactiveBg = Brushes.Transparent;
+            Brush inactiveBorder = Brushes.Transparent;
+            Brush inactiveFg = TryFindResource("AppTextSecondary") as Brush ?? new SolidColorBrush(Color.FromRgb(0xA1, 0xA1, 0xAA));
+            Brush mutedFg = TryFindResource("AppTextMuted") as Brush ?? new SolidColorBrush(Color.FromRgb(0x8E, 0x8E, 0x98));
+            Brush activeBg = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5));
+            Brush activeFg = new SolidColorBrush(Color.FromRgb(0x11, 0x11, 0x13));
 
             foreach (var child in TagChipsPanel.Children.OfType<Button>())
             {
@@ -1203,10 +1202,10 @@ namespace ZStationStudio
 
                 var cardBorder = new Border
                 {
-                    Background = new SolidColorBrush(Color.FromRgb(0x2B, 0x2E, 0x36)),
-                    BorderBrush = new SolidColorBrush(Color.FromRgb(0xE5, 0xE5, 0xE5)),
+                    Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x22)),
+                    BorderBrush = new SolidColorBrush(Color.FromRgb(0x27, 0x27, 0x2A)),
                     BorderThickness = new Thickness(1),
-                    CornerRadius = new CornerRadius(6),
+                    CornerRadius = new CornerRadius(10),
                     Padding = new Thickness(10, 6, 10, 6),
                     Margin = new Thickness(0, 0, 0, 6),
                     SnapsToDevicePixels = true
@@ -1220,12 +1219,12 @@ namespace ZStationStudio
 
                 var inputContainer = new Border
                 {
-                    Background = new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF)),
-                    BorderBrush = new SolidColorBrush(Color.FromRgb(0xD1, 0xD1, 0xD1)),
+                    Background = new SolidColorBrush(Color.FromRgb(0x11, 0x11, 0x13)),
+                    BorderBrush = new SolidColorBrush(Color.FromRgb(0x27, 0x27, 0x2A)),
                     BorderThickness = new Thickness(1),
-                    CornerRadius = new CornerRadius(4),
-                    Height = 30,
-                    Padding = new Thickness(9, 0, 8, 0)
+                    CornerRadius = new CornerRadius(6),
+                    Height = 32,
+                    Padding = new Thickness(10, 0, 8, 0)
                 };
 
                 var inputGrid = new Grid();
@@ -1238,8 +1237,8 @@ namespace ZStationStudio
                     {
                         Data = tagGeometry,
                         Stroke = count > 0
-                            ? new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF))
-                            : new SolidColorBrush(Color.FromRgb(0x5F, 0x5F, 0x5F)),
+                            ? new SolidColorBrush(Color.FromRgb(0xE4, 0xE4, 0xE7))
+                            : new SolidColorBrush(Color.FromRgb(0x8A, 0x99, 0xAD)),
                         StrokeThickness = 1.8,
                         StrokeStartLineCap = PenLineCap.Round,
                         StrokeEndLineCap = PenLineCap.Round,
@@ -1259,8 +1258,8 @@ namespace ZStationStudio
                     Text = tag,
                     Tag = tag,
                     Background = Brushes.Transparent,
-                    Foreground = new SolidColorBrush(Color.FromRgb(0xF2, 0xF4, 0xF8)),
-                    CaretBrush = new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF)),
+                    Foreground = new SolidColorBrush(Color.FromRgb(0xF1, 0xF3, 0xF5)),
+                    CaretBrush = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5)),
                     BorderThickness = new Thickness(0),
                     Padding = new Thickness(0),
                     FontSize = 13.5,
@@ -1275,13 +1274,13 @@ namespace ZStationStudio
                 var badge = new Border
                 {
                     Background = count > 0
-                        ? new SolidColorBrush(Color.FromRgb(0xEB, 0xF3, 0xFC))
-                        : new SolidColorBrush(Color.FromRgb(0xF3, 0xF3, 0xF3)),
+                        ? new SolidColorBrush(Color.FromArgb(0x1F, 0xFF, 0xFF, 0xFF))
+                        : new SolidColorBrush(Color.FromRgb(0x18, 0x18, 0x1B)),
                     BorderBrush = count > 0
-                        ? new SolidColorBrush(Color.FromRgb(0xCC, 0xE0, 0xF5))
-                        : new SolidColorBrush(Color.FromRgb(0xE5, 0xE5, 0xE5)),
+                        ? new SolidColorBrush(Color.FromRgb(0x3F, 0x3F, 0x46))
+                        : new SolidColorBrush(Color.FromRgb(0x27, 0x27, 0x2A)),
                     BorderThickness = new Thickness(1),
-                    CornerRadius = new CornerRadius(4),
+                    CornerRadius = new CornerRadius(6),
                     Padding = new Thickness(9, 4, 9, 4),
                     MinWidth = 68,
                     Margin = new Thickness(8, 0, 0, 0),
@@ -1289,12 +1288,12 @@ namespace ZStationStudio
                     Child = new TextBlock
                     {
                         Text = $"{count:N0} SFX",
-                        FontSize = 11.5,
+                        FontSize = 12,
                         FontWeight = FontWeights.SemiBold,
                         HorizontalAlignment = HorizontalAlignment.Center,
                         Foreground = count > 0
-                            ? new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF))
-                            : new SolidColorBrush(Color.FromRgb(0x5F, 0x5F, 0x5F))
+                            ? new SolidColorBrush(Color.FromRgb(0xE4, 0xE4, 0xE7))
+                            : new SolidColorBrush(Color.FromRgb(0x8A, 0x99, 0xAD))
                     }
                 };
                 Grid.SetColumn(badge, 1);
@@ -1305,7 +1304,7 @@ namespace ZStationStudio
                     saveStack.Children.Add(new System.Windows.Shapes.Path
                     {
                         Data = editGeometry,
-                        Stroke = new SolidColorBrush(Color.FromRgb(0x5F, 0x5F, 0x5F)),
+                        Stroke = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)),
                         StrokeThickness = 1.8,
                         StrokeStartLineCap = PenLineCap.Round,
                         StrokeEndLineCap = PenLineCap.Round,
@@ -1321,13 +1320,13 @@ namespace ZStationStudio
                 var saveBtn = new Button
                 {
                     Content = saveStack,
-                    Height = 30,
+                    Height = 32,
                     Margin = new Thickness(8, 0, 0, 0),
                     Padding = new Thickness(11, 0, 11, 0),
                     FontSize = 12,
-                    Background = new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF)),
-                    BorderBrush = new SolidColorBrush(Color.FromRgb(0xD1, 0xD1, 0xD1)),
-                    Foreground = new SolidColorBrush(Color.FromRgb(0xF2, 0xF4, 0xF8)),
+                    Background = new SolidColorBrush(Color.FromRgb(0x18, 0x18, 0x1B)),
+                    BorderBrush = new SolidColorBrush(Color.FromRgb(0x27, 0x27, 0x2A)),
+                    Foreground = new SolidColorBrush(Color.FromRgb(0xF1, 0xF3, 0xF5)),
                     ToolTip = "Lưu tên mới cho tag này (hoặc nhấn Enter)"
                 };
                 Grid.SetColumn(saveBtn, 2);
@@ -1335,24 +1334,24 @@ namespace ZStationStudio
                 string originalTag = tag;
                 txtBox.GotFocus += (s, e) =>
                 {
-                    inputContainer.BorderBrush = new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF));
+                    inputContainer.BorderBrush = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5));
                 };
                 txtBox.LostFocus += (s, e) =>
                 {
-                    inputContainer.BorderBrush = new SolidColorBrush(Color.FromRgb(0xD1, 0xD1, 0xD1));
+                    inputContainer.BorderBrush = new SolidColorBrush(Color.FromRgb(0x27, 0x27, 0x2A));
                 };
                 txtBox.TextChanged += (s, e) =>
                 {
                     bool isModified = !string.IsNullOrWhiteSpace(txtBox.Text.Trim()) && txtBox.Text.Trim() != originalTag;
                     saveBtn.Background = isModified
-                        ? new SolidColorBrush(Color.FromRgb(0x1B, 0x3B, 0x28))
-                        : new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF));
+                        ? new SolidColorBrush(Color.FromArgb(0x26, 0x4A, 0xDE, 0x80))
+                        : new SolidColorBrush(Color.FromRgb(0x18, 0x18, 0x1B));
                     saveBtn.BorderBrush = isModified
-                        ? new SolidColorBrush(Color.FromRgb(0xBC, 0xE3, 0xBA))
-                        : new SolidColorBrush(Color.FromRgb(0xD1, 0xD1, 0xD1));
+                        ? new SolidColorBrush(Color.FromArgb(0x55, 0x4A, 0xDE, 0x80))
+                        : new SolidColorBrush(Color.FromRgb(0x27, 0x27, 0x2A));
                     saveBtn.Foreground = isModified
-                        ? new SolidColorBrush(Color.FromRgb(0x6C, 0xCB, 0x5F))
-                        : new SolidColorBrush(Color.FromRgb(0xF2, 0xF4, 0xF8));
+                        ? new SolidColorBrush(Color.FromRgb(0x4A, 0xDE, 0x80))
+                        : new SolidColorBrush(Color.FromRgb(0xF1, 0xF3, 0xF5));
                 };
                 txtBox.KeyDown += async (s, e) =>
                 {
@@ -1382,7 +1381,7 @@ namespace ZStationStudio
                     delStack.Children.Add(new System.Windows.Shapes.Path
                     {
                         Data = trashGeometry,
-                        Stroke = new SolidColorBrush(Color.FromRgb(0xFF, 0x99, 0xA4)),
+                        Stroke = new SolidColorBrush(Color.FromRgb(0xF8, 0x71, 0x71)),
                         StrokeThickness = 1.8,
                         StrokeStartLineCap = PenLineCap.Round,
                         StrokeEndLineCap = PenLineCap.Round,
@@ -1398,13 +1397,13 @@ namespace ZStationStudio
                 var delBtn = new Button
                 {
                     Content = delStack,
-                    Height = 30,
+                    Height = 32,
                     Margin = new Thickness(6, 0, 0, 0),
                     Padding = new Thickness(11, 0, 11, 0),
                     FontSize = 12,
-                    Background = new SolidColorBrush(Color.FromRgb(0xFD, 0xE7, 0xE9)),
-                    BorderBrush = new SolidColorBrush(Color.FromRgb(0xF7, 0xC6, 0xCA)),
-                    Foreground = new SolidColorBrush(Color.FromRgb(0xFF, 0x99, 0xA4)),
+                    Background = new SolidColorBrush(Color.FromArgb(0x26, 0xEF, 0x44, 0x44)),
+                    BorderBrush = new SolidColorBrush(Color.FromArgb(0x55, 0xEF, 0x44, 0x44)),
+                    Foreground = new SolidColorBrush(Color.FromRgb(0xF8, 0x71, 0x71)),
                     ToolTip = "Xóa tag này vĩnh viễn khỏi toàn bộ thư viện"
                 };
                 Grid.SetColumn(delBtn, 3);
@@ -1954,21 +1953,21 @@ namespace ZStationStudio
                     if (SelectAllCheckBoxBorder != null)
                     {
                         SelectAllCheckBoxBorder.Background = isAllSelected
-                            ? new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF))
+                            ? new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5))
                             : new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF));
                         SelectAllCheckBoxBorder.BorderBrush = isAllSelected
-                            ? new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF))
+                            ? new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5))
                             : new SolidColorBrush(Color.FromRgb(0xD1, 0xD5, 0xDB));
                     }
                     SelectAllBtn.Background = isAllSelected
-                        ? new SolidColorBrush(Color.FromRgb(0x1E, 0x3A, 0x5F))
-                        : new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF));
+                        ? new SolidColorBrush(Color.FromArgb(0x1F, 0xFF, 0xFF, 0xFF))
+                        : new SolidColorBrush(Color.FromArgb(0x0F, 0xFF, 0xFF, 0xFF));
                     SelectAllBtn.BorderBrush = isAllSelected
-                        ? new SolidColorBrush(Color.FromRgb(0xBF, 0xDB, 0xFE))
-                        : new SolidColorBrush(Color.FromRgb(0x3E, 0x43, 0x50));
+                        ? new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5))
+                        : new SolidColorBrush(Color.FromArgb(0x1A, 0xFF, 0xFF, 0xFF));
                     SelectAllBtn.Foreground = isAllSelected
-                        ? new SolidColorBrush(Color.FromRgb(0xF2, 0xF4, 0xF8))
-                        : new SolidColorBrush(Color.FromRgb(0xB4, 0xBA, 0xC6));
+                        ? Brushes.White
+                        : new SolidColorBrush(Color.FromArgb(0xD6, 0xFF, 0xFF, 0xFF));
                 }
             }
 
@@ -2189,14 +2188,14 @@ namespace ZStationStudio
                     : _selectedVirtualFolder.DirectCount;
                 ActiveFolderPill.Visibility = Visibility.Visible;
                 ActiveFolderNameText.Text = $"{_selectedVirtualFolder.Name} ({folderCount:N0})";
-                AllSfxFolderBtn.Background = new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF));
-                AllSfxFolderBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0xE2, 0xE5, 0xEA));
+                AllSfxFolderBtn.Background = new SolidColorBrush(Color.FromArgb(0x0F, 0xFF, 0xFF, 0xFF));
+                AllSfxFolderBtn.BorderBrush = new SolidColorBrush(Color.FromArgb(0x1A, 0xFF, 0xFF, 0xFF));
             }
             else
             {
                 ActiveFolderPill.Visibility = Visibility.Collapsed;
-                AllSfxFolderBtn.Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x3A, 0x5F));
-                AllSfxFolderBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0xFD, 0xE7, 0xE9));
+                AllSfxFolderBtn.Background = new SolidColorBrush(Color.FromArgb(0x1F, 0xFF, 0xFF, 0xFF));
+                AllSfxFolderBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0x3F, 0x3F, 0x46));
             }
 
             UpdateSelectionActionToolbarUI();
@@ -3350,7 +3349,7 @@ namespace ZStationStudio
                 if (vf != null && !string.IsNullOrEmpty(vf.ParentId))
                 {
                     e.Effects = DragDropEffects.Move;
-                    AllSfxFolderBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF));
+                    AllSfxFolderBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5));
                 }
                 else
                 {
@@ -4174,23 +4173,23 @@ namespace ZStationStudio
             {
                 ListViewModeBtn.Background = thumbnailMode
                     ? Brushes.Transparent
-                    : new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF));
+                    : new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5));
                 ListViewModeBtn.BorderBrush = thumbnailMode
                     ? Brushes.Transparent
-                    : new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF));
+                    : new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5));
                 ListViewModeBtn.Foreground = thumbnailMode
-                    ? new SolidColorBrush(Color.FromRgb(0x8E, 0x96, 0xA4))
-                    : Brushes.White;
+                    ? new SolidColorBrush(Color.FromArgb(0xA3, 0xFF, 0xFF, 0xFF))
+                    : Brushes.Black;
 
                 GridViewModeBtn.Background = thumbnailMode
-                    ? new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF))
+                    ? new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5))
                     : Brushes.Transparent;
                 GridViewModeBtn.BorderBrush = thumbnailMode
-                    ? new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF))
+                    ? new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5))
                     : Brushes.Transparent;
                 GridViewModeBtn.Foreground = thumbnailMode
-                    ? Brushes.White
-                    : new SolidColorBrush(Color.FromRgb(0x8E, 0x96, 0xA4));
+                    ? Brushes.Black
+                    : new SolidColorBrush(Color.FromArgb(0xA3, 0xFF, 0xFF, 0xFF));
             }
 
             UpdateMiddleToolbarResponsiveLayout();
@@ -4478,16 +4477,14 @@ namespace ZStationStudio
                 // Reset waveform
                 WaveformView.Duration = item.Duration > 0 ? item.Duration : 1.0;
                 WaveformView.CurrentTime = 0;
-                WaveformView.InPosition = 0;
-                WaveformView.OutPosition = 0;
                 WaveformView.Peaks = null;
-
-                UpdateTrimInfoUI();
                 UpdateTagChipsSelection();
                 UpdateQuickAvailableTagsUI();
 
                 if (item.IsAudio || item.IsVideo)
                 {
+                    if (PlayBtn != null) PlayBtn.IsEnabled = true;
+                    if (WaveformContainerGrid != null) WaveformContainerGrid.Visibility = Visibility.Visible;
                     bool autoPlay = forceAutoPlay || (AutoPreviewCheck?.IsChecked == true);
                     if (!_suppressSelectionAutoPlay)
                     {
@@ -4496,12 +4493,16 @@ namespace ZStationStudio
                 }
                 else
                 {
+                    if (PlayBtn != null) PlayBtn.IsEnabled = false;
+                    if (WaveformContainerGrid != null) WaveformContainerGrid.Visibility = Visibility.Collapsed;
                     _audioPlayer.Stop();
                 }
                 UpdatePlayButtonUI();
             }
             else
             {
+                if (PlayBtn != null) PlayBtn.IsEnabled = false;
+                if (WaveformContainerGrid != null) WaveformContainerGrid.Visibility = Visibility.Collapsed;
                 _selectedItem = null;
                 NowPlayingTitle.Text = "Chưa phát SFX";
                 NowPlayingMeta.Text = "Chọn file để xem và nghe thử";
@@ -4747,7 +4748,7 @@ namespace ZStationStudio
                     };
                     if (iconSearchGeom != null)
                     {
-                        binItem.Icon = CreateMenuIcon(iconSearchGeom, new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF)));
+                        binItem.Icon = CreateMenuIcon(iconSearchGeom, new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5)));
                     }
 
                     string targetBinId = bin.Id;
@@ -5093,7 +5094,7 @@ namespace ZStationStudio
             if (_audioPlayer.IsLooping)
             {
                 LoopBtn.Background = new SolidColorBrush(Color.FromRgb(0x32, 0x36, 0x40));
-                LoopBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF));
+                LoopBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5));
                 LoopBtn.Foreground = Brushes.White;
             }
             else
@@ -5159,66 +5160,6 @@ namespace ZStationStudio
             }));
         }
 
-        private void OnWaveformRangeSelected(double inSec, double outSec)
-        {
-            _audioPlayer.InPosition = inSec;
-            _audioPlayer.OutPosition = outSec;
-            UpdateTrimInfoUI();
-        }
-
-        private void SetInBtn_Click(object sender, RoutedEventArgs e)
-        {
-            double cur = _audioPlayer.CurrentTime;
-            _audioPlayer.InPosition = cur;
-            if (_audioPlayer.OutPosition <= cur)
-            {
-                _audioPlayer.OutPosition = _audioPlayer.TotalDuration;
-            }
-            WaveformView.InPosition = _audioPlayer.InPosition;
-            WaveformView.OutPosition = _audioPlayer.OutPosition;
-            UpdateTrimInfoUI();
-        }
-
-        private void SetOutBtn_Click(object sender, RoutedEventArgs e)
-        {
-            double cur = _audioPlayer.CurrentTime;
-            if (cur > _audioPlayer.InPosition)
-            {
-                _audioPlayer.OutPosition = cur;
-            }
-            else
-            {
-                _audioPlayer.OutPosition = _audioPlayer.TotalDuration;
-            }
-            WaveformView.InPosition = _audioPlayer.InPosition;
-            WaveformView.OutPosition = _audioPlayer.OutPosition;
-            UpdateTrimInfoUI();
-        }
-
-        private void ClearInOutBtn_Click(object sender, RoutedEventArgs e)
-        {
-            _audioPlayer.InPosition = 0;
-            _audioPlayer.OutPosition = 0;
-            WaveformView.InPosition = 0;
-            WaveformView.OutPosition = 0;
-            UpdateTrimInfoUI();
-        }
-
-        private void UpdateTrimInfoUI()
-        {
-            if (_audioPlayer.HasSelection)
-            {
-                double len = _audioPlayer.OutPosition - _audioPlayer.InPosition;
-                TrimInfoText.Text = $"In: {_audioPlayer.InPosition:0.00}s | Out: {_audioPlayer.OutPosition:0.00}s (Đoạn: {len:0.00}s)";
-                DragModeBadge.Text = "(Đoạn đã chọn)";
-            }
-            else
-            {
-                TrimInfoText.Text = string.Empty;
-                DragModeBadge.Text = "(Toàn bộ file)";
-            }
-        }
-
         private void VolumeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (_audioPlayer != null)
@@ -5233,7 +5174,7 @@ namespace ZStationStudio
             if (MuteIconPath != null)
             {
                 MuteIconPath.Data = _audioPlayer.IsMuted ? (Geometry)FindResource("IconSpeakerMute") : (Geometry)FindResource("IconSpeaker");
-                MuteIconPath.Stroke = _audioPlayer.IsMuted ? new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF)) : new SolidColorBrush(Color.FromRgb(0xB4, 0xBA, 0xC6));
+                MuteIconPath.Stroke = _audioPlayer.IsMuted ? new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5)) : new SolidColorBrush(Color.FromRgb(0xB4, 0xBA, 0xC6));
             }
         }
 
@@ -5720,18 +5661,7 @@ namespace ZStationStudio
             }
             else if (_selectedItem != null && File.Exists(_selectedItem.FilePath))
             {
-                // If user selected In/Out, export trimmed WAV snippet first!
-                string fileToDrag = _selectedItem.FilePath;
-                if (_audioPlayer.HasSelection)
-                {
-                    string? trimmed = _audioPlayer.ExportTrimmedWav(_selectedItem.FilePath, _audioPlayer.InPosition, _audioPlayer.OutPosition);
-                    if (!string.IsNullOrEmpty(trimmed) && File.Exists(trimmed))
-                    {
-                        fileToDrag = trimmed;
-                    }
-                }
-
-                StartFilesDrag(new[] { fileToDrag });
+                StartFilesDrag(new[] { _selectedItem.FilePath });
             }
         }
 
@@ -6284,9 +6214,9 @@ namespace ZStationStudio
         {
             CheckUpdateNowBtn.IsEnabled = false;
             UpdateLatestVersionText.Text = "Đang kiểm tra...";
-            UpdateLatestVersionText.Foreground = new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF));
+            UpdateLatestVersionText.Foreground = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5));
             UpdateStatusHeadlineText.Text = "Đang kết nối kiểm tra phiên bản mới...";
-            UpdateStatusHeadlineText.Foreground = new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF));
+            UpdateStatusHeadlineText.Foreground = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5));
             ApplyUpdateNowBtn.Visibility = Visibility.Collapsed;
 
             try
@@ -6622,16 +6552,6 @@ namespace ZStationStudio
             {
                 e.Handled = true;
                 await TogglePlayPauseAsync();
-            }
-            else if (e.Key == Key.I)
-            {
-                SetInBtn_Click(sender, e);
-                e.Handled = true;
-            }
-            else if (e.Key == Key.O)
-            {
-                SetOutBtn_Click(sender, e);
-                e.Handled = true;
             }
             else if (e.Key == Key.L)
             {

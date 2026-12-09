@@ -28,146 +28,7 @@
         <sys:Double x:Key="ThumbnailCardWidth">240</sys:Double>
         <sys:Double x:Key="ThumbnailCardImageHeight">135</sys:Double>
 
-        <!-- ================= RCLONE-SYNC DESIGN SYSTEM TOKENS ================= -->
-        <!-- Surfaces (HeroUI Dark: #121212 canvas, #161616 sidebar, #18181B content1 panels) -->
-        <SolidColorBrush x:Key="AppTextPrimary" Color="#FFFAFAFA"/>
-        <SolidColorBrush x:Key="AppTextSecondary" Color="#FFA1A1AA"/>
-        <SolidColorBrush x:Key="AppTextMuted" Color="#FF71717A"/>
-        <SolidColorBrush x:Key="AppSurfaceHeader" Color="#00121212"/>
-        <SolidColorBrush x:Key="AppSurfacePane" Color="#CC161616"/>
-        <SolidColorBrush x:Key="AppSurfaceToolbar" Color="#FF18181B"/>
-        <SolidColorBrush x:Key="AppSurfaceElevated" Color="#FF18181B"/>
-        <SolidColorBrush x:Key="AppSurfaceCard" Color="#FF18181B"/>
-        <SolidColorBrush x:Key="AppSurfaceCardHover" Color="#FF202024"/>
-        <SolidColorBrush x:Key="AppSurfaceSubtle" Color="#14FFFFFF"/>
-        <SolidColorBrush x:Key="AppBorderSubtle" Color="#14FFFFFF"/>
-        <SolidColorBrush x:Key="AppBorderHover" Color="#29FFFFFF"/>
-        <SolidColorBrush x:Key="AppControlBg" Color="#0DFFFFFF"/>
-        <SolidColorBrush x:Key="AppControlHover" Color="#17FFFFFF"/>
-        <SolidColorBrush x:Key="AppControlPressed" Color="#0AFFFFFF"/>
-        <SolidColorBrush x:Key="AppAccentBrush" Color="#FF38BDF8"/>
-        <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#FF7DD3FC"/>
-        <SolidColorBrush x:Key="AppAccentTextBrush" Color="#FF38BDF8"/>
-        <SolidColorBrush x:Key="AppAccentTintedBg" Color="#17FFFFFF"/>
-        <SolidColorBrush x:Key="AppAccentTintedBorder" Color="#26FFFFFF"/>
-        <SolidColorBrush x:Key="AppMenuBg" Color="#FF18181B"/>
-        <SolidColorBrush x:Key="AppModalBg" Color="#FF18181B"/>
-        <SolidColorBrush x:Key="AppSmokeBackdrop" Color="#A609090B"/>
-        <SolidColorBrush x:Key="GlossTopBorder" Color="#4DFFFFFF"/>
-
-        <!-- Rclone-Sync Signature Ambient Top-Left Radial Tone Wash (Sky/Blue rgb(14 165 233 / 0.18)) -->
-        <RadialGradientBrush x:Key="AppToneWashBrush" Center="0.18,0.0" GradientOrigin="0.18,0.0" RadiusX="0.65" RadiusY="0.42">
-            <GradientStop Color="#2E0EA5E9" Offset="0.0"/>
-            <GradientStop Color="#120EA5E9" Offset="0.45"/>
-            <GradientStop Color="#000EA5E9" Offset="1.0"/>
-        </RadialGradientBrush>
-
-        <!-- Rclone-Sync Tone Gradients (exact palette from rclone-ui/src/components/look/tones.ts) -->
-        <LinearGradientBrush x:Key="ToneBlueGradient" StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="#38BDF8" Offset="0"/>
-            <GradientStop Color="#2563EB" Offset="1"/>
-        </LinearGradientBrush>
-        <LinearGradientBrush x:Key="ToneBlueHoverGradient" StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="#7DD3FC" Offset="0"/>
-            <GradientStop Color="#3B82F6" Offset="1"/>
-        </LinearGradientBrush>
-        <LinearGradientBrush x:Key="ToneIndigoGradient" StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="#818CF8" Offset="0"/>
-            <GradientStop Color="#4F46E5" Offset="1"/>
-        </LinearGradientBrush>
-        <LinearGradientBrush x:Key="ToneVioletGradient" StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="#A78BFA" Offset="0"/>
-            <GradientStop Color="#7C3AED" Offset="1"/>
-        </LinearGradientBrush>
-        <LinearGradientBrush x:Key="ToneGreenGradient" StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="#34D399" Offset="0"/>
-            <GradientStop Color="#059669" Offset="1"/>
-        </LinearGradientBrush>
-        <LinearGradientBrush x:Key="ToneOrangeGradient" StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="#FBBF24" Offset="0"/>
-            <GradientStop Color="#F97316" Offset="1"/>
-        </LinearGradientBrush>
-        <LinearGradientBrush x:Key="ToneRedGradient" StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="#F87171" Offset="0"/>
-            <GradientStop Color="#DC2626" Offset="1"/>
-        </LinearGradientBrush>
-        <LinearGradientBrush x:Key="ToneGraphiteGradient" StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="#71717A" Offset="0"/>
-            <GradientStop Color="#3F3F46" Offset="1"/>
-        </LinearGradientBrush>
-
-        <!-- Override WPF-UI CheckBox & Slider system accent brushes (Sky/Blue Tone) -->
-        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#0EA5E9"/>
-        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#38BDF8"/>
-        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#0284C7"/>
-        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#0EA5E9"/>
-        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#38BDF8"/>
-        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#0284C7"/>
-        <SolidColorBrush x:Key="SliderThumbBackground" Color="#FAFAFA"/>
-        <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#FFFFFF"/>
-        <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#E4E4E7"/>
-        <SolidColorBrush x:Key="SliderTrackValueFill" Color="#0EA5E9"/>
-        <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#38BDF8"/>
-        <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#0284C7"/>
-
-        <!-- Rclone-Sync / Fluent 2 Type Ramp -->
-        <Style x:Key="FluentCaptionStyle" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, sans-serif"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="LineHeight" Value="16"/>
-            <Setter Property="Foreground" Value="{DynamicResource AppTextMuted}"/>
-        </Style>
-        <Style x:Key="FluentBodyStyle" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, sans-serif"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="LineHeight" Value="20"/>
-            <Setter Property="Foreground" Value="{DynamicResource AppTextPrimary}"/>
-        </Style>
-        <Style x:Key="FluentBodyStrongStyle" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, sans-serif"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="LineHeight" Value="20"/>
-            <Setter Property="Foreground" Value="{DynamicResource AppTextPrimary}"/>
-        </Style>
-        <Style x:Key="FluentSubtitleStyle" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI, sans-serif"/>
-            <Setter Property="FontSize" Value="20"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="LineHeight" Value="28"/>
-            <Setter Property="Foreground" Value="{DynamicResource AppTextPrimary}"/>
-        </Style>
-
-        <!-- Legacy Token Aliases (for backward compatibility) -->
-        <SolidColorBrush x:Key="BgNeutral" Color="#F3F3F3"/>
-        <SolidColorBrush x:Key="BgSidebar" Color="#80FFFFFF"/>
-        <SolidColorBrush x:Key="SurfaceBg" Color="#B3FFFFFF"/>
-        <SolidColorBrush x:Key="SurfaceElevated" Color="#F0F2F5"/>
-        <SolidColorBrush x:Key="BorderSubtle" Color="#EAECF0"/>
-        <SolidColorBrush x:Key="BorderMedium" Color="#E4E7EC"/>
-        <SolidColorBrush x:Key="TextPrimary" Color="#E4000000"/>
-        <SolidColorBrush x:Key="TextSecondary" Color="#525866"/>
-        <SolidColorBrush x:Key="TextMuted" Color="#6E7480"/>
-        <SolidColorBrush x:Key="NetflixRed" Color="#38BDF8"/>
-        <SolidColorBrush x:Key="NetflixRedHover" Color="#2563EB"/>
-        <SolidColorBrush x:Key="StudioAmber" Color="#FBBF24"/>
-        <SolidColorBrush x:Key="StudioSky" Color="#38BDF8"/>
-        <SolidColorBrush x:Key="StudioGreen" Color="#34D399"/>
-
-        <!-- Rclone-Sync Keyboard Focus Ring (Sky #38BDF8) -->
-        <Style x:Key="GlasslineFocusVisual">
-            <Setter Property="Control.Template">
-                <Setter.Value>
-                    <ControlTemplate>
-                        <Border Margin="-2"
-                                CornerRadius="10"
-                                BorderThickness="2"
-                                BorderBrush="#38BDF8"
-                                SnapsToDevicePixels="True"/>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+        <!-- Design tokens, Tone Gradients, AppToneWashBrush, Type Ramp, and Focus Visual are loaded globally from Themes/ZStationDesignSystem.xaml -->
 
         <!-- ================= OFFICIAL LUCIDE VECTOR ICONS ================= -->
         <Geometry x:Key="IconAudioWave">M 2,13 a 2,2 0 0,0 2,-2 V 7 a 2,2 0 0,1 4,0 v 13 a 2,2 0 0,0 4,0 V 4 a 2,2 0 0,1 4,0 v 13 a 2,2 0 0,0 4,0 v -4 a 2,2 0 0,1 2,-2</Geometry>
@@ -577,81 +438,21 @@
                             <TextBlock x:Name="PinWindowText" Text="Ghim" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <Button x:Name="RescanBtn" Margin="0,0,6,0" Padding="9,6" ToolTip="Quét lại toàn bộ file mới tải về" Click="RescanBtn_Click">
+                    <Button x:Name="RescanBtn" Margin="0,0,0,0" Padding="10,6" ToolTip="Quét lại toàn bộ file mới tải về" Click="RescanBtn_Click">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <ui:SymbolIcon Symbol="ArrowSync16" FontSize="14" Foreground="#38BDF8" Margin="0,0,6,0" VerticalAlignment="Center"/>
                             <TextBlock Text="Quét lại" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <Grid>
-                        <Button x:Name="MoreToolsBtn" Padding="8,6" ToolTip="Công cụ khác: Quản lý Tag, Cache, Cập nhật, Phím tắt (F1)" Click="MoreToolsBtn_Click">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <ui:SymbolIcon Symbol="MoreHorizontal16" FontSize="15" Foreground="{DynamicResource AppTextSecondary}"/>
-                                <Ellipse x:Name="MoreToolsUpdateDot" Width="7" Height="7" Fill="#34D399" Margin="3,-6,0,0" Visibility="Collapsed"/>
-                            </StackPanel>
-                        </Button>
-                        <Popup x:Name="MoreToolsPopup" PlacementTarget="{Binding ElementName=MoreToolsBtn}" Placement="Bottom" HorizontalOffset="-180" VerticalOffset="6" StaysOpen="False" AllowsTransparency="True">
-                            <Border Background="{DynamicResource AppMenuBg}" BorderBrush="{DynamicResource AppBorderHover}" BorderThickness="1" CornerRadius="14" Padding="8" MinWidth="255">
-                                <Border.Effect>
-                                    <DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.45" Direction="270" Color="#000000"/>
-                                </Border.Effect>
-                                <StackPanel>
-                                    <Button x:Name="ManageTagsBtn" Style="{StaticResource MenuRowButtonStyle}" ToolTip="Quản lý, thêm, đổi tên, xóa tag khỏi thư viện" Click="ManageTagsBtn_Click">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Border Width="24" Height="24" CornerRadius="6" Background="{StaticResource ToneOrangeGradient}" BorderBrush="{StaticResource GlossTopBorder}" BorderThickness="0,1,0,0" Margin="0,0,10,0">
-                                                <ui:SymbolIcon Symbol="Settings16" FontSize="13" Foreground="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                            </Border>
-                                            <TextBlock Text="Quản lý Tag" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                        </StackPanel>
-                                    </Button>
-                                    <Button x:Name="CacheManageBtn" Style="{StaticResource MenuRowButtonStyle}" ToolTip="Quản lý bộ nhớ đệm Cache &amp; Chọn địa chỉ lưu Cache" Click="CacheManageBtn_Click">
-                                        <DockPanel LastChildFill="True">
-                                            <Border x:Name="HeaderCacheSizeBadge" DockPanel.Dock="Right" Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="7,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                                <TextBlock x:Name="HeaderCacheSizeText" Text="0 KB" Foreground="{DynamicResource AppTextSecondary}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                            </Border>
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Border Width="24" Height="24" CornerRadius="6" Background="{StaticResource ToneVioletGradient}" BorderBrush="{StaticResource GlossTopBorder}" BorderThickness="0,1,0,0" Margin="0,0,10,0">
-                                                    <ui:SymbolIcon Symbol="Database16" FontSize="13" Foreground="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
-                                                <TextBlock Text="Quản lý Cache" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </DockPanel>
-                                    </Button>
-                                    <Button x:Name="UpdateManageBtn" Style="{StaticResource MenuRowButtonStyle}" ToolTip="Kiểm tra &amp; Cập nhật phiên bản mới trực tiếp trong ứng dụng" Click="UpdateManageBtn_Click">
-                                        <DockPanel LastChildFill="True">
-                                            <Border x:Name="HeaderVersionBadge" DockPanel.Dock="Right" Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="7,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                                <TextBlock x:Name="HeaderVersionText" Text="v1.3.1" Foreground="{DynamicResource AppTextSecondary}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                            </Border>
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Border Width="24" Height="24" CornerRadius="6" Background="{StaticResource ToneGreenGradient}" BorderBrush="{StaticResource GlossTopBorder}" BorderThickness="0,1,0,0" Margin="0,0,10,0">
-                                                    <ui:SymbolIcon Symbol="Cloud16" FontSize="13" Foreground="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
-                                                <TextBlock x:Name="UpdateBtnText" Text="Kiểm tra cập nhật" Foreground="{DynamicResource AppTextPrimary}" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </DockPanel>
-                                    </Button>
-                                    <Separator Margin="4,5"/>
-                                    <Button x:Name="ShortcutsHelpBtn" Style="{StaticResource MenuRowButtonStyle}" ToolTip="Bảng tra cứu Phím tắt (Phím tắt: F1)" Click="ShortcutsHelpBtn_Click">
-                                        <DockPanel LastChildFill="True">
-                                            <TextBlock DockPanel.Dock="Right" Text="F1" FontSize="12" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Border Width="24" Height="24" CornerRadius="6" Background="{StaticResource ToneGraphiteGradient}" BorderBrush="{StaticResource GlossTopBorder}" BorderThickness="0,1,0,0" Margin="0,0,10,0">
-                                                    <ui:SymbolIcon Symbol="Keyboard16" FontSize="13" Foreground="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
-                                                <TextBlock Text="Bảng Phím tắt" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </DockPanel>
-                                    </Button>
-                                </StackPanel>
-                            </Border>
-                        </Popup>
-                    </Grid>
+                    <!-- Hidden compatibility hooks (utilities are now pinned in the Left Sidebar dock, matching Rclone-Sync Studio) -->
+                    <Button x:Name="MoreToolsBtn" Visibility="Collapsed" Click="MoreToolsBtn_Click"/>
+                    <Popup x:Name="MoreToolsPopup" StaysOpen="False" AllowsTransparency="True"/>
                 </StackPanel>
             </Grid>
         </Border>
 
-        <!-- 2. TAG CHIPS & TAG TOOLS BAR (Compact 1-row default with Expand toggle) -->
-        <Border Grid.Row="2" Background="{DynamicResource AppSurfacePane}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="0,0,0,1" Padding="12,5,12,4" ClipToBounds="True">
+        <!-- 2. TAG CHIPS & TAG TOOLS BAR (Transparent over Tone Wash) -->
+        <Border Grid.Row="2" Background="Transparent" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="0,0,0,1" Padding="14,5,14,5" ClipToBounds="True">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -701,10 +502,13 @@
 
                     <!-- Multi-tag filter logic button: VÀ / HOẶC -->
                     <Button x:Name="TagFilterLogicBtn"
-                            Margin="0,0,5,2"
-                            Padding="8,4"
+                            Margin="0,0,6,2"
+                            Padding="9,4"
                             FontWeight="SemiBold"
                             FontSize="12"
+                            Background="{DynamicResource AppControlBg}"
+                            BorderBrush="{DynamicResource AppBorderSubtle}"
+                            Foreground="{DynamicResource AppTextSecondary}"
                             Content="Lọc: VÀ"
                             ToolTip="Chế độ lọc multi tag: VÀ (Khớp tất cả các tag đã chọn) - Click để chuyển sang HOẶC"
                             Click="TagFilterLogicBtn_Click"/>
@@ -729,56 +533,45 @@
             </Grid>
         </Border>
 
-        <!-- 3. MAIN BODY (Sidebar + Virtualized SFX List + Right Quick Tag Sidebar) -->
+        <!-- 3. MAIN BODY (Rclone-Sync Studio Sidebar + Floating Panel Canvas + Quick Tag Drawer) -->
         <Grid Grid.Row="3">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="LeftSidebarColumn" Width="255" MinWidth="180" MaxWidth="400"/> <!-- Col 0: Left Sidebar (Thư mục & Bin) -->
+                <ColumnDefinition x:Name="LeftSidebarColumn" Width="268" MinWidth="220" MaxWidth="380"/> <!-- Col 0: Left Sidebar (Thư mục & Bin + Utility Dock) -->
                 <ColumnDefinition Width="Auto"/> <!-- Col 1: Left Splitter -->
-                <ColumnDefinition Width="*"/>    <!-- Col 2: Center Content (SFX List / Grid) -->
+                <ColumnDefinition Width="*"/>    <!-- Col 2: Center Content (Floating Panel Canvas) -->
                 <ColumnDefinition Width="Auto"/> <!-- Col 3: Right Splitter -->
                 <ColumnDefinition x:Name="RightSidebarColumn" Width="0" MinWidth="0" MaxWidth="450"/> <!-- Col 4: Right Sidebar (Tag Nhanh - Collapsed by default) -->
             </Grid.ColumnDefinitions>
 
-            <!-- Left Sidebar (Translucent over Mica) -->
+            <!-- Left Sidebar (Rclone-Sync Studio Translucent Sidebar with Pinned Utility Dock) -->
             <Border x:Name="LeftSidebarBorder" Grid.Column="0" Background="{DynamicResource AppSurfacePane}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="0,0,1,0">
                 <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/> <!-- Row 0: Header & Bin Actions -->
+                        <RowDefinition Height="*"/>    <!-- Row 1: Scrollable Library & Folders -->
+                        <RowDefinition Height="Auto"/> <!-- Row 2: Pinned Bottom Utility Dock -->
                     </Grid.RowDefinitions>
 
-                    <!-- Rclone-Sync Sidebar Header -->
+                    <!-- Sidebar Header (Clean 2-row layout: zero overlap, zero clipped text) -->
                     <Border Grid.Row="0" Background="Transparent" Padding="12,12,12,10" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="0,0,0,1">
                         <StackPanel>
-                            <Grid Margin="0,0,0,10">
+                            <DockPanel LastChildFill="True" Margin="0,0,0,8">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Border Width="24" Height="24" CornerRadius="7" Background="{StaticResource ToneVioletGradient}" BorderBrush="{StaticResource GlossTopBorder}" BorderThickness="0,1,0,0" Margin="0,0,8,0" VerticalAlignment="Center">
-                                        <Path Data="{StaticResource IconFolder}" Stroke="#FFFFFFFF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Border Width="22" Height="22" CornerRadius="6" Background="{StaticResource ToneVioletGradient}" BorderBrush="{StaticResource GlossTopBorder}" BorderThickness="0,1,0,0" Margin="0,0,8,0" VerticalAlignment="Center">
+                                        <Path Data="{StaticResource IconFolder}" Stroke="#FFFFFFFF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Width="11" Height="11" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
-                                    <TextBlock Text="THƯ MỤC &amp; BIN" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="THƯ MỤC &amp; BIN" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AppTextSecondary}" VerticalAlignment="Center"/>
                                 </StackPanel>
+                            </DockPanel>
 
-                                <CheckBox x:Name="IncludeSubfoldersCheck"
-                                          Style="{StaticResource StudioPillCheckBoxStyle}"
-                                          Content="Thư mục con"
-                                          IsChecked="False"
-                                          FontSize="12"
-                                          Padding="7,3"
-                                          HorizontalAlignment="Right"
-                                          VerticalAlignment="Center"
-                                          ToolTip="Bao gồm cả file trong các thư mục con bên trong"
-                                          Checked="IncludeSubfoldersCheck_Changed"
-                                          Unchecked="IncludeSubfoldersCheck_Changed"/>
-                            </Grid>
-
-                            <!-- DaVinci Resolve Bin & Import Actions: Single balanced 3-column row -->
-                            <Grid Margin="0,0,0,1">
+                            <!-- Bin & Import Actions: Clean spacious 3-column row -->
+                            <Grid Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="6"/>
-                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="1.25*"/>
                                     <ColumnDefinition Width="6"/>
-                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="0.9*"/>
                                 </Grid.ColumnDefinitions>
                                 <Button Grid.Column="0"
                                         x:Name="CreateBinBtn"
@@ -787,8 +580,8 @@
                                         ToolTip="Tạo thư mục Bin ảo mới (Phím tắt: Ctrl + N)"
                                         Click="CreateBinBtn_Click">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <ui:SymbolIcon Symbol="FolderAdd16" FontSize="14" Foreground="#A78BFA" Margin="0,0,5,0"/>
-                                        <TextBlock Text="Tạo Bin" VerticalAlignment="Center"/>
+                                        <ui:SymbolIcon Symbol="FolderAdd16" FontSize="13.5" Foreground="#A78BFA" Margin="0,0,4,0"/>
+                                        <TextBlock Text="Bin" FontSize="12" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                                 <Button Grid.Column="2"
@@ -798,8 +591,8 @@
                                         ToolTip="Import một thư mục từ máy tính thành Bin mới"
                                         Click="ImportFolderBtn_Click">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <ui:SymbolIcon Symbol="FolderOpen16" FontSize="14" Foreground="#38BDF8" Margin="0,0,5,0"/>
-                                        <TextBlock Text="Thư mục" VerticalAlignment="Center"/>
+                                        <ui:SymbolIcon Symbol="FolderOpen16" FontSize="13.5" Foreground="#38BDF8" Margin="0,0,4,0"/>
+                                        <TextBlock Text="Thư mục" FontSize="12" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                                 <Button Grid.Column="4"
@@ -809,11 +602,24 @@
                                         ToolTip="Import các file âm thanh lẻ vào thư viện SFX"
                                         Click="ImportFileBtn_Click">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <ui:SymbolIcon Symbol="DocumentAdd16" FontSize="14" Foreground="#34D399" Margin="0,0,5,0"/>
-                                        <TextBlock Text="File" VerticalAlignment="Center"/>
+                                        <ui:SymbolIcon Symbol="DocumentAdd16" FontSize="13.5" Foreground="#34D399" Margin="0,0,4,0"/>
+                                        <TextBlock Text="File" FontSize="12" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                             </Grid>
+
+                            <CheckBox x:Name="IncludeSubfoldersCheck"
+                                      Style="{StaticResource StudioPillCheckBoxStyle}"
+                                      Content="Gồm cả thư mục con"
+                                      IsChecked="False"
+                                      FontSize="12"
+                                      Foreground="{DynamicResource AppTextSecondary}"
+                                      Padding="6,2"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      ToolTip="Bao gồm cả file trong các thư mục con bên trong"
+                                      Checked="IncludeSubfoldersCheck_Changed"
+                                      Unchecked="IncludeSubfoldersCheck_Changed"/>
                         </StackPanel>
                     </Border>
 
@@ -1093,6 +899,63 @@
                             </TreeView>
                         </StackPanel>
                     </ScrollViewer>
+
+                    <!-- Rclone-Sync Studio Pinned Bottom Utility Dock -->
+                    <Border Grid.Row="2" Background="Transparent" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="0,1,0,0" Padding="8,8,8,10">
+                        <StackPanel>
+                            <Button x:Name="ManageTagsBtn" Style="{StaticResource SidebarUtilityNavButtonStyle}" ToolTip="Quản lý, thêm, đổi tên, xóa tag khỏi thư viện" Click="ManageTagsBtn_Click">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Width="22" Height="22" CornerRadius="6" Background="{StaticResource ToneOrangeGradient}" BorderBrush="{StaticResource GlossTopBorder}" BorderThickness="0,1,0,0" Margin="0,0,9,0">
+                                        <ui:SymbolIcon Symbol="Tag16" FontSize="12" Foreground="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock Text="Quản lý Tag" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button x:Name="CacheManageBtn" Style="{StaticResource SidebarUtilityNavButtonStyle}" ToolTip="Quản lý bộ nhớ đệm Cache &amp; Chọn địa chỉ lưu Cache" Click="CacheManageBtn_Click">
+                                <DockPanel LastChildFill="True">
+                                    <Border x:Name="HeaderCacheSizeBadge" DockPanel.Dock="Right" Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="7,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock x:Name="HeaderCacheSizeText" Text="0 KB" Foreground="{DynamicResource AppTextMuted}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Width="22" Height="22" CornerRadius="6" Background="{StaticResource ToneVioletGradient}" BorderBrush="{StaticResource GlossTopBorder}" BorderThickness="0,1,0,0" Margin="0,0,9,0">
+                                            <ui:SymbolIcon Symbol="Database16" FontSize="12" Foreground="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock Text="Quản lý Cache" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+
+                            <Button x:Name="UpdateManageBtn" Style="{StaticResource SidebarUtilityNavButtonStyle}" ToolTip="Kiểm tra &amp; Cập nhật phiên bản mới trực tiếp trong ứng dụng" Click="UpdateManageBtn_Click">
+                                <DockPanel LastChildFill="True">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
+                                        <Ellipse x:Name="MoreToolsUpdateDot" Width="7" Height="7" Fill="#34D399" Margin="0,0,6,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                        <Border x:Name="HeaderVersionBadge" Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="7,1" VerticalAlignment="Center">
+                                            <TextBlock x:Name="HeaderVersionText" Text="v1.5.0" Foreground="{DynamicResource AppTextMuted}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Width="22" Height="22" CornerRadius="6" Background="{StaticResource ToneGreenGradient}" BorderBrush="{StaticResource GlossTopBorder}" BorderThickness="0,1,0,0" Margin="0,0,9,0">
+                                            <ui:SymbolIcon Symbol="Cloud16" FontSize="12" Foreground="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock x:Name="UpdateBtnText" Text="Cập nhật" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+
+                            <Button x:Name="ShortcutsHelpBtn" Style="{StaticResource SidebarUtilityNavButtonStyle}" ToolTip="Bảng tra cứu Phím tắt (Phím tắt: F1)" Click="ShortcutsHelpBtn_Click">
+                                <DockPanel LastChildFill="True">
+                                    <TextBlock DockPanel.Dock="Right" Text="F1" FontSize="11" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center" Margin="6,0,2,0"/>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Width="22" Height="22" CornerRadius="6" Background="{StaticResource ToneGraphiteGradient}" BorderBrush="{StaticResource GlossTopBorder}" BorderThickness="0,1,0,0" Margin="0,0,9,0">
+                                            <ui:SymbolIcon Symbol="Keyboard16" FontSize="12" Foreground="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock Text="Phím tắt" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
                 </Grid>
             </Border>
 
@@ -1265,22 +1128,22 @@
                                     </Button>
 
                                     <!-- Quick Media Type Filter Segmented Pills -->
-                                    <Border Background="{DynamicResource AppModalBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="2" Margin="0,2,0,2" VerticalAlignment="Center">
-                                        <StackPanel Orientation="Horizontal">
-                                            <Button x:Name="MediaFilterAllBtn" Style="{StaticResource StudioToolbarChipButtonStyle}" Tag="All" Content="Tất cả" Padding="8,3" FontSize="12" Background="#F4F4F5" BorderBrush="#F4F4F5" Foreground="#FFFFFF" Click="MediaTypeFilterBtn_Click"/>
-                                            <Button x:Name="MediaFilterAudioBtn" Style="{StaticResource StudioToolbarChipButtonStyle}" Tag="Audio" Content="Audio" Padding="8,3" Margin="2,0,0,0" FontSize="12" Background="Transparent" BorderBrush="Transparent" Foreground="{DynamicResource AppTextMuted}" Click="MediaTypeFilterBtn_Click"/>
-                                            <Button x:Name="MediaFilterVideoBtn" Style="{StaticResource StudioToolbarChipButtonStyle}" Tag="Video" Content="Video" Padding="8,3" Margin="2,0,0,0" FontSize="12" Background="Transparent" BorderBrush="Transparent" Foreground="{DynamicResource AppTextMuted}" Click="MediaTypeFilterBtn_Click"/>
-                                            <Button x:Name="MediaFilterImageBtn" Style="{StaticResource StudioToolbarChipButtonStyle}" Tag="Image" Content="Ảnh" Padding="8,3" Margin="2,0,0,0" FontSize="12" Background="Transparent" BorderBrush="Transparent" Foreground="{DynamicResource AppTextMuted}" Click="MediaTypeFilterBtn_Click"/>
-                                            <Button x:Name="MediaFilterDesignBtn" Style="{StaticResource StudioToolbarChipButtonStyle}" Tag="Design" Content="Design" Padding="8,3" Margin="2,0,0,0" FontSize="12" Background="Transparent" BorderBrush="Transparent" Foreground="{DynamicResource AppTextMuted}" Click="MediaTypeFilterBtn_Click"/>
-                                        </StackPanel>
-                                    </Border>
-                                </WrapPanel>
-                            </ContentControl>
+                                     <Border Background="{DynamicResource AppControlBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="2" Margin="0,2,0,2" VerticalAlignment="Center">
+                                         <StackPanel Orientation="Horizontal">
+                                             <Button x:Name="MediaFilterAllBtn" Style="{StaticResource StudioToolbarChipButtonStyle}" Tag="All" Content="Tất cả" Padding="9,3" FontSize="12" Background="{StaticResource ToneBlueGradient}" BorderBrush="{StaticResource GlossTopBorder}" Foreground="#FFFFFFFF" Click="MediaTypeFilterBtn_Click"/>
+                                             <Button x:Name="MediaFilterAudioBtn" Style="{StaticResource StudioToolbarChipButtonStyle}" Tag="Audio" Content="Audio" Padding="9,3" Margin="2,0,0,0" FontSize="12" Background="Transparent" BorderBrush="Transparent" Foreground="{DynamicResource AppTextMuted}" Click="MediaTypeFilterBtn_Click"/>
+                                             <Button x:Name="MediaFilterVideoBtn" Style="{StaticResource StudioToolbarChipButtonStyle}" Tag="Video" Content="Video" Padding="9,3" Margin="2,0,0,0" FontSize="12" Background="Transparent" BorderBrush="Transparent" Foreground="{DynamicResource AppTextMuted}" Click="MediaTypeFilterBtn_Click"/>
+                                             <Button x:Name="MediaFilterImageBtn" Style="{StaticResource StudioToolbarChipButtonStyle}" Tag="Image" Content="Ảnh" Padding="9,3" Margin="2,0,0,0" FontSize="12" Background="Transparent" BorderBrush="Transparent" Foreground="{DynamicResource AppTextMuted}" Click="MediaTypeFilterBtn_Click"/>
+                                             <Button x:Name="MediaFilterDesignBtn" Style="{StaticResource StudioToolbarChipButtonStyle}" Tag="Design" Content="Design" Padding="9,3" Margin="2,0,0,0" FontSize="12" Background="Transparent" BorderBrush="Transparent" Foreground="{DynamicResource AppTextMuted}" Click="MediaTypeFilterBtn_Click"/>
+                                         </StackPanel>
+                                     </Border>
+                                 </WrapPanel>
+                             </ContentControl>
 
-                            <!-- Right Side: DaVinci Resolve View Mode Switcher (List / Thumbnail) & Size Slider -->
+                            <!-- Right Side: View Mode Switcher (List / Thumbnail) & Size Slider -->
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
                                 <!-- Thumbnail Size Slider (Visible in Thumbnail Grid Mode) -->
-                                <Border x:Name="ThumbnailSizeSliderPanel" Background="{DynamicResource AppSurfaceCard}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="9,3" Margin="0,0,10,0" Visibility="Collapsed" VerticalAlignment="Center">
+                                <Border x:Name="ThumbnailSizeSliderPanel" Background="{DynamicResource AppControlBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="10,3" Margin="0,0,10,0" Visibility="Collapsed" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <TextBlock Text="Cỡ khung:" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center" Margin="0,0,7,0"/>
                                         <Slider x:Name="ThumbnailSizeSlider"
@@ -1294,17 +1157,17 @@
                                     </StackPanel>
                                 </Border>
 
-                                <!-- Segmented View Mode Switcher: Danh sách (List) vs Thumbnail (DaVinci Grid) -->
-                                <Border Background="{DynamicResource AppModalBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="2" Margin="0">
+                                <!-- Segmented View Mode Switcher: Danh sách (List) vs Thumbnail -->
+                                <Border Background="{DynamicResource AppControlBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="2" Margin="0">
                                     <StackPanel Orientation="Horizontal">
                                         <Button x:Name="ListViewModeBtn"
                                                 Style="{StaticResource StudioToolbarChipButtonStyle}"
                                                 Padding="10,4"
                                                 FontSize="12"
                                                 FontWeight="SemiBold"
-                                                Background="#F4F4F5"
-                                                BorderBrush="#F4F4F5"
-                                                Foreground="#FFFFFF"
+                                                Background="{StaticResource ToneBlueGradient}"
+                                                BorderBrush="{StaticResource GlossTopBorder}"
+                                                Foreground="#FFFFFFFF"
                                                 ToolTip="Chế độ xem Danh sách File (List View)"
                                                 Click="ListViewModeBtn_Click">
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -1955,7 +1818,7 @@
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
                             <Setter Property="Padding" Value="0"/>
-                            <Setter Property="Margin" Value="0,0,12,14"/>
+                            <Setter Property="Margin" Value="0,0,14,16"/>
                             <Setter Property="Background" Value="Transparent"/>
                             <Setter Property="BorderThickness" Value="0"/>
                             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -1965,14 +1828,14 @@
                                         <Border x:Name="CardOuterBorder"
                                                 Background="{DynamicResource AppSurfaceCard}"
                                                 BorderBrush="{DynamicResource AppBorderSubtle}"
-                                                BorderThickness="1.5"
-                                                CornerRadius="8"
+                                                BorderThickness="1"
+                                                CornerRadius="14"
                                                 SnapsToDevicePixels="True">
                                             <ContentPresenter/>
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="CardOuterBorder" Property="BorderBrush" Value="{DynamicResource AppTextMuted}"/>
+                                                <Setter TargetName="CardOuterBorder" Property="BorderBrush" Value="{DynamicResource AppBorderHover}"/>
                                                 <Setter TargetName="CardOuterBorder" Property="Background" Value="{DynamicResource AppSurfaceCardHover}"/>
                                             </Trigger>
                                             <Trigger Property="IsSelected" Value="True">
@@ -1988,10 +1851,10 @@
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <StackPanel Width="{DynamicResource ThumbnailCardWidth}">
-                                <!-- 16:9 Video / Media Preview Box with DaVinci Resolve Hover Scrubbing -->
+                                <!-- 16:9 Video / Media Preview Box with Hover Scrubbing -->
                                 <Border Height="{DynamicResource ThumbnailCardImageHeight}"
-                                        Background="{DynamicResource AppModalBg}"
-                                        CornerRadius="5,5,0,0"
+                                        Background="#FF121214"
+                                        CornerRadius="13,13,0,0"
                                         ClipToBounds="True"
                                         Cursor="Hand"
                                         MouseEnter="ThumbnailCard_MouseEnter"

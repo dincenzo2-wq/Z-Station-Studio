@@ -1,7 +1,7 @@
 {
-  "Version": "1.4.0",
-  "PublishedAt": "2026-12-09 09:45",
-  "ReleaseNotes": "• Diện mạo mới hoàn toàn theo Design System của Rclone-Sync Studio (nền Obsidian #121212, hiệu ứng Ambient Tone-Wash Sky/Blue, thẻ Panel bo tròn 16px, IconTile gradient bóng bẩy và nút CTA toneButton).\n• Waveform & hộp thoại ZDialog đồng bộ tông Sky/Blue.\n• Bộ cài đặt Windows x64 Setup (.exe) hoàn chỉnh kèm hệ thống cập nhật tự động (OTA) qua GitHub Releases.",
+  "Version": "1.5.0",
+  "PublishedAt": "2026-12-09 10:20",
+  "ReleaseNotes": "• Tái cấu trúc hoàn toàn giao diện bằng file Design System mới (Themes/ZStationDesignSystem.xaml) theo phong cách Rclone-Sync Studio dành riêng cho Z-Station Studio.\n• Bố cục Sidebar trái mới rộng rãi (268px), hết lỗi đè chữ và cắt chữ nút, bổ sung thanh công cụ tiện ích ghim ở đáy Sidebar (Quản lý Tag, Cache, Cập nhật, Phím tắt) với IconTile bóng bẩy.\n• Đồng bộ toàn bộ nút chuyển chế độ Danh sách / Thumbnail, Chọn tất cả, Lọc VÀ/HOẶC và thẻ Thumbnail bo tròn 14px theo tông Sky/Blue.",
   "PackageUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/Z-Station_Studio_Update.zip",
   "ManifestUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/version.json",
   "PackageSizeBytes": 0,

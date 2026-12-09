@@ -282,14 +282,14 @@ namespace ZStationStudio
             {
                 LeftSidebarBorder.Visibility = Visibility.Visible;
                 if (LeftGridSplitter != null) LeftGridSplitter.Visibility = Visibility.Visible;
-                LeftSidebarColumn.Width = new GridLength(255, GridUnitType.Pixel);
-                LeftSidebarColumn.MinWidth = 180;
+                LeftSidebarColumn.Width = new GridLength(268, GridUnitType.Pixel);
+                LeftSidebarColumn.MinWidth = 220;
                 if (ToggleLeftSidebarBtn != null)
                 {
-                    ToggleLeftSidebarBtn.Background = new SolidColorBrush(Color.FromRgb(0x32, 0x36, 0x40));
-                    ToggleLeftSidebarBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0xD1, 0xD5, 0xDB));
+                    ToggleLeftSidebarBtn.Background = new SolidColorBrush(Color.FromArgb(0x20, 0x0E, 0xA5, 0xE9));
+                    ToggleLeftSidebarBtn.BorderBrush = new SolidColorBrush(Color.FromArgb(0x55, 0x38, 0xBD, 0xF8));
                 }
-                if (ToggleLeftSidebarIconPath != null) ToggleLeftSidebarIconPath.Stroke = new SolidColorBrush(Color.FromRgb(0xF2, 0xF4, 0xF8));
+                if (ToggleLeftSidebarIconPath != null) ToggleLeftSidebarIconPath.Stroke = new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8));
             }
             else
             {
@@ -299,10 +299,10 @@ namespace ZStationStudio
                 LeftSidebarColumn.MinWidth = 0;
                 if (ToggleLeftSidebarBtn != null)
                 {
-                    ToggleLeftSidebarBtn.Background = new SolidColorBrush(Color.FromRgb(0x2B, 0x2E, 0x36));
-                    ToggleLeftSidebarBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0xE2, 0xE5, 0xEA));
+                    ToggleLeftSidebarBtn.Background = Brushes.Transparent;
+                    ToggleLeftSidebarBtn.BorderBrush = new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF));
                 }
-                if (ToggleLeftSidebarIconPath != null) ToggleLeftSidebarIconPath.Stroke = new SolidColorBrush(Color.FromRgb(0x8E, 0x96, 0xA4));
+                if (ToggleLeftSidebarIconPath != null) ToggleLeftSidebarIconPath.Stroke = new SolidColorBrush(Color.FromRgb(0xA1, 0xA1, 0xAA));
             }
 
             UpdateMiddleToolbarResponsiveLayout();
@@ -424,9 +424,9 @@ namespace ZStationStudio
 
                 if (ToggleRightSidebarBtn != null)
                 {
-                    ToggleRightSidebarBtn.Background = new SolidColorBrush(Color.FromArgb(0x1F, 0xFF, 0xFF, 0xFF));
-                    ToggleRightSidebarBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0x3F, 0x3F, 0x46));
-                    ToggleRightSidebarBtn.Foreground = new SolidColorBrush(Color.FromRgb(0xF1, 0xF3, 0xF5));
+                    ToggleRightSidebarBtn.Background = new SolidColorBrush(Color.FromArgb(0x26, 0x0E, 0xA5, 0xE9));
+                    ToggleRightSidebarBtn.BorderBrush = new SolidColorBrush(Color.FromArgb(0x66, 0x38, 0xBD, 0xF8));
+                    ToggleRightSidebarBtn.Foreground = new SolidColorBrush(Color.FromRgb(0xFA, 0xFA, 0xFA));
                 }
             }
             else
@@ -438,9 +438,9 @@ namespace ZStationStudio
 
                 if (ToggleRightSidebarBtn != null)
                 {
-                    ToggleRightSidebarBtn.Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x22));
-                    ToggleRightSidebarBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0x27, 0x27, 0x2A));
-                    ToggleRightSidebarBtn.Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
+                    ToggleRightSidebarBtn.Background = new SolidColorBrush(Color.FromArgb(0x0D, 0xFF, 0xFF, 0xFF));
+                    ToggleRightSidebarBtn.BorderBrush = new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF));
+                    ToggleRightSidebarBtn.Foreground = new SolidColorBrush(Color.FromRgb(0xA1, 0xA1, 0xAA));
                 }
             }
 
@@ -462,17 +462,17 @@ namespace ZStationStudio
             if (_filterLogicAnd)
             {
                 TagFilterLogicBtn.Content = _selectedFilterTags.Count > 1 ? "Khớp: VÀ (Tất cả)" : "Lọc: VÀ";
-                TagFilterLogicBtn.Background = new SolidColorBrush(Color.FromRgb(0x32, 0x36, 0x40));
-                TagFilterLogicBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0xD1, 0xD5, 0xDB));
-                TagFilterLogicBtn.Foreground = new SolidColorBrush(Color.FromRgb(0xF2, 0xF4, 0xF8));
+                TagFilterLogicBtn.Background = new SolidColorBrush(Color.FromArgb(0x0D, 0xFF, 0xFF, 0xFF));
+                TagFilterLogicBtn.BorderBrush = new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF));
+                TagFilterLogicBtn.Foreground = new SolidColorBrush(Color.FromRgb(0xD4, 0xD4, 0xD8));
                 TagFilterLogicBtn.ToolTip = "Chế độ lọc multi tag: VÀ (Khớp tất cả các tag đã chọn) - Click để chuyển sang HOẶC";
             }
             else
             {
                 TagFilterLogicBtn.Content = _selectedFilterTags.Count > 1 ? "Khớp: HOẶC (Bất kỳ)" : "Lọc: HOẶC";
-                TagFilterLogicBtn.Background = new SolidColorBrush(Color.FromRgb(0x32, 0x36, 0x40));
-                TagFilterLogicBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0xD1, 0xD5, 0xDB));
-                TagFilterLogicBtn.Foreground = new SolidColorBrush(Color.FromRgb(0xF2, 0xF4, 0xF8));
+                TagFilterLogicBtn.Background = new SolidColorBrush(Color.FromArgb(0x26, 0x0E, 0xA5, 0xE9));
+                TagFilterLogicBtn.BorderBrush = new SolidColorBrush(Color.FromArgb(0x66, 0x38, 0xBD, 0xF8));
+                TagFilterLogicBtn.Foreground = new SolidColorBrush(Color.FromRgb(0xFA, 0xFA, 0xFA));
                 TagFilterLogicBtn.ToolTip = "Chế độ lọc multi tag: HOẶC (Khớp bất kỳ tag nào trong số tag đã chọn) - Click để chuyển sang VÀ";
             }
         }
@@ -1955,21 +1955,21 @@ namespace ZStationStudio
                     if (SelectAllCheckBoxBorder != null)
                     {
                         SelectAllCheckBoxBorder.Background = isAllSelected
-                            ? new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5))
-                            : new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF));
+                            ? new SolidColorBrush(Color.FromRgb(0x0E, 0xA5, 0xE9))
+                            : new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF));
                         SelectAllCheckBoxBorder.BorderBrush = isAllSelected
-                            ? new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5))
-                            : new SolidColorBrush(Color.FromRgb(0xD1, 0xD5, 0xDB));
+                            ? new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8))
+                            : new SolidColorBrush(Color.FromArgb(0x38, 0xFF, 0xFF, 0xFF));
                     }
                     SelectAllBtn.Background = isAllSelected
-                        ? new SolidColorBrush(Color.FromArgb(0x1F, 0xFF, 0xFF, 0xFF))
-                        : new SolidColorBrush(Color.FromArgb(0x0F, 0xFF, 0xFF, 0xFF));
+                        ? new SolidColorBrush(Color.FromArgb(0x26, 0x0E, 0xA5, 0xE9))
+                        : new SolidColorBrush(Color.FromArgb(0x0D, 0xFF, 0xFF, 0xFF));
                     SelectAllBtn.BorderBrush = isAllSelected
-                        ? new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5))
-                        : new SolidColorBrush(Color.FromArgb(0x1A, 0xFF, 0xFF, 0xFF));
+                        ? new SolidColorBrush(Color.FromArgb(0x66, 0x38, 0xBD, 0xF8))
+                        : new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF));
                     SelectAllBtn.Foreground = isAllSelected
                         ? Brushes.White
-                        : new SolidColorBrush(Color.FromArgb(0xD6, 0xFF, 0xFF, 0xFF));
+                        : new SolidColorBrush(Color.FromRgb(0xD4, 0xD4, 0xD8));
                 }
             }
 
@@ -4173,25 +4173,17 @@ namespace ZStationStudio
 
             if (ListViewModeBtn != null && GridViewModeBtn != null)
             {
-                ListViewModeBtn.Background = thumbnailMode
-                    ? Brushes.Transparent
-                    : new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5));
-                ListViewModeBtn.BorderBrush = thumbnailMode
-                    ? Brushes.Transparent
-                    : new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5));
-                ListViewModeBtn.Foreground = thumbnailMode
-                    ? new SolidColorBrush(Color.FromArgb(0xA3, 0xFF, 0xFF, 0xFF))
-                    : Brushes.Black;
+                Brush activeBg = TryFindResource("ToneBlueGradient") as Brush ?? new SolidColorBrush(Color.FromRgb(0x0E, 0xA5, 0xE9));
+                Brush activeBorder = new SolidColorBrush(Color.FromArgb(0x4D, 0xFF, 0xFF, 0xFF));
+                Brush inactiveFg = new SolidColorBrush(Color.FromRgb(0xA1, 0xA1, 0xAA));
 
-                GridViewModeBtn.Background = thumbnailMode
-                    ? new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5))
-                    : Brushes.Transparent;
-                GridViewModeBtn.BorderBrush = thumbnailMode
-                    ? new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5))
-                    : Brushes.Transparent;
-                GridViewModeBtn.Foreground = thumbnailMode
-                    ? Brushes.Black
-                    : new SolidColorBrush(Color.FromArgb(0xA3, 0xFF, 0xFF, 0xFF));
+                ListViewModeBtn.Background = thumbnailMode ? Brushes.Transparent : activeBg;
+                ListViewModeBtn.BorderBrush = thumbnailMode ? Brushes.Transparent : activeBorder;
+                ListViewModeBtn.Foreground = thumbnailMode ? inactiveFg : Brushes.White;
+
+                GridViewModeBtn.Background = thumbnailMode ? activeBg : Brushes.Transparent;
+                GridViewModeBtn.BorderBrush = thumbnailMode ? activeBorder : Brushes.Transparent;
+                GridViewModeBtn.Foreground = thumbnailMode ? Brushes.White : inactiveFg;
             }
 
             UpdateMiddleToolbarResponsiveLayout();

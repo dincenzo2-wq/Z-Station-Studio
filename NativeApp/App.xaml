@@ -9,6 +9,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ui:ThemesDictionary Theme="Dark" />
                 <ui:ControlsDictionary />
+                <ResourceDictionary Source="Themes/ZStationDesignSystem.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <!-- Rclone-Sync Design System: Sky/Blue Primary Tone Accent -->
             <Color x:Key="SystemAccentColor">#0EA5E9</Color>

@@ -20,13 +20,16 @@ namespace ZStationStudio.Controls
         public static bool IsDarkTheme { get; set; } = true;
 
         private static Color BgColor => IsDarkTheme ? Color.FromRgb(0x18, 0x18, 0x1B) : Color.FromRgb(0xFF, 0xFF, 0xFF);
-        private static Color BorderColor => IsDarkTheme ? Color.FromRgb(0x27, 0x27, 0x2A) : Color.FromRgb(0xE2, 0xE5, 0xEA);
-        private static Color TitleColor => IsDarkTheme ? Color.FromRgb(0xF4, 0xF4, 0xF5) : Color.FromRgb(0x1A, 0x1A, 0x1A);
+        private static Color BorderColor => IsDarkTheme ? Color.FromArgb(0x1F, 0xFF, 0xFF, 0xFF) : Color.FromRgb(0xE2, 0xE5, 0xEA);
+        private static Color TitleColor => IsDarkTheme ? Color.FromRgb(0xFA, 0xFA, 0xFA) : Color.FromRgb(0x1A, 0x1A, 0x1A);
         private static Color MsgColor => IsDarkTheme ? Color.FromRgb(0xA1, 0xA1, 0xAA) : Color.FromRgb(0x52, 0x58, 0x66);
-        private static readonly Color AccentBlue = Color.FromRgb(0x5E, 0x6A, 0xD2);
-        private static readonly Color AccentBlueHover = Color.FromRgb(0x6E, 0x7B, 0xE2);
-        private static readonly Color Red = Color.FromRgb(0xEF, 0x44, 0x44);
-        private static readonly Color RedHover = Color.FromRgb(0xDC, 0x26, 0x26);
+        private static readonly Color AccentSkyTop = Color.FromRgb(0x38, 0xBD, 0xF8);
+        private static readonly Color AccentBlueBot = Color.FromRgb(0x25, 0x63, 0xEB);
+        private static readonly Color AccentBlue = Color.FromRgb(0x0E, 0xA5, 0xE9);
+        private static readonly Color AccentBlueHover = Color.FromRgb(0x38, 0xBD, 0xF8);
+        private static readonly Color RedTop = Color.FromRgb(0xF8, 0x71, 0x71);
+        private static readonly Color Red = Color.FromRgb(0xDC, 0x26, 0x26);
+        private static readonly Color RedHover = Color.FromRgb(0xEF, 0x44, 0x44);
 
         // Lucide icon paths
         private const string IconAlert = "M 21.73,18 L 13.73,4 a 2,2 0 0,0 -3.48,0 L 2.25,18 A 2,2 0 0,0 4,21 h 16 a 2,2 0 0,0 1.73,-3 Z M 12,9 v 4 M 12,17 h 0.01";
@@ -60,36 +63,40 @@ namespace ZStationStudio.Controls
                 FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI, sans-serif");
             }
 
-            (string iconData, Color accent) = kind switch
+            // Rclone-Sync Tone Gradient per dialog kind
+            (string iconData, Color gradTop, Color gradBot) = kind switch
             {
-                ZDialogKind.Danger => (IconTrash, Red),
-                ZDialogKind.Warning => (IconAlert, Color.FromRgb(0xFB, 0xBF, 0x24)),
-                ZDialogKind.Success => (IconCheck, Color.FromRgb(0x4A, 0xDE, 0x80)),
-                ZDialogKind.Question => (IconHelp, AccentBlue),
-                ZDialogKind.Error => (IconX, Red),
-                _ => (IconInfo, AccentBlue)
+                ZDialogKind.Danger => (IconTrash, RedTop, Red),
+                ZDialogKind.Warning => (IconAlert, Color.FromRgb(0xFB, 0xBF, 0x24), Color.FromRgb(0xF9, 0x73, 0x16)),
+                ZDialogKind.Success => (IconCheck, Color.FromRgb(0x34, 0xD3, 0x99), Color.FromRgb(0x05, 0x96, 0x69)),
+                ZDialogKind.Question => (IconHelp, AccentSkyTop, AccentBlueBot),
+                ZDialogKind.Error => (IconX, RedTop, Red),
+                _ => (IconInfo, AccentSkyTop, AccentBlueBot)
             };
 
-            // ---- Header ----
+            // ---- Header (Rclone-Sync glossy IconTile squircle) ----
             var iconCircle = new Border
             {
-                Width = 36,
-                Height = 36,
-                CornerRadius = new CornerRadius(18),
-                Background = new SolidColorBrush(Color.FromArgb(0x26, accent.R, accent.G, accent.B)),
-                Margin = new Thickness(0, 0, 12, 0),
+                Width = 40,
+                Height = 40,
+                CornerRadius = new CornerRadius(11),
+                Background = new LinearGradientBrush(gradTop, gradBot, new Point(0, 0), new Point(0, 1)),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(0x4D, 0xFF, 0xFF, 0xFF)),
+                BorderThickness = new Thickness(0, 1, 0, 0),
+                Margin = new Thickness(0, 0, 14, 0),
                 VerticalAlignment = VerticalAlignment.Top,
+                Effect = new DropShadowEffect { BlurRadius = 10, ShadowDepth = 2, Opacity = 0.28, Direction = 270, Color = Colors.Black },
                 Child = new ShapePath
                 {
                     Data = Geometry.Parse(iconData),
-                    Stroke = new SolidColorBrush(accent),
+                    Stroke = Brushes.White,
                     StrokeThickness = 2,
                     StrokeStartLineCap = PenLineCap.Round,
                     StrokeEndLineCap = PenLineCap.Round,
                     StrokeLineJoin = PenLineJoin.Round,
                     Stretch = Stretch.Uniform,
-                    Width = 18,
-                    Height = 18,
+                    Width = 19,
+                    Height = 19,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center
                 }
@@ -146,12 +153,12 @@ namespace ZStationStudio.Controls
                 Background = new SolidColorBrush(BgColor),
                 BorderBrush = new SolidColorBrush(BorderColor),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(8),
-                Padding = new Thickness(20, 18, 20, 18),
+                CornerRadius = new CornerRadius(16),
+                Padding = new Thickness(22, 20, 22, 20),
                 Margin = new Thickness(24),
-                MinWidth = 380,
+                MinWidth = 390,
                 Child = body,
-                Effect = new DropShadowEffect { BlurRadius = 28, ShadowDepth = 6, Opacity = 0.22, Color = Colors.Black },
+                Effect = new DropShadowEffect { BlurRadius = 32, ShadowDepth = 8, Opacity = 0.45, Color = Colors.Black },
                 RenderTransformOrigin = new Point(0.5, 0.5),
                 RenderTransform = new ScaleTransform(0.96, 0.96),
                 Opacity = 0
@@ -183,33 +190,43 @@ namespace ZStationStudio.Controls
             bool redPrimary = primary && (kind == ZDialogKind.Danger || kind == ZDialogKind.Error);
             bool bluePrimary = primary && !redPrimary;
 
-            Color bg, bgHover, border, borderHover, fg;
+            Brush bgNormal, bgHoverBrush, borderNormal, borderHoverBrush;
+            Color fg;
             if (redPrimary)
             {
-                bg = Red; bgHover = RedHover; border = Red; borderHover = RedHover; fg = Colors.White;
+                bgNormal = new LinearGradientBrush(RedTop, Red, new Point(0, 0), new Point(0, 1));
+                bgHoverBrush = new LinearGradientBrush(Color.FromRgb(0xFC, 0xA5, 0xA5), RedHover, new Point(0, 0), new Point(0, 1));
+                borderNormal = new SolidColorBrush(Color.FromArgb(0x4D, 0xFF, 0xFF, 0xFF));
+                borderHoverBrush = new SolidColorBrush(Color.FromArgb(0x66, 0xFF, 0xFF, 0xFF));
+                fg = Colors.White;
             }
             else if (bluePrimary)
             {
-                bg = AccentBlue; bgHover = AccentBlueHover; border = AccentBlue; borderHover = AccentBlueHover; fg = Colors.White;
+                bgNormal = new LinearGradientBrush(AccentSkyTop, AccentBlueBot, new Point(0, 0), new Point(0, 1));
+                bgHoverBrush = new LinearGradientBrush(Color.FromRgb(0x7D, 0xD3, 0xFC), AccentBlue, new Point(0, 0), new Point(0, 1));
+                borderNormal = new SolidColorBrush(Color.FromArgb(0x4D, 0xFF, 0xFF, 0xFF));
+                borderHoverBrush = new SolidColorBrush(Color.FromArgb(0x66, 0xFF, 0xFF, 0xFF));
+                fg = Colors.White;
             }
             else
             {
                 if (IsDarkTheme)
                 {
-                    bg = Color.FromRgb(0x34, 0x37, 0x3F); bgHover = Color.FromRgb(0x41, 0x45, 0x4F);
-                    border = Color.FromRgb(0x4A, 0x4F, 0x5A); borderHover = Color.FromRgb(0x64, 0x6A, 0x78);
-                    fg = Color.FromRgb(0xF3, 0xF4, 0xF6);
+                    bgNormal = new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF));
+                    bgHoverBrush = new SolidColorBrush(Color.FromArgb(0x21, 0xFF, 0xFF, 0xFF));
+                    borderNormal = new SolidColorBrush(Color.FromArgb(0x18, 0xFF, 0xFF, 0xFF));
+                    borderHoverBrush = new SolidColorBrush(Color.FromArgb(0x2E, 0xFF, 0xFF, 0xFF));
+                    fg = Color.FromRgb(0xF4, 0xF4, 0xF5);
                 }
                 else
                 {
-                    bg = Color.FromRgb(0xF9, 0xF9, 0xF9); bgHover = Color.FromRgb(0xF0, 0xF2, 0xF5);
-                    border = Color.FromRgb(0xD1, 0xD5, 0xDB); borderHover = Color.FromRgb(0x9C, 0xA3, 0xAF);
+                    bgNormal = new SolidColorBrush(Color.FromRgb(0xF9, 0xF9, 0xF9));
+                    bgHoverBrush = new SolidColorBrush(Color.FromRgb(0xF0, 0xF2, 0xF5));
+                    borderNormal = new SolidColorBrush(Color.FromRgb(0xD1, 0xD5, 0xDB));
+                    borderHoverBrush = new SolidColorBrush(Color.FromRgb(0x9C, 0xA3, 0xAF));
                     fg = Color.FromRgb(0x1A, 0x1A, 0x1A);
                 }
             }
-
-            var bgBrush = new SolidColorBrush(bg);
-            var borderBrush = new SolidColorBrush(border);
 
             var template = new ControlTemplate(typeof(Button));
             var borderFactory = new FrameworkElementFactory(typeof(Border));
@@ -217,7 +234,7 @@ namespace ZStationStudio.Controls
             borderFactory.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Control.BackgroundProperty));
             borderFactory.SetValue(Border.BorderBrushProperty, new TemplateBindingExtension(Control.BorderBrushProperty));
             borderFactory.SetValue(Border.BorderThicknessProperty, new TemplateBindingExtension(Control.BorderThicknessProperty));
-            borderFactory.SetValue(Border.CornerRadiusProperty, new CornerRadius(4));
+            borderFactory.SetValue(Border.CornerRadiusProperty, new CornerRadius(10));
             borderFactory.SetValue(Border.PaddingProperty, new TemplateBindingExtension(Control.PaddingProperty));
 
             var presenterFactory = new FrameworkElementFactory(typeof(ContentPresenter));
@@ -227,20 +244,20 @@ namespace ZStationStudio.Controls
             template.VisualTree = borderFactory;
 
             var focusTrigger = new Trigger { Property = UIElement.IsKeyboardFocusedProperty, Value = true };
-            focusTrigger.Setters.Add(new Setter(Border.BorderBrushProperty, Brushes.White, "BtnBorder"));
+            focusTrigger.Setters.Add(new Setter(Border.BorderBrushProperty, new SolidColorBrush(AccentBlueHover), "BtnBorder"));
             focusTrigger.Setters.Add(new Setter(Border.BorderThicknessProperty, new Thickness(1.5), "BtnBorder"));
             template.Triggers.Add(focusTrigger);
 
             var btn = new Button
             {
                 Content = text,
-                Background = bgBrush,
-                BorderBrush = borderBrush,
-                BorderThickness = new Thickness(1),
-                Padding = new Thickness(18, 7, 18, 7),
-                MinWidth = 84,
+                Background = bgNormal,
+                BorderBrush = borderNormal,
+                BorderThickness = primary ? new Thickness(0, 1, 0, 0) : new Thickness(1),
+                Padding = new Thickness(18, 8, 18, 8),
+                MinWidth = 88,
                 FontSize = 13,
-                FontWeight = primary ? FontWeights.Bold : FontWeights.SemiBold,
+                FontWeight = primary ? FontWeights.SemiBold : FontWeights.Medium,
                 Foreground = new SolidColorBrush(fg),
                 Cursor = Cursors.Hand,
                 Focusable = true,
@@ -249,8 +266,8 @@ namespace ZStationStudio.Controls
                 Template = template
             };
 
-            btn.MouseEnter += (_, _) => { bgBrush.Color = bgHover; borderBrush.Color = borderHover; };
-            btn.MouseLeave += (_, _) => { bgBrush.Color = bg; borderBrush.Color = border; };
+            btn.MouseEnter += (_, _) => { btn.Background = bgHoverBrush; btn.BorderBrush = borderHoverBrush; };
+            btn.MouseLeave += (_, _) => { btn.Background = bgNormal; btn.BorderBrush = borderNormal; };
             // Stop DragMove on card from swallowing clicks
             btn.PreviewMouseLeftButtonDown += (_, e) => { e.Handled = false; };
             btn.MouseLeftButtonDown += (_, e) => { e.Handled = true; };

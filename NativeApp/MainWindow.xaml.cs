@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -250,17 +250,17 @@ namespace ZStationStudio
             if (PinWindowBtn == null || PinWindowIconPath == null || PinWindowText == null) return;
             if (Topmost)
             {
-                PinWindowBtn.Background = new SolidColorBrush(Color.FromRgb(0x27, 0x27, 0x2A));
-                PinWindowBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0x3F, 0x3F, 0x46));
-                PinWindowBtn.Foreground = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5));
-                PinWindowIconPath.Stroke = new SolidColorBrush(Color.FromRgb(0x5E, 0x6A, 0xD2));
+                PinWindowBtn.Background = new SolidColorBrush(Color.FromArgb(0x26, 0x0E, 0xA5, 0xE9));
+                PinWindowBtn.BorderBrush = new SolidColorBrush(Color.FromArgb(0x66, 0x38, 0xBD, 0xF8));
+                PinWindowBtn.Foreground = new SolidColorBrush(Color.FromRgb(0xFA, 0xFA, 0xFA));
+                PinWindowIconPath.Stroke = new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8));
                 PinWindowText.Text = "Đang ghim";
                 PinWindowBtn.ToolTip = "Cửa sổ đang ghim nổi trên cùng (Click để bỏ ghim)";
             }
             else
             {
                 PinWindowBtn.Background = Brushes.Transparent;
-                PinWindowBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(0x27, 0x27, 0x2A));
+                PinWindowBtn.BorderBrush = new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF));
                 PinWindowBtn.Foreground = new SolidColorBrush(Color.FromRgb(0xA1, 0xA1, 0xAA));
                 PinWindowIconPath.Stroke = new SolidColorBrush(Color.FromRgb(0xA1, 0xA1, 0xAA));
                 PinWindowText.Text = "Ghim";
@@ -1031,13 +1031,15 @@ namespace ZStationStudio
         private void UpdateMediaTypeFilterUI()
         {
             var buttons = new[] { MediaFilterAllBtn, MediaFilterAudioBtn, MediaFilterVideoBtn, MediaFilterImageBtn, MediaFilterDesignBtn };
+            Brush activeBg = TryFindResource("ToneBlueGradient") as Brush ?? new SolidColorBrush(Color.FromRgb(0x0E, 0xA5, 0xE9));
+            Brush activeBorder = new SolidColorBrush(Color.FromArgb(0x4D, 0xFF, 0xFF, 0xFF));
             foreach (var btn in buttons)
             {
                 if (btn == null) continue;
                 bool active = string.Equals(btn.Tag as string, _selectedMediaTypeFilter, StringComparison.OrdinalIgnoreCase);
-                btn.Background = active ? new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5)) : Brushes.Transparent;
-                btn.BorderBrush = active ? new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5)) : Brushes.Transparent;
-                btn.Foreground = active ? new SolidColorBrush(Color.FromRgb(0x11, 0x11, 0x13)) : new SolidColorBrush(Color.FromRgb(0xA1, 0xA1, 0xAA));
+                btn.Background = active ? activeBg : Brushes.Transparent;
+                btn.BorderBrush = active ? activeBorder : Brushes.Transparent;
+                btn.Foreground = active ? Brushes.White : new SolidColorBrush(Color.FromRgb(0xA1, 0xA1, 0xAA));
             }
         }
 
@@ -1093,9 +1095,9 @@ namespace ZStationStudio
             Brush inactiveBg = Brushes.Transparent;
             Brush inactiveBorder = Brushes.Transparent;
             Brush inactiveFg = TryFindResource("AppTextSecondary") as Brush ?? new SolidColorBrush(Color.FromRgb(0xA1, 0xA1, 0xAA));
-            Brush mutedFg = TryFindResource("AppTextMuted") as Brush ?? new SolidColorBrush(Color.FromRgb(0x8E, 0x8E, 0x98));
-            Brush activeBg = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5));
-            Brush activeFg = new SolidColorBrush(Color.FromRgb(0x11, 0x11, 0x13));
+            Brush mutedFg = TryFindResource("AppTextMuted") as Brush ?? new SolidColorBrush(Color.FromRgb(0x71, 0x71, 0x7A));
+            Brush activeBg = TryFindResource("ToneBlueGradient") as Brush ?? new SolidColorBrush(Color.FromRgb(0x0E, 0xA5, 0xE9));
+            Brush activeFg = Brushes.White;
 
             foreach (var child in TagChipsPanel.Children.OfType<Button>())
             {

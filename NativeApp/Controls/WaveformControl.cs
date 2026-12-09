@@ -65,16 +65,20 @@ namespace ZStationStudio.Controls
         private static readonly Brush LightHoverPillBg = new SolidColorBrush(Color.FromArgb(230, 0xFF, 0xFF, 0xFF));
         private static readonly Pen LightCenterLinePen = new(new SolidColorBrush(Color.FromArgb(25, 0x00, 0x00, 0x00)), 1.0);
 
-        private static readonly Brush DarkBgBrush = new SolidColorBrush(Color.FromRgb(0x11, 0x11, 0x13));
-        private static readonly Brush DarkUnplayedBrush = new SolidColorBrush(Color.FromRgb(0x3F, 0x3F, 0x46));
-        private static readonly Brush DarkPlayedBrush = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5));
-        private static readonly Brush DarkSelectionBrush = new SolidColorBrush(Color.FromArgb(48, 0x5E, 0x6A, 0xD2));
-        private static readonly Pen DarkInPen = new(new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5)), 2.0);
-        private static readonly Pen DarkOutPen = new(new SolidColorBrush(Color.FromRgb(0x5E, 0x6A, 0xD2)), 2.0);
-        private static readonly Pen DarkPlayheadPen = new(new SolidColorBrush(Color.FromRgb(0x5E, 0x6A, 0xD2)), 2.0);
-        private static readonly Pen DarkHoverLinePen = new(new SolidColorBrush(Color.FromArgb(140, 0xA1, 0xA1, 0xAA)), 1.0);
-        private static readonly Brush DarkHoverPillBg = new SolidColorBrush(Color.FromRgb(0x27, 0x27, 0x2A));
-        private static readonly Pen DarkCenterLinePen = new(new SolidColorBrush(Color.FromRgb(0x27, 0x27, 0x2A)), 1.0);
+        private static readonly Brush DarkBgBrush = new SolidColorBrush(Color.FromRgb(0x12, 0x12, 0x12));
+        private static readonly Brush DarkUnplayedBrush = new SolidColorBrush(Color.FromRgb(0x30, 0x30, 0x36));
+        private static readonly Brush DarkPlayedBrush = new LinearGradientBrush(
+            Color.FromRgb(0x38, 0xBD, 0xF8),
+            Color.FromRgb(0x25, 0x63, 0xEB),
+            new Point(0, 0),
+            new Point(0, 1));
+        private static readonly Brush DarkSelectionBrush = new SolidColorBrush(Color.FromArgb(48, 0x0E, 0xA5, 0xE9));
+        private static readonly Pen DarkInPen = new(new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99)), 2.0);
+        private static readonly Pen DarkOutPen = new(new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8)), 2.0);
+        private static readonly Pen DarkPlayheadPen = new(new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8)), 2.0);
+        private static readonly Pen DarkHoverLinePen = new(new SolidColorBrush(Color.FromArgb(140, 0x38, 0xBD, 0xF8)), 1.0);
+        private static readonly Brush DarkHoverPillBg = new SolidColorBrush(Color.FromRgb(0x20, 0x20, 0x24));
+        private static readonly Pen DarkCenterLinePen = new(new SolidColorBrush(Color.FromArgb(24, 0xFF, 0xFF, 0xFF)), 1.0);
 
         private Brush BgBrush => _isDarkTheme ? DarkBgBrush : LightBgBrush;
         private Brush WaveformUnplayedBrush => _isDarkTheme ? DarkUnplayedBrush : LightUnplayedBrush;

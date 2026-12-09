@@ -25,6 +25,11 @@ namespace ZStationStudio.WebHost
             ".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".svg"
         };
 
+        private static readonly HashSet<string> WebVideoExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".mp4", ".mov", ".webm", ".m4v", ".mkv", ".avi"
+        };
+
         private readonly Window _window;
         private readonly CoreWebView2 _webView;
         private readonly DataManager _dataManager = new();
@@ -156,6 +161,7 @@ namespace ZStationStudio.WebHost
 
                 string? resolvedPath = null;
                 string contentType = "image/jpeg";
+                bool isVideoStream = false;
 
                 switch (route)
                 {
@@ -172,7 +178,13 @@ namespace ZStationStudio.WebHost
                         if (WebImageExtensions.Contains(ext))
                         {
                             resolvedPath = rawPath;
-                            contentType = GetImageMimeType(ext);
+                            contentType = GetMediaMimeType(ext);
+                        }
+                        else if (WebVideoExtensions.Contains(ext))
+                        {
+                            resolvedPath = rawPath;
+                            contentType = GetMediaMimeType(ext);
+                            isVideoStream = true;
                         }
                         break;
                 }
@@ -180,6 +192,60 @@ namespace ZStationStudio.WebHost
                 if (string.IsNullOrWhiteSpace(resolvedPath) || !File.Exists(resolvedPath))
                 {
                     e.Response = CreateNotFoundResponse();
+                    return;
+                }
+
+                if (isVideoStream)
+                {
+                    var fi = new FileInfo(resolvedPath);
+                    long totalLength = fi.Length;
+                    string? rangeHeader = null;
+                    try { rangeHeader = e.Request.Headers.GetHeader("Range"); } catch { }
+
+                    if (!string.IsNullOrEmpty(rangeHeader) && rangeHeader.StartsWith("bytes=", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string[] parts = rangeHeader[6..].Split('-');
+                        long start = long.TryParse(parts[0], out long s) ? s : 0;
+                        long end = parts.Length > 1 && long.TryParse(parts[1], out long en)
+                            ? Math.Min(en, totalLength - 1)
+                            : Math.Min(start + (2 * 1024 * 1024) - 1, totalLength - 1);
+
+                        if (start >= totalLength || start < 0 || end < start)
+                        {
+                            e.Response = CreateNotFoundResponse();
+                            return;
+                        }
+
+                        long chunkLen = end - start + 1;
+                        byte[] buf = new byte[chunkLen];
+                        using (var fs = new FileStream(resolvedPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                        {
+                            fs.Seek(start, SeekOrigin.Begin);
+                            int readTotal = 0;
+                            while (readTotal < buf.Length)
+                            {
+                                int n = fs.Read(buf, readTotal, buf.Length - readTotal);
+                                if (n <= 0) break;
+                                readTotal += n;
+                            }
+                            chunkLen = readTotal;
+                        }
+
+                        var msRange = new MemoryStream(buf, 0, (int)chunkLen, writable: false);
+                        e.Response = _webView.Environment.CreateWebResourceResponse(
+                            msRange,
+                            206,
+                            "Partial Content",
+                            $"Content-Type: {contentType}\r\nAccept-Ranges: bytes\r\nContent-Range: bytes {start}-{start + chunkLen - 1}/{totalLength}\r\nContent-Length: {chunkLen}\r\nAccess-Control-Allow-Origin: {AppOrigin}");
+                        return;
+                    }
+
+                    var fsFull = new FileStream(resolvedPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                    e.Response = _webView.Environment.CreateWebResourceResponse(
+                        fsFull,
+                        200,
+                        "OK",
+                        $"Content-Type: {contentType}\r\nAccept-Ranges: bytes\r\nContent-Length: {totalLength}\r\nAccess-Control-Allow-Origin: {AppOrigin}");
                     return;
                 }
 
@@ -711,6 +777,352 @@ namespace ZStationStudio.WebHost
                     return new { success, message };
                 }
 
+                case "media:openExternal":
+                {
+                    string? filePath = GetStringParam(paramsEl, "filePath");
+                    if (!string.IsNullOrWhiteSpace(filePath) && File.Exists(filePath))
+                    {
+                        Process.Start(new ProcessStartInfo(filePath) { UseShellExecute = true });
+                    }
+                    return new { ok = true };
+                }
+
+                case "tags:assign":
+                {
+                    var filePaths = GetStringListParam(paramsEl, "filePaths");
+                    string tag = (GetStringParam(paramsEl, "tag") ?? string.Empty).Trim();
+                    bool add = GetBoolParam(paramsEl, "add", true);
+
+                    if (!string.IsNullOrWhiteSpace(tag) && filePaths.Count > 0)
+                    {
+                        string normTag = SearchNormalizer.Normalize(tag);
+                        if (add)
+                        {
+                            _dataManager.Settings.DeletedTags.RemoveAll(t => SearchNormalizer.Normalize(t) == normTag);
+                            if (!_dataManager.Settings.CustomTags.Any(t => SearchNormalizer.Normalize(t) == normTag))
+                            {
+                                _dataManager.Settings.CustomTags.Add(tag);
+                            }
+                        }
+
+                        var updatedItems = new List<object>();
+                        lock (_indexLock)
+                        {
+                            foreach (string fp in filePaths)
+                            {
+                                string normPath = DataManager.NormalizePath(fp);
+                                if (!_fileByNormPath.TryGetValue(normPath, out var item)) continue;
+
+                                var nextTags = item.Tags.ToList();
+                                if (add)
+                                {
+                                    if (!nextTags.Any(t => SearchNormalizer.Normalize(t) == normTag))
+                                    {
+                                        nextTags.Add(tag);
+                                    }
+                                }
+                                else
+                                {
+                                    nextTags.RemoveAll(t => SearchNormalizer.Normalize(t) == normTag);
+                                }
+
+                                item.Tags = nextTags;
+                                item.SearchNormalized = SearchNormalizer.Normalize($"{item.FileName} {item.FolderName} {item.TagsDisplay}");
+
+                                // Sync into Settings.Tags dictionary (normalize matching keys)
+                                var matchingKeys = _dataManager.Settings.Tags.Keys
+                                    .Where(k => DataManager.NormalizePath(k) == normPath)
+                                    .ToList();
+                                foreach (string mk in matchingKeys)
+                                {
+                                    _dataManager.Settings.Tags.Remove(mk);
+                                }
+                                if (nextTags.Count > 0)
+                                {
+                                    _dataManager.Settings.Tags[item.FilePath] = nextTags.ToList();
+                                }
+
+                                updatedItems.Add(new { filePath = item.FilePath, tags = nextTags });
+                            }
+                        }
+
+                        _dataManager.RebuildFastTagIndex();
+                        await _dataManager.SaveSettingsAsync().ConfigureAwait(false);
+                        return new { appState = BuildAppState(), updatedItems };
+                    }
+
+                    return new { appState = BuildAppState(), updatedItems = Array.Empty<object>() };
+                }
+
+                case "tags:create":
+                {
+                    string name = (GetStringParam(paramsEl, "name") ?? string.Empty).Trim();
+                    if (!string.IsNullOrWhiteSpace(name))
+                    {
+                        string norm = SearchNormalizer.Normalize(name);
+                        _dataManager.Settings.DeletedTags.RemoveAll(t => SearchNormalizer.Normalize(t) == norm);
+                        if (!_dataManager.Settings.CustomTags.Any(t => SearchNormalizer.Normalize(t) == norm))
+                        {
+                            _dataManager.Settings.CustomTags.Add(name);
+                        }
+                        _dataManager.RebuildFastTagIndex();
+                        await _dataManager.SaveSettingsAsync().ConfigureAwait(false);
+                    }
+                    return new { appState = BuildAppState() };
+                }
+
+                case "tags:rename":
+                {
+                    string oldName = (GetStringParam(paramsEl, "oldName") ?? string.Empty).Trim();
+                    string newName = (GetStringParam(paramsEl, "newName") ?? string.Empty).Trim();
+                    if (!string.IsNullOrWhiteSpace(oldName) && !string.IsNullOrWhiteSpace(newName))
+                    {
+                        string normOld = SearchNormalizer.Normalize(oldName);
+                        string normNew = SearchNormalizer.Normalize(newName);
+
+                        _dataManager.Settings.CustomTags.RemoveAll(t => SearchNormalizer.Normalize(t) == normOld);
+                        _dataManager.Settings.DeletedTags.RemoveAll(t => SearchNormalizer.Normalize(t) == normNew);
+                        if (!_dataManager.Settings.CustomTags.Any(t => SearchNormalizer.Normalize(t) == normNew))
+                        {
+                            _dataManager.Settings.CustomTags.Add(newName);
+                        }
+
+                        foreach (string key in _dataManager.Settings.Tags.Keys.ToList())
+                        {
+                            var list = _dataManager.Settings.Tags[key];
+                            if (list == null) continue;
+                            bool changed = false;
+                            for (int i = 0; i < list.Count; i++)
+                            {
+                                if (SearchNormalizer.Normalize(list[i]) == normOld)
+                                {
+                                    list[i] = newName;
+                                    changed = true;
+                                }
+                            }
+                            if (changed)
+                            {
+                                _dataManager.Settings.Tags[key] = list.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                            }
+                        }
+
+                        lock (_indexLock)
+                        {
+                            foreach (var item in _allFiles)
+                            {
+                                if (item.NormalizedTags.Contains(normOld))
+                                {
+                                    item.Tags = item.Tags
+                                        .Select(t => SearchNormalizer.Normalize(t) == normOld ? newName : t)
+                                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                                        .ToList();
+                                    item.SearchNormalized = SearchNormalizer.Normalize($"{item.FileName} {item.FolderName} {item.TagsDisplay}");
+                                }
+                            }
+                        }
+
+                        _dataManager.RebuildFastTagIndex();
+                        await _dataManager.SaveSettingsAsync().ConfigureAwait(false);
+                    }
+                    return new { appState = BuildAppState() };
+                }
+
+                case "tags:delete":
+                {
+                    string name = (GetStringParam(paramsEl, "name") ?? string.Empty).Trim();
+                    if (!string.IsNullOrWhiteSpace(name))
+                    {
+                        string norm = SearchNormalizer.Normalize(name);
+                        _dataManager.Settings.CustomTags.RemoveAll(t => SearchNormalizer.Normalize(t) == norm);
+                        if (!_dataManager.Settings.DeletedTags.Any(t => SearchNormalizer.Normalize(t) == norm))
+                        {
+                            _dataManager.Settings.DeletedTags.Add(name);
+                        }
+
+                        foreach (string key in _dataManager.Settings.Tags.Keys.ToList())
+                        {
+                            var list = _dataManager.Settings.Tags[key];
+                            if (list == null) continue;
+                            int removed = list.RemoveAll(t => SearchNormalizer.Normalize(t) == norm);
+                            if (removed > 0 && list.Count == 0)
+                            {
+                                _dataManager.Settings.Tags.Remove(key);
+                            }
+                        }
+
+                        lock (_indexLock)
+                        {
+                            foreach (var item in _allFiles)
+                            {
+                                if (item.NormalizedTags.Contains(norm))
+                                {
+                                    item.Tags = item.Tags.Where(t => SearchNormalizer.Normalize(t) != norm).ToList();
+                                    item.SearchNormalized = SearchNormalizer.Normalize($"{item.FileName} {item.FolderName} {item.TagsDisplay}");
+                                }
+                            }
+                        }
+
+                        _dataManager.RebuildFastTagIndex();
+                        await _dataManager.SaveSettingsAsync().ConfigureAwait(false);
+                    }
+                    return new { appState = BuildAppState() };
+                }
+
+                case "bin:updateLink":
+                {
+                    string id = GetStringParam(paramsEl, "id") ?? string.Empty;
+                    string? name = GetStringParam(paramsEl, "name");
+                    string? linkedPath = GetStringParam(paramsEl, "linkedPath");
+                    bool autoSync = GetBoolParam(paramsEl, "autoSync", true);
+                    if (!string.IsNullOrWhiteSpace(id))
+                    {
+                        await _dataManager.UpdateVirtualFolderLinkAsync(id, name, linkedPath, autoSync).ConfigureAwait(false);
+                        lock (_indexLock)
+                        {
+                            RebuildIndexLocked();
+                        }
+                    }
+                    return new { appState = BuildAppState() };
+                }
+
+                case "bin:unlink":
+                {
+                    string id = GetStringParam(paramsEl, "id") ?? string.Empty;
+                    bool includeDescendants = GetBoolParam(paramsEl, "includeDescendants", true);
+                    if (!string.IsNullOrWhiteSpace(id))
+                    {
+                        await _dataManager.UnlinkVirtualFolderAsync(id, includeDescendants).ConfigureAwait(false);
+                        lock (_indexLock)
+                        {
+                            RebuildIndexLocked();
+                        }
+                    }
+                    return new { appState = BuildAppState() };
+                }
+
+                case "bin:pickFolderDialog":
+                {
+                    string? initialPath = GetStringParam(paramsEl, "initialPath");
+                    string? picked = await _window.Dispatcher.InvokeAsync(() =>
+                    {
+                        var dlg = new Microsoft.Win32.OpenFolderDialog
+                        {
+                            Title = "Chọn thư mục ổ đĩa"
+                        };
+                        if (!string.IsNullOrWhiteSpace(initialPath) && Directory.Exists(initialPath))
+                        {
+                            dlg.InitialDirectory = initialPath;
+                        }
+                        return dlg.ShowDialog(_window) == true ? dlg.FolderName : null;
+                    });
+                    return string.IsNullOrWhiteSpace(picked)
+                        ? new { cancelled = true, path = (string?)null }
+                        : new { cancelled = false, path = (string?)picked };
+                }
+
+                case "bin:addFiles":
+                {
+                    string folderId = GetStringParam(paramsEl, "folderId") ?? string.Empty;
+                    var filePaths = GetStringListParam(paramsEl, "filePaths");
+                    if (!string.IsNullOrWhiteSpace(folderId) && filePaths.Count > 0)
+                    {
+                        await _dataManager.AddFilesToVirtualFolderAsync(folderId, filePaths).ConfigureAwait(false);
+                        lock (_indexLock)
+                        {
+                            RebuildIndexLocked();
+                        }
+                    }
+                    return new { appState = BuildAppState(), addedCount = filePaths.Count };
+                }
+
+                case "bin:removeFiles":
+                {
+                    string folderId = GetStringParam(paramsEl, "folderId") ?? string.Empty;
+                    var filePaths = GetStringListParam(paramsEl, "filePaths");
+                    if (!string.IsNullOrWhiteSpace(folderId) && filePaths.Count > 0)
+                    {
+                        await _dataManager.RemoveFilesFromVirtualFolderAsync(folderId, filePaths).ConfigureAwait(false);
+                        lock (_indexLock)
+                        {
+                            RebuildIndexLocked();
+                        }
+                    }
+                    return new { appState = BuildAppState(), removedCount = filePaths.Count };
+                }
+
+                case "cache:stats":
+                {
+                    return BuildCacheStatsDto();
+                }
+
+                case "cache:clear":
+                {
+                    bool clearWaveform = GetBoolParam(paramsEl, "clearWaveform");
+                    bool clearVideo = GetBoolParam(paramsEl, "clearVideo");
+                    bool clearIndex = GetBoolParam(paramsEl, "clearIndex");
+                    await _dataManager.ClearCacheAsync(clearWaveform, clearVideo, clearIndex).ConfigureAwait(false);
+                    return new
+                    {
+                        appState = BuildAppState(),
+                        stats = BuildCacheStatsDto()
+                    };
+                }
+
+                case "cache:changeDir":
+                {
+                    bool browse = GetBoolParam(paramsEl, "browse");
+                    string? newDir = GetStringParam(paramsEl, "newDir");
+                    bool moveExisting = GetBoolParam(paramsEl, "moveExisting", true);
+
+                    if (browse)
+                    {
+                        string? picked = await _window.Dispatcher.InvokeAsync(() =>
+                        {
+                            var dlg = new Microsoft.Win32.OpenFolderDialog
+                            {
+                                Title = "Chọn thư mục lưu Cache (Waveform, Video Preview & Index)"
+                            };
+                            return dlg.ShowDialog(_window) == true ? dlg.FolderName : null;
+                        });
+                        if (string.IsNullOrWhiteSpace(picked))
+                        {
+                            return new
+                            {
+                                cancelled = true,
+                                success = false,
+                                message = "Đã hủy chọn thư mục.",
+                                appState = BuildAppState(),
+                                stats = BuildCacheStatsDto()
+                            };
+                        }
+                        newDir = picked;
+                    }
+
+                    var (ok, msg) = await _dataManager.ChangeCacheDirectoryAsync(newDir, moveExisting).ConfigureAwait(false);
+                    if (ok)
+                    {
+                        _audioPlayer.SetWaveformCacheDirectory(_dataManager.GetWaveformCacheDir());
+                        _videoPreview.SetCacheDirectory(_dataManager.GetVideoCacheDir());
+                    }
+
+                    return new
+                    {
+                        cancelled = false,
+                        success = ok,
+                        message = msg,
+                        appState = BuildAppState(),
+                        stats = BuildCacheStatsDto()
+                    };
+                }
+
+                case "cache:openDir":
+                {
+                    string dir = _dataManager.GetActiveCacheRootDirectory();
+                    Directory.CreateDirectory(dir);
+                    Process.Start(new ProcessStartInfo("explorer.exe", $"\"{dir}\"") { UseShellExecute = true });
+                    return new { ok = true };
+                }
+
                 default:
                     return new { ok = true };
             }
@@ -1098,6 +1510,7 @@ namespace ZStationStudio.WebHost
             string? thumbUrl = null;
             bool hasStrip = false;
             string? stripUrl = null;
+            string? previewUrl = null;
 
             if (!item.IsAudio && !string.IsNullOrWhiteSpace(item.FilePath))
             {
@@ -1116,6 +1529,14 @@ namespace ZStationStudio.WebHost
                         hasStrip = true;
                         stripUrl = BuildMediaUrl("strip", item.FilePath);
                     }
+                    if (WebVideoExtensions.Contains(Path.GetExtension(item.FilePath)))
+                    {
+                        previewUrl = BuildMediaUrl("file", item.FilePath);
+                    }
+                }
+                else if (item.IsImage && WebImageExtensions.Contains(Path.GetExtension(item.FilePath)))
+                {
+                    previewUrl = BuildMediaUrl("file", item.FilePath);
                 }
             }
 
@@ -1139,8 +1560,35 @@ namespace ZStationStudio.WebHost
                 Tags = item.Tags.ToList(),
                 ThumbUrl = thumbUrl,
                 StripUrl = stripUrl,
+                PreviewUrl = previewUrl,
                 HasThumb = hasThumb,
                 HasStrip = hasStrip
+            };
+        }
+
+        private CacheStatsDto BuildCacheStatsDto()
+        {
+            int count;
+            lock (_indexLock)
+            {
+                count = _allFiles.Count;
+            }
+            var stats = _dataManager.GetCacheStats(count);
+            return new CacheStatsDto
+            {
+                ActiveCacheDirectory = stats.ActiveCacheDirectory,
+                IsCustomDirectory = stats.IsCustomDirectory,
+                WaveformFileCount = stats.WaveformFileCount,
+                WaveformBytes = stats.WaveformBytes,
+                WaveformSizeText = FormatCacheBytes(stats.WaveformBytes),
+                VideoFileCount = stats.VideoFileCount,
+                VideoBytes = stats.VideoBytes,
+                VideoSizeText = FormatCacheBytes(stats.VideoBytes),
+                IndexEntryCount = stats.IndexEntryCount,
+                IndexBytes = stats.IndexBytes,
+                IndexSizeText = FormatCacheBytes(stats.IndexBytes),
+                TotalBytes = stats.TotalBytes,
+                TotalSizeText = FormatCacheBytes(stats.TotalBytes)
             };
         }
 
@@ -1412,7 +1860,7 @@ namespace ZStationStudio.WebHost
             return null;
         }
 
-        private static string GetImageMimeType(string ext) => ext.ToLowerInvariant() switch
+        private static string GetMediaMimeType(string ext) => ext.ToLowerInvariant() switch
         {
             ".png" => "image/png",
             ".jpg" or ".jpeg" => "image/jpeg",
@@ -1420,6 +1868,11 @@ namespace ZStationStudio.WebHost
             ".gif" => "image/gif",
             ".bmp" => "image/bmp",
             ".svg" => "image/svg+xml",
+            ".mp4" or ".m4v" => "video/mp4",
+            ".mov" => "video/quicktime",
+            ".webm" => "video/webm",
+            ".mkv" => "video/x-matroska",
+            ".avi" => "video/x-msvideo",
             _ => "application/octet-stream"
         };
 

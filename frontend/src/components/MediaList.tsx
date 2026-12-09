@@ -33,6 +33,7 @@ export function MediaList({
     onItemDoubleClick,
     onTogglePlayItem,
     onStartDrag,
+    onItemContextMenu,
 }: {
     items: MediaItem[]
     subfolders: BinNode[]
@@ -47,6 +48,7 @@ export function MediaList({
     onItemDoubleClick: (item: MediaItem) => void
     onTogglePlayItem: (item: MediaItem) => void
     onStartDrag: (item: MediaItem) => void
+    onItemContextMenu: (item: MediaItem, x: number, y: number) => void
 }) {
     const scrollRef = useRef<HTMLDivElement>(null)
     const dragStartRef = useRef<{ x: number; y: number; item: MediaItem; fired: boolean } | null>(null)
@@ -247,6 +249,10 @@ export function MediaList({
                                         }}
                                         onPointerDown={(e) => handleRowPointerDown(item, e)}
                                         onClick={(e) => onItemClick(item, vRow.index, e)}
+                                        onContextMenu={(e) => {
+                                            e.preventDefault()
+                                            onItemContextMenu(item, e.clientX, e.clientY)
+                                        }}
                                         onDoubleClick={() => onItemDoubleClick(item)}
                                         className={cn(
                                             'grid grid-cols-[36px_minmax(220px,1fr)_150px_130px_76px_74px_76px] items-center gap-2 px-2.5 rounded-xl border transition-colors cursor-pointer select-none',

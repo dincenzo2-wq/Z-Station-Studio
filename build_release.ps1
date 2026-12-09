@@ -23,6 +23,27 @@ if (Test-Path $distDir) {
 New-Item -ItemType Directory -Path $publishDir -Force | Out-Null
 New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
 
+$frontendDir = Join-Path $baseDir "frontend"
+if (Test-Path (Join-Path $frontendDir "package.json")) {
+    Write-Host "=== Building React/HeroUI Frontend (frontend/dist) ==="
+    Push-Location $frontendDir
+    try {
+        if (-not (Test-Path (Join-Path $frontendDir "node_modules"))) {
+            npm ci --no-audit --no-fund
+            if ($LASTEXITCODE -ne 0) {
+                throw "npm ci failed with exit code $LASTEXITCODE"
+            }
+        }
+        npm run build
+        if ($LASTEXITCODE -ne 0) {
+            throw "npm run build failed with exit code $LASTEXITCODE"
+        }
+    }
+    finally {
+        Pop-Location
+    }
+}
+
 Write-Host "=== Publishing Z-Station Studio v$Version (win-x64 self-contained single-file) ==="
 dotnet publish $proj `
     -c Release `

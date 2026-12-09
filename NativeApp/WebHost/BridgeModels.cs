@@ -55,6 +55,7 @@ namespace ZStationStudio.WebHost
         public List<string> Tags { get; set; } = new();
         public string? ThumbUrl { get; set; }
         public string? StripUrl { get; set; }
+        public string? PreviewUrl { get; set; }
         public bool HasThumb { get; set; }
         public bool HasStrip { get; set; }
     }
@@ -145,5 +146,22 @@ namespace ZStationStudio.WebHost
         public string? ReleaseNotes { get; set; }
         public string? SourceDescription { get; set; }
         public string? ErrorMessage { get; set; }
+    }
+
+    public sealed class CacheStatsDto
+    {
+        public string ActiveCacheDirectory { get; set; } = string.Empty;
+        public bool IsCustomDirectory { get; set; }
+        public int WaveformFileCount { get; set; }
+        public long WaveformBytes { get; set; }
+        public string WaveformSizeText { get; set; } = "0 KB";
+        public int VideoFileCount { get; set; }
+        public long VideoBytes { get; set; }
+        public string VideoSizeText { get; set; } = "0 KB";
+        public int IndexEntryCount { get; set; }
+        public long IndexBytes { get; set; }
+        public string IndexSizeText { get; set; } = "0 KB";
+        public long TotalBytes { get; set; }
+        public string TotalSizeText { get; set; } = "0 KB";
     }
 }

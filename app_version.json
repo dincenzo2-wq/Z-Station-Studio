@@ -1,7 +1,7 @@
 {
-  "Version": "2.0.0",
-  "PublishedAt": "2026-12-09 10:45",
-  "ReleaseNotes": "• Đại tu toàn bộ bố cục sang kiến trúc 2 cột toàn chiều cao (Full-Height Sidebar + Right Hero Canvas) đúng chuẩn Rclone-Sync Studio.\n• Đưa cụm Brand Z-Station vào đỉnh Sidebar trái, đưa toàn bộ thanh Player & Waveform vào dock dưới cùng của cột phải.\n• Áp dụng font bo tròn hiện đại Quicksand (AppFontRounded) cho tiêu đề lớn & tên thương hiệu, kết hợp Hero Header gọn gàng phía trên danh sách Media.",
+  "Version": "3.0.0",
+  "PublishedAt": "2026-12-09 12:00",
+  "ReleaseNotes": "• Đại tu toàn diện sang kiến trúc Hybrid WebView2 + React 19 / Tailwind CSS v4 / HeroUI chuẩn 100% Design System của Rclone-Sync (Obsidian #121212, ambient Sky/Blue tone-wash, glossy IconTile, Panel rounded-2xl).\n• Hoàn thiện toàn bộ bộ Modal & Drawer HeroUI: Quản lý Tag, Ngăn kéo Tag Nhanh (Ctrl+T), Quản lý Cache trực quan, Cập nhật OTA 1-click, Chọn Bin, Liên kết thư mục Bin & Auto-Sync, Xem trước Media/Video kích thước lớn, Bảng phím tắt (F1) và Menu chuột phải đầy đủ.\n• Giữ nguyên 100% tốc độ backend .NET 8 (NAudio, FFmpeg Hover Scrub 16-frame, kéo thả WAV/Trim sang DaVinci Resolve & Premiere, đồng bộ Dropbox).",
   "PackageUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/Z-Station_Studio_Update.zip",
   "ManifestUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/version.json",
   "PackageSizeBytes": 0,

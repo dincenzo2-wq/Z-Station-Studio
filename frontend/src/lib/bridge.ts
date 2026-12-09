@@ -924,17 +924,170 @@ async function handleMockInvoke(method: string, params?: Record<string, unknown>
             return { ok: true }
         case 'drag:startFiles':
         case 'media:openLocation':
+        case 'media:openExternal':
         case 'media:requestThumb':
         case 'media:requestStrip':
+        case 'cache:openDir':
             return { ok: true }
+        case 'tags:assign': {
+            const fps = new Set((params?.filePaths as string[]) ?? [])
+            const tag = String(params?.tag ?? '').trim()
+            const add = params?.add !== false
+            const updatedItems: Array<{ filePath: string; tags: string[] }> = []
+            if (tag) {
+                for (const item of mockItems) {
+                    if (!fps.has(item.filePath)) continue
+                    if (add) {
+                        if (!item.tags.includes(tag)) item.tags = [...item.tags, tag]
+                    } else {
+                        item.tags = item.tags.filter((t) => t.toLowerCase() !== tag.toLowerCase())
+                    }
+                    updatedItems.push({ filePath: item.filePath, tags: item.tags })
+                }
+            }
+            return { appState: buildMockAppState(), updatedItems }
+        }
+        case 'tags:create': {
+            return { appState: buildMockAppState() }
+        }
+        case 'tags:rename': {
+            const oldName = String(params?.oldName ?? '').trim()
+            const newName = String(params?.newName ?? '').trim()
+            if (oldName && newName) {
+                for (const item of mockItems) {
+                    item.tags = Array.from(
+                        new Set(
+                            item.tags.map((t) =>
+                                t.toLowerCase() === oldName.toLowerCase() ? newName : t
+                            )
+                        )
+                    )
+                }
+            }
+            return { appState: buildMockAppState() }
+        }
+        case 'tags:delete': {
+            const name = String(params?.name ?? '').trim()
+            if (name) {
+                for (const item of mockItems) {
+                    item.tags = item.tags.filter((t) => t.toLowerCase() !== name.toLowerCase())
+                }
+            }
+            return { appState: buildMockAppState() }
+        }
+        case 'bin:delete': {
+            const ids = new Set((params?.ids as string[]) ?? [])
+            const prune = (nodes: BinNode[]): BinNode[] =>
+                nodes
+                    .filter((n) => !ids.has(n.id))
+                    .map((n) => ({ ...n, children: prune(n.children) }))
+            const next = prune(mockBins)
+            mockBins.splice(0, mockBins.length, ...next)
+            return { appState: buildMockAppState() }
+        }
+        case 'bin:updateLink': {
+            const target = findBin(mockBins, String(params?.id ?? ''))
+            if (target) {
+                if (params?.name) target.name = String(params.name)
+                if (params?.linkedPath !== undefined)
+                    target.linkedPath = params.linkedPath ? String(params.linkedPath) : null
+                target.autoSync = Boolean(params?.autoSync)
+            }
+            return { appState: buildMockAppState() }
+        }
+        case 'bin:unlink': {
+            const target = findBin(mockBins, String(params?.id ?? ''))
+            if (target) {
+                target.linkedPath = null
+                target.autoSync = false
+            }
+            return { appState: buildMockAppState() }
+        }
+        case 'bin:pickFolderDialog':
+            return { cancelled: false, path: 'H:\\Media\\New_Linked_Folder' }
+        case 'bin:addFiles': {
+            const folderId = String(params?.folderId ?? '')
+            const fps = (params?.filePaths as string[]) ?? []
+            return { appState: buildMockAppState(), addedCount: folderId ? fps.length : 0 }
+        }
+        case 'bin:removeFiles': {
+            const fps = (params?.filePaths as string[]) ?? []
+            return { appState: buildMockAppState(), removedCount: fps.length }
+        }
+        case 'cache:stats':
+            return {
+                activeCacheDirectory: 'C:\\Users\\Studio\\AppData\\Roaming\\Z-station',
+                isCustomDirectory: false,
+                waveformFileCount: 142,
+                waveformBytes: 9_856_000,
+                waveformSizeText: '9.40 MB',
+                videoFileCount: 86,
+                videoBytes: 12_478_000,
+                videoSizeText: '11.90 MB',
+                indexEntryCount: mockItems.length,
+                indexBytes: 1_468_000,
+                indexSizeText: '1.40 MB',
+                totalBytes: 23_802_000,
+                totalSizeText: '22.70 MB',
+            }
+        case 'cache:clear':
+            return {
+                appState: buildMockAppState(),
+                stats: {
+                    activeCacheDirectory: 'C:\\Users\\Studio\\AppData\\Roaming\\Z-station',
+                    isCustomDirectory: false,
+                    waveformFileCount: params?.clearWaveform ? 0 : 142,
+                    waveformBytes: params?.clearWaveform ? 0 : 9_856_000,
+                    waveformSizeText: params?.clearWaveform ? '0 KB' : '9.40 MB',
+                    videoFileCount: params?.clearVideo ? 0 : 86,
+                    videoBytes: params?.clearVideo ? 0 : 12_478_000,
+                    videoSizeText: params?.clearVideo ? '0 KB' : '11.90 MB',
+                    indexEntryCount: params?.clearIndex ? 0 : mockItems.length,
+                    indexBytes: params?.clearIndex ? 0 : 1_468_000,
+                    indexSizeText: params?.clearIndex ? '0 KB' : '1.40 MB',
+                    totalBytes: 0,
+                    totalSizeText: '0 KB',
+                },
+            }
+        case 'cache:changeDir':
+            return {
+                cancelled: false,
+                success: true,
+                message: 'Đã cập nhật thư mục Cache thành công.',
+                appState: buildMockAppState(),
+                stats: {
+                    activeCacheDirectory: String(
+                        params?.newDir || 'C:\\Users\\Studio\\AppData\\Roaming\\Z-station'
+                    ),
+                    isCustomDirectory: Boolean(params?.newDir),
+                    waveformFileCount: 142,
+                    waveformBytes: 9_856_000,
+                    waveformSizeText: '9.40 MB',
+                    videoFileCount: 86,
+                    videoBytes: 12_478_000,
+                    videoSizeText: '11.90 MB',
+                    indexEntryCount: mockItems.length,
+                    indexBytes: 1_468_000,
+                    indexSizeText: '1.40 MB',
+                    totalBytes: 23_802_000,
+                    totalSizeText: '22.70 MB',
+                },
+            }
         case 'update:check':
             return {
                 isSuccess: true,
                 isUpdateAvailable: false,
                 currentVersion: '3.0.0',
                 latestVersion: '3.0.0',
+                releaseNotes:
+                    '• Giao diện hoàn toàn mới theo Design System Rclone-Sync (React + Tailwind v4 + HeroUI).\n• Trình phát Waveform HTML5 60fps, Hover Scrub Video 16-frame, Quick Tag Drawer & quản lý Cache trực quan.',
                 sourceDescription: 'GitHub Releases',
             } satisfies UpdateCheckDto
+        case 'update:apply':
+            return {
+                success: false,
+                message: 'Chế độ xem trước trình duyệt không hỗ trợ cài đặt OTA.',
+            }
         default:
             return { ok: true }
     }

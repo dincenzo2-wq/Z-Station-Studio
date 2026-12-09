@@ -28,6 +28,7 @@ function ThumbnailCard({
     onRequestThumb,
     onRequestStrip,
     onStartDrag,
+    onContextMenu,
 }: {
     item: MediaItem
     index: number
@@ -39,6 +40,7 @@ function ThumbnailCard({
     onRequestThumb: (filePath: string) => void
     onRequestStrip: (filePath: string) => void
     onStartDrag: (item: MediaItem) => void
+    onContextMenu: (item: MediaItem, x: number, y: number) => void
 }) {
     const [hoverRatio, setHoverRatio] = useState<number | null>(null)
     const dragStartRef = useRef<{ x: number; y: number; fired: boolean } | null>(null)
@@ -82,6 +84,10 @@ function ThumbnailCard({
                 dragStartRef.current = null
             }}
             onClick={(e) => onClick(item, index, e)}
+            onContextMenu={(e) => {
+                e.preventDefault()
+                onContextMenu(item, e.clientX, e.clientY)
+            }}
             onDoubleClick={() => onDoubleClick(item)}
             className={cn(
                 'flex flex-col overflow-hidden transition-all cursor-pointer select-none',
@@ -190,6 +196,7 @@ export function ThumbnailGrid({
     onRequestThumb,
     onRequestStrip,
     onStartDrag,
+    onItemContextMenu,
 }: {
     items: MediaItem[]
     thumbSize: number
@@ -200,6 +207,7 @@ export function ThumbnailGrid({
     onRequestThumb: (filePath: string) => void
     onRequestStrip: (filePath: string) => void
     onStartDrag: (item: MediaItem) => void
+    onItemContextMenu: (item: MediaItem, x: number, y: number) => void
 }) {
     const scrollRef = useRef<HTMLDivElement>(null)
     const [containerWidth, setContainerWidth] = useState(900)
@@ -275,6 +283,7 @@ export function ThumbnailGrid({
                                     onRequestThumb={onRequestThumb}
                                     onRequestStrip={onRequestStrip}
                                     onStartDrag={onStartDrag}
+                                    onContextMenu={onItemContextMenu}
                                 />
                             ))}
                         </div>

@@ -1,15 +1,37 @@
 import { type DragEvent, type MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FolderPlus as FolderPlusIcon } from '@zappicon/react'
+import {
+    Eye,
+    ExternalLink,
+    FolderInput,
+    FolderOpen,
+    FolderPlus,
+    Link2,
+    Pencil,
+    Play,
+    RefreshCw,
+    Tag,
+    Trash2,
+} from 'lucide-react'
+import { ContextMenu, type ContextMenuItem } from './components/ContextMenu'
 import { HeaderBar } from './components/HeaderBar'
 import { IconTile } from './components/look/IconTile'
 import { Panel } from './components/look/Panel'
 import { MediaList } from './components/MediaList'
 import { MediaToolbar } from './components/MediaToolbar'
+import { BinLinkModal } from './components/modals/BinLinkModal'
+import { CacheManagerModal } from './components/modals/CacheManagerModal'
+import { MediaPreviewModal } from './components/modals/MediaPreviewModal'
+import { PickBinModal } from './components/modals/PickBinModal'
+import { QuickTagDrawer } from './components/modals/QuickTagDrawer'
+import { ShortcutsModal } from './components/modals/ShortcutsModal'
+import { TagManagerModal } from './components/modals/TagManagerModal'
+import { UpdateModal } from './components/modals/UpdateModal'
 import { PlayerDock } from './components/PlayerDock'
 import { Sidebar } from './components/Sidebar'
 import { TagStrip } from './components/TagStrip'
 import { ThumbnailGrid } from './components/ThumbnailGrid'
-import { toastError, toastSuccess, toastWarning } from './components/toast'
+import { toastError, toastSuccess } from './components/toast'
 import { invoke, onBridgeEvent, postExternalDrop } from './lib/bridge'
 import type {
     AppState,
@@ -21,7 +43,6 @@ import type {
     QueryParams,
     QueryResult,
     SortField,
-    UpdateCheckDto,
 } from './lib/types'
 
 function findBinName(bins: BinNode[], id: string | null): string | null {
@@ -73,6 +94,19 @@ export default function App() {
 
     const [sidebarOpen, setSidebarOpen] = useState(true)
     const [quickTagOpen, setQuickTagOpen] = useState(false)
+    const [tagsModalOpen, setTagsModalOpen] = useState(false)
+    const [cacheModalOpen, setCacheModalOpen] = useState(false)
+    const [updateModalOpen, setUpdateModalOpen] = useState(false)
+    const [pickBinModalOpen, setPickBinModalOpen] = useState(false)
+    const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false)
+    const [binLinkTarget, setBinLinkTarget] = useState<BinNode | null>(null)
+    const [previewItem, setPreviewItem] = useState<MediaItem | null>(null)
+    const [contextMenu, setContextMenu] = useState<{
+        x: number
+        y: number
+        items: ContextMenuItem[]
+    } | null>(null)
+
     const [rescanning, setRescanning] = useState(false)
     const [isThumbnailMode, setIsThumbnailMode] = useState(false)
     const [thumbSize, setThumbSize] = useState(230)
@@ -295,6 +329,13 @@ export default function App() {
 
     const handleItemDoubleClick = useCallback(
         (item: MediaItem) => {
+            if (item.mediaType !== 'audio') {
+                setPreviewItem(item)
+                if (!item.hasThumb) {
+                    void invoke('media:requestThumb', { filePath: item.filePath })
+                }
+                return
+            }
             void loadAndSelectItem(item, true)
         },
         [loadAndSelectItem]
@@ -412,6 +453,11 @@ export default function App() {
                 setSidebarOpen((v) => !v)
                 return
             }
+            if (e.ctrlKey && e.key.toLowerCase() === 't') {
+                e.preventDefault()
+                setQuickTagOpen((v) => !v)
+                return
+            }
             if (e.ctrlKey && e.key.toLowerCase() === 'n') {
                 e.preventDefault()
                 void invoke<{ appState: AppState; createdId: string }>('bin:create', {
@@ -429,7 +475,7 @@ export default function App() {
             }
             if (e.key === 'F1') {
                 e.preventDefault()
-                toastWarning('Bảng phím tắt chi tiết sẽ mở trong Giai đoạn 2', 'Space: Phát/Dừng • ↑/↓: Chuyển bài • Ctrl+F: Tìm • Ctrl+B: Sidebar')
+                setShortcutsModalOpen((v) => !v)
                 return
             }
 
@@ -483,6 +529,196 @@ export default function App() {
         handleDeleteSelected,
         loadAndSelectItem,
     ])
+
+    const selectedItems = useMemo(() => {
+        if (selectedPaths.size === 0) {
+            return activeItem ? [activeItem] : []
+        }
+        return queryResult.items.filter((i) => selectedPaths.has(i.filePath))
+    }, [queryResult.items, selectedPaths, activeItem])
+
+    const handleAssignTag = useCallback(
+        async (filePaths: string[], tag: string, add: boolean) => {
+            try {
+                const res = await invoke<{
+                    appState: AppState
+                    updatedItems: Array<{ filePath: string; tags: string[] }>
+                }>('tags:assign', { filePaths, tag, add })
+                setAppState(res.appState)
+                if (res.updatedItems?.length) {
+                    const map = new Map(res.updatedItems.map((u) => [u.filePath, u.tags]))
+                    setQueryResult((prev) => ({
+                        ...prev,
+                        items: prev.items.map((it) =>
+                            map.has(it.filePath) ? { ...it, tags: map.get(it.filePath)! } : it
+                        ),
+                    }))
+                }
+            } catch (err) {
+                toastError('Không thể cập nhật Tag', String(err))
+            }
+        },
+        []
+    )
+
+    const openBinContextMenu = useCallback(
+        (bin: BinNode, x: number, y: number) => {
+            setContextMenu({
+                x,
+                y,
+                items: [
+                    {
+                        id: 'new-subbin',
+                        label: 'Tạo Bin con bên trong',
+                        icon: <FolderPlus className="size-3.5 text-sky-400" />,
+                        onClick: async () => {
+                            const r = await invoke<{ appState: AppState; createdId: string }>(
+                                'bin:create',
+                                { parentId: bin.id }
+                            )
+                            setAppState(r.appState)
+                            setEditingBinId(r.createdId)
+                        },
+                    },
+                    {
+                        id: 'rename-bin',
+                        label: 'Đổi tên Bin',
+                        icon: <Pencil className="size-3.5" />,
+                        onClick: () => setEditingBinId(bin.id),
+                    },
+                    {
+                        id: 'link-bin',
+                        label: bin.linkedPath ? 'Cài đặt liên kết ổ đĩa...' : 'Liên kết thư mục ổ đĩa...',
+                        icon: <Link2 className="size-3.5 text-sky-400" />,
+                        onClick: () => setBinLinkTarget(bin),
+                    },
+                    {
+                        id: 'sync-bin',
+                        label: 'Đồng bộ file mới ngay',
+                        icon: <RefreshCw className="size-3.5 text-emerald-400" />,
+                        disabled: !bin.linkedPath,
+                        onClick: async () => {
+                            const r = await invoke<{
+                                appState: AppState
+                                addedFiles: number
+                                removedFiles: number
+                            }>('bin:sync', { id: bin.id })
+                            setAppState(r.appState)
+                            toastSuccess(`Đồng bộ xong (+${r.addedFiles}, -${r.removedFiles})`)
+                            void runQuery(currentQuery)
+                        },
+                    },
+                    {
+                        id: 'import-into-bin',
+                        label: 'Import thư mục vào Bin này...',
+                        icon: <FolderOpen className="size-3.5" />,
+                        dividerBefore: true,
+                        onClick: async () => {
+                            const r = await invoke<{
+                                cancelled?: boolean
+                                appState?: AppState
+                                folderName?: string
+                            }>('bin:importFolder', { parentId: bin.id })
+                            if (!r.cancelled && r.appState) {
+                                setAppState(r.appState)
+                                toastSuccess(`Đã import ${r.folderName ?? ''}`)
+                                void runQuery(currentQuery)
+                            }
+                        },
+                    },
+                    {
+                        id: 'delete-bin',
+                        label: 'Xóa Bin này',
+                        icon: <Trash2 className="size-3.5" />,
+                        danger: true,
+                        dividerBefore: true,
+                        onClick: async () => {
+                            const r = await invoke<{ appState: AppState }>('bin:delete', {
+                                ids: [bin.id],
+                            })
+                            setAppState(r.appState)
+                            if (selectedBinId === bin.id) setSelectedBinId(null)
+                            toastSuccess(`Đã xóa Bin "${bin.name}"`)
+                            void runQuery({ ...currentQuery, folderId: selectedBinId === bin.id ? null : selectedBinId })
+                        },
+                    },
+                ],
+            })
+        },
+        [currentQuery, runQuery, selectedBinId]
+    )
+
+    const openItemContextMenu = useCallback(
+        (item: MediaItem, x: number, y: number) => {
+            if (!selectedPaths.has(item.filePath)) {
+                setSelectedPaths(new Set([item.filePath]))
+                setActiveItemPath(item.filePath)
+            }
+            const targetCount = selectedPaths.has(item.filePath) ? selectedPaths.size : 1
+
+            setContextMenu({
+                x,
+                y,
+                items: [
+                    item.mediaType === 'audio'
+                        ? {
+                              id: 'play',
+                              label: 'Phát / Tạm dừng',
+                              icon: <Play className="size-3.5 text-sky-400" />,
+                              shortcut: 'Space',
+                              onClick: () => void handleTogglePlayItem(item),
+                          }
+                        : {
+                              id: 'preview',
+                              label: 'Xem trước kích thước lớn',
+                              icon: <Eye className="size-3.5 text-sky-400" />,
+                              onClick: () => setPreviewItem(item),
+                          },
+                    {
+                        id: 'quick-tag',
+                        label: 'Gắn Tag nhanh',
+                        icon: <Tag className="size-3.5 text-teal-400" />,
+                        shortcut: 'Ctrl+T',
+                        onClick: () => setQuickTagOpen(true),
+                    },
+                    {
+                        id: 'pick-bin',
+                        label: targetCount > 1 ? `Cho ${targetCount} file vào Bin...` : 'Cho vào Bin...',
+                        icon: <FolderInput className="size-3.5" />,
+                        onClick: () => setPickBinModalOpen(true),
+                    },
+                    {
+                        id: 'open-loc',
+                        label: 'Mở vị trí file (Explorer)',
+                        icon: <FolderOpen className="size-3.5" />,
+                        dividerBefore: true,
+                        onClick: () =>
+                            void invoke('media:openLocation', { filePath: item.filePath }),
+                    },
+                    {
+                        id: 'open-ext',
+                        label: 'Mở bằng ứng dụng mặc định',
+                        icon: <ExternalLink className="size-3.5" />,
+                        onClick: () =>
+                            void invoke('media:openExternal', { filePath: item.filePath }),
+                    },
+                    {
+                        id: 'delete-items',
+                        label:
+                            selectedBinId
+                                ? `Gỡ ${targetCount > 1 ? `${targetCount} mục ` : ''}khỏi Bin này`
+                                : `Xóa ${targetCount > 1 ? `${targetCount} mục ` : ''}khỏi thư viện`,
+                        icon: <Trash2 className="size-3.5" />,
+                        shortcut: 'Del',
+                        danger: true,
+                        dividerBefore: true,
+                        onClick: () => void handleDeleteSelected(),
+                    },
+                ],
+            })
+        },
+        [selectedPaths, selectedBinId, handleTogglePlayItem, handleDeleteSelected]
+    )
 
     const pageTitle = findBinName(appState.bins, selectedBinId) ?? 'Thư viện Media'
 
@@ -595,36 +831,11 @@ export default function App() {
                         toastSuccess(`Đồng bộ xong (+${r.addedFiles}, -${r.removedFiles})`)
                         void runQuery(currentQuery)
                     }}
-                    onOpenTagsModal={() =>
-                        toastWarning('Quản lý Tag (UI HeroUI)', 'Tính năng Modal đầy đủ sẽ hoàn thiện ở Giai đoạn 2.')
-                    }
-                    onOpenCacheModal={() =>
-                        toastWarning('Quản lý Cache (UI HeroUI)', 'Tính năng Modal đầy đủ sẽ hoàn thiện ở Giai đoạn 2.')
-                    }
-                    onOpenUpdateModal={async () => {
-                        const res = await invoke<UpdateCheckDto>('update:check')
-                        if (!res.isSuccess) {
-                            toastError('Không kiểm tra được cập nhật', res.errorMessage)
-                        } else if (res.isUpdateAvailable) {
-                            toastSuccess(
-                                `Có bản mới v${res.latestVersion}`,
-                                'Bấm nút Cập nhật màu xanh ở Sidebar để cài ngay!'
-                            )
-                            setAppState((prev) => ({
-                                ...prev,
-                                hasUpdateAvailable: true,
-                                latestVersion: res.latestVersion,
-                            }))
-                        } else {
-                            toastSuccess(`Đang ở bản mới nhất v${res.currentVersion}`)
-                        }
-                    }}
-                    onOpenShortcutsModal={() =>
-                        toastWarning(
-                            'Phím tắt chính',
-                            'Space: Phát/Dừng • L: Lặp • Ctrl+F: Tìm • Ctrl+B: Ẩn Sidebar • Ctrl+R: Làm mới'
-                        )
-                    }
+                    onBinContextMenu={openBinContextMenu}
+                    onOpenTagsModal={() => setTagsModalOpen(true)}
+                    onOpenCacheModal={() => setCacheModalOpen(true)}
+                    onOpenUpdateModal={() => setUpdateModalOpen(true)}
+                    onOpenShortcutsModal={() => setShortcutsModalOpen(true)}
                     onQuickInstallUpdate={async () => {
                         toastSuccess('Đang tải và áp dụng bản cập nhật...')
                         const res = await invoke<{ success: boolean; message: string }>('update:apply')
@@ -666,10 +877,7 @@ export default function App() {
                             setRescanning(false)
                         }
                     }}
-                    onToggleQuickTag={() => {
-                        setQuickTagOpen((v) => !v)
-                        toastWarning('Quick Tag Drawer', 'Ngăn kéo Tag Nhanh sẽ hoàn thiện ở Giai đoạn 2.')
-                    }}
+                    onToggleQuickTag={() => setQuickTagOpen((v) => !v)}
                     onSelectBreadcrumb={(id) => setSelectedBinId(id)}
                 />
 
@@ -716,9 +924,7 @@ export default function App() {
                         }}
                         onToggleSelectAll={handleToggleSelectAll}
                         onRefreshView={() => void handleRefreshView()}
-                        onAddSelectionToBin={() =>
-                            toastWarning('Cho vào Bin', 'Modal chọn Bin sẽ hoàn thiện ở Giai đoạn 2.')
-                        }
+                        onAddSelectionToBin={() => setPickBinModalOpen(true)}
                         onDeleteSelection={() => void handleDeleteSelected()}
                         onChangeMediaType={(t) => {
                             setMediaType(t)
@@ -741,6 +947,7 @@ export default function App() {
                             onRequestThumb={(fp) => void invoke('media:requestThumb', { filePath: fp })}
                             onRequestStrip={(fp) => void invoke('media:requestStrip', { filePath: fp })}
                             onStartDrag={(it) => handleStartDrag(it)}
+                            onItemContextMenu={openItemContextMenu}
                         />
                     ) : (
                         <MediaList
@@ -766,6 +973,7 @@ export default function App() {
                             onItemDoubleClick={handleItemDoubleClick}
                             onTogglePlayItem={(it) => void handleTogglePlayItem(it)}
                             onStartDrag={(it) => handleStartDrag(it)}
+                            onItemContextMenu={openItemContextMenu}
                         />
                     )}
                 </Panel>
@@ -798,6 +1006,134 @@ export default function App() {
                     onDragOut={() => handleStartDrag()}
                 />
             </div>
+
+            {/* Right Quick Tag Drawer */}
+            {quickTagOpen && (
+                <QuickTagDrawer
+                    selectedItems={selectedItems}
+                    allTags={appState.allTags}
+                    onAssignTag={handleAssignTag}
+                    onClose={() => setQuickTagOpen(false)}
+                />
+            )}
+
+            {/* Phase 2 HeroUI Modals */}
+            <TagManagerModal
+                isOpen={tagsModalOpen}
+                onClose={() => setTagsModalOpen(false)}
+                allTags={appState.allTags}
+                onCreateTag={async (name) => {
+                    const r = await invoke<{ appState: AppState }>('tags:create', { name })
+                    setAppState(r.appState)
+                    toastSuccess(`Đã thêm tag "${name}"`)
+                }}
+                onRenameTag={async (oldName, newName) => {
+                    const r = await invoke<{ appState: AppState }>('tags:rename', {
+                        oldName,
+                        newName,
+                    })
+                    setAppState(r.appState)
+                    toastSuccess(`Đã đổi tên tag "${oldName}" → "${newName}"`)
+                    void runQuery(currentQuery)
+                }}
+                onDeleteTag={async (name) => {
+                    const r = await invoke<{ appState: AppState }>('tags:delete', { name })
+                    setAppState(r.appState)
+                    setSelectedTags((prev) => prev.filter((t) => t !== name))
+                    toastSuccess(`Đã xóa tag "${name}"`)
+                    void runQuery(currentQuery)
+                }}
+            />
+
+            <CacheManagerModal
+                isOpen={cacheModalOpen}
+                onClose={() => setCacheModalOpen(false)}
+                onAppStateUpdated={(next) => setAppState(next)}
+            />
+
+            <UpdateModal
+                isOpen={updateModalOpen}
+                onClose={() => setUpdateModalOpen(false)}
+                currentVersion={appState.version}
+                onUpdateStatus={(hasUpdate, latestVersion) =>
+                    setAppState((prev) => ({
+                        ...prev,
+                        hasUpdateAvailable: hasUpdate,
+                        latestVersion,
+                    }))
+                }
+            />
+
+            <PickBinModal
+                isOpen={pickBinModalOpen}
+                onClose={() => setPickBinModalOpen(false)}
+                bins={appState.bins}
+                selectedCount={selectedItems.length}
+                onPickBin={async (binId, binName) => {
+                    const paths = selectedItems.map((i) => i.filePath)
+                    if (paths.length === 0) return
+                    const r = await invoke<{ appState: AppState; addedCount: number }>(
+                        'bin:addFiles',
+                        { folderId: binId, filePaths: paths }
+                    )
+                    setAppState(r.appState)
+                    toastSuccess(`Đã thêm ${paths.length} file vào Bin "${binName}"`)
+                }}
+            />
+
+            <BinLinkModal
+                bin={binLinkTarget}
+                onClose={() => setBinLinkTarget(null)}
+                onSave={async (id, name, linkedPath, autoSync) => {
+                    const r = await invoke<{ appState: AppState }>('bin:updateLink', {
+                        id,
+                        name,
+                        linkedPath,
+                        autoSync,
+                    })
+                    setAppState(r.appState)
+                    toastSuccess('Đã lưu cài đặt liên kết Bin')
+                }}
+                onUnlink={async (id) => {
+                    const r = await invoke<{ appState: AppState }>('bin:unlink', {
+                        id,
+                        includeDescendants: true,
+                    })
+                    setAppState(r.appState)
+                    toastSuccess('Đã hủy liên kết thư mục ổ đĩa')
+                }}
+                onSyncNow={async (id) => {
+                    const r = await invoke<{
+                        appState: AppState
+                        addedFiles: number
+                        removedFiles: number
+                    }>('bin:sync', { id })
+                    setAppState(r.appState)
+                    toastSuccess(`Đồng bộ xong (+${r.addedFiles}, -${r.removedFiles})`)
+                    void runQuery(currentQuery)
+                }}
+            />
+
+            <ShortcutsModal
+                isOpen={shortcutsModalOpen}
+                onClose={() => setShortcutsModalOpen(false)}
+            />
+
+            <MediaPreviewModal
+                item={previewItem}
+                onClose={() => setPreviewItem(null)}
+                onStartDrag={(it) => handleStartDrag(it)}
+            />
+
+            {/* Floating Context Menu */}
+            {contextMenu && (
+                <ContextMenu
+                    x={contextMenu.x}
+                    y={contextMenu.y}
+                    items={contextMenu.items}
+                    onClose={() => setContextMenu(null)}
+                />
+            )}
 
             {/* External Explorer Drop Overlay */}
             {externalDropHover && (

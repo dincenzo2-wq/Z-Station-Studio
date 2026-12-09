@@ -56,6 +56,7 @@ function BinTreeRow({
     onReorderBin,
     onSyncBin,
     onExternalDrop,
+    onBinContextMenu,
 }: {
     node: BinNode
     depth: number
@@ -72,6 +73,7 @@ function BinTreeRow({
     onReorderBin: (draggedId: string, targetId: string, position: BinDropPosition) => void
     onSyncBin: (id: string) => void
     onExternalDrop: (files: FileList, targetBinId: string | null) => void
+    onBinContextMenu: (bin: BinNode, x: number, y: number) => void
 }) {
     const [dropPos, setDropPos] = useState<BinDropPosition | null>(null)
     const [draftName, setDraftName] = useState(node.name)
@@ -164,6 +166,11 @@ function BinTreeRow({
                 onDragLeave={() => setDropPos(null)}
                 onDrop={handleDrop}
                 onClick={() => onSelectBin(node.id)}
+                onContextMenu={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    onBinContextMenu(node, e.clientX, e.clientY)
+                }}
                 onDoubleClick={(e) => {
                     e.stopPropagation()
                     setEditingBinId(node.id)
@@ -274,6 +281,7 @@ function BinTreeRow({
                             onReorderBin={onReorderBin}
                             onSyncBin={onSyncBin}
                             onExternalDrop={onExternalDrop}
+                            onBinContextMenu={onBinContextMenu}
                         />
                     ))}
                 </div>
@@ -298,6 +306,7 @@ export function Sidebar({
     onMoveBinToRoot,
     onReorderBin,
     onSyncBin,
+    onBinContextMenu,
     onOpenTagsModal,
     onOpenCacheModal,
     onOpenUpdateModal,
@@ -319,6 +328,7 @@ export function Sidebar({
     onMoveBinToRoot: (id: string) => void
     onReorderBin: (draggedId: string, targetId: string, position: BinDropPosition) => void
     onSyncBin: (id: string) => void
+    onBinContextMenu: (bin: BinNode, x: number, y: number) => void
     onOpenTagsModal: () => void
     onOpenCacheModal: () => void
     onOpenUpdateModal: () => void
@@ -465,6 +475,7 @@ export function Sidebar({
                                 onReorderBin={onReorderBin}
                                 onSyncBin={onSyncBin}
                                 onExternalDrop={handleExternalDrop}
+                                onBinContextMenu={onBinContextMenu}
                             />
                         ))}
                     </div>

@@ -23,6 +23,7 @@ export interface MediaItem {
     tags: string[]
     thumbUrl?: string
     stripUrl?: string
+    previewUrl?: string
     hasThumb: boolean
     hasStrip: boolean
 }
@@ -105,4 +106,20 @@ export interface UpdateCheckDto {
     releaseNotes?: string
     sourceDescription?: string
     errorMessage?: string
+}
+
+export interface CacheStats {
+    activeCacheDirectory: string
+    isCustomDirectory: boolean
+    waveformFileCount: number
+    waveformBytes: number
+    waveformSizeText: string
+    videoFileCount: number
+    videoBytes: number
+    videoSizeText: string
+    indexEntryCount: number
+    indexBytes: number
+    indexSizeText: string
+    totalBytes: number
+    totalSizeText: string
 }

@@ -346,15 +346,12 @@
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/> <!-- Windows 11 Mica TitleBar -->
-            <RowDefinition Height="Auto"/> <!-- Header & Search -->
-            <RowDefinition Height="Auto"/> <!-- Tag Chips -->
-            <RowDefinition Height="*"/>    <!-- Main Body: Sidebar & Results -->
-            <RowDefinition Height="Auto"/> <!-- Bottom Player & Waveform -->
+            <RowDefinition Height="Auto"/> <!-- Row 0: Slim Windows 11 TitleBar -->
+            <RowDefinition Height="*"/>    <!-- Row 1: Full-Height 2-Column Rclone-Sync Studio Shell -->
         </Grid.RowDefinitions>
 
         <!-- Rclone-Sync Signature Ambient Top-Left Radial Tone Wash -->
-        <Border Grid.Row="0" Grid.RowSpan="5" Background="{StaticResource AppToneWashBrush}" IsHitTestVisible="False"/>
+        <Border Grid.Row="0" Grid.RowSpan="2" Background="{StaticResource AppToneWashBrush}" IsHitTestVisible="False"/>
 
         <!-- 0. WINDOWS 11 FLUENT TITLEBAR -->
         <ui:TitleBar x:Name="AppTitleBar"
@@ -370,197 +367,48 @@
             </ui:TitleBar.Icon>
         </ui:TitleBar>
 
-        <!-- 1. HEADER & SEARCH BAR (Transparent over Rclone-Sync Tone Wash) -->
-        <Border Grid.Row="1" Background="Transparent" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="0,0,0,1" Padding="14,6,14,10">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/> <!-- App Title -->
-                    <ColumnDefinition Width="*"/>    <!-- Search Input -->
-                    <ColumnDefinition Width="Auto"/> <!-- Compact Top Action Buttons -->
-                </Grid.ColumnDefinitions>
-
-                <!-- App Title: Rclone-Sync Signature Glossy IconTile + Display Title -->
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,18,0">
-                    <Border Width="34" Height="34" CornerRadius="10" Background="{StaticResource ToneBlueGradient}" BorderBrush="{StaticResource GlossTopBorder}" BorderThickness="0,1,0,0" Margin="0,0,11,0" VerticalAlignment="Center">
-                        <Border.Effect>
-                            <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.30" Direction="270" Color="#000000"/>
-                        </Border.Effect>
-                        <Path Data="{StaticResource IconAudioWave}" Stroke="#FFFFFFFF" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="17" Height="17" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Z-Station" FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource AppTextPrimary}" LineHeight="18"/>
-                        <TextBlock Text="Audio &amp; Media Studio" FontSize="11.5" Foreground="{DynamicResource AppTextMuted}" LineHeight="14"/>
-                    </StackPanel>
-                </StackPanel>
-
-                <!-- Search Box (WinUI 3 ui:TextBox with Fluent focus underline) -->
-                <Grid Grid.Column="1" VerticalAlignment="Center">
-                    <ui:TextBox x:Name="SearchBox"
-                                FontSize="13.5"
-                                Padding="34,7,62,7"
-                                ClearButtonEnabled="False"
-                                TextChanged="SearchBox_TextChanged"
-                                KeyDown="SearchBox_KeyDown"/>
-                    <!-- Fluent Search Icon -->
-                    <ui:SymbolIcon Symbol="Search16" FontSize="15" Foreground="{DynamicResource AppTextMuted}" Margin="12,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                    <TextBlock x:Name="SearchPlaceholder"
-                               Text="Tìm kiếm: whoosh, tiếng bước chân, cinematic, nhạc nhẹ... (ESC để xóa)"
-                               Foreground="{DynamicResource AppTextMuted}"
-                               FontSize="13.5"
-                               IsHitTestVisible="False"
-                               VerticalAlignment="Center"
-                               Margin="34,0,64,0"
-                               TextTrimming="CharacterEllipsis"/>
-                    <Border HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,28,0" Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="5,1" IsHitTestVisible="False">
-                        <TextBlock Text="Ctrl+F" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AppTextMuted}"/>
-                    </Border>
-                    <Button x:Name="ClearSearchBtn"
-                            Content="✕"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Center"
-                            Margin="0,0,6,0"
-                            Padding="6,2"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            Foreground="{DynamicResource AppTextSecondary}"
-                            Visibility="Collapsed"
-                            Click="ClearSearchBtn_Click"/>
-                </Grid>
-
-                <!-- Compact Actions: Sidebar Toggle, Pin, Rescan, More (...) -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
-                    <Button x:Name="ToggleLeftSidebarBtn" Margin="0,0,6,0" Padding="8,6" ToolTip="Ẩn / Hiện Cây Thư Mục &amp; Bin (Ctrl + B)" Click="ToggleLeftSidebarBtn_Click">
-                        <Path x:Name="ToggleLeftSidebarIconPath" Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconPanelLeft}" Stroke="{DynamicResource AppTextSecondary}" Width="13" Height="13"/>
-                    </Button>
-                    <Button x:Name="PinWindowBtn" Margin="0,0,6,0" Padding="9,6" ToolTip="Ghim cửa sổ nổi trên cùng DaVinci Resolve / Premiere (Always on top)" Click="PinWindowBtn_Click">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Path x:Name="PinWindowIconPath" Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconPin}" Stroke="{DynamicResource AppTextSecondary}" Width="12" Height="12" Margin="0,0,5,0"/>
-                            <TextBlock x:Name="PinWindowText" Text="Ghim" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="RescanBtn" Margin="0,0,0,0" Padding="10,6" ToolTip="Quét lại toàn bộ file mới tải về" Click="RescanBtn_Click">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <ui:SymbolIcon Symbol="ArrowSync16" FontSize="14" Foreground="#38BDF8" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="Quét lại" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <!-- Hidden compatibility hooks (utilities are now pinned in the Left Sidebar dock, matching Rclone-Sync Studio) -->
-                    <Button x:Name="MoreToolsBtn" Visibility="Collapsed" Click="MoreToolsBtn_Click"/>
-                    <Popup x:Name="MoreToolsPopup" StaysOpen="False" AllowsTransparency="True"/>
-                </StackPanel>
-            </Grid>
-        </Border>
-
-        <!-- 2. TAG CHIPS & TAG TOOLS BAR (Transparent over Tone Wash) -->
-        <Border Grid.Row="2" Background="Transparent" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="0,0,0,1" Padding="14,5,14,5" ClipToBounds="True">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <!-- Dynamic Tag Chips capped at 1 compact row (MaxHeight=36) unless expanded -->
-                <ScrollViewer x:Name="TagChipsScrollViewer"
-                              Grid.Column="0"
-                              MaxHeight="36"
-                              ClipToBounds="True"
-                              VerticalScrollBarVisibility="Disabled"
-                              HorizontalScrollBarVisibility="Disabled"
-                              Margin="0,0,8,0">
-                    <WrapPanel x:Name="TagChipsPanel" VerticalAlignment="Top" SizeChanged="TagChipsPanel_SizeChanged">
-                        <!-- Populated dynamically with [Tất cả], [Chưa tag], active tags first -->
-                    </WrapPanel>
-                </ScrollViewer>
-
-                <!-- Unified Tag Filter & Inspector Controls (Top Right) -->
-                <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="4,0,0,2">
-                    <Button x:Name="ToggleTagChipsExpandBtn"
-                            Visibility="Collapsed"
-                            Margin="0,0,5,2"
-                            Padding="8,4"
-                            FontSize="12"
-                            ToolTip="Mở rộng / Thu gọn danh sách Tag phía trên"
-                            Click="ToggleTagChipsExpandBtn_Click">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Path x:Name="ToggleTagChipsExpandIcon" Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconChevronDown}" Width="11" Height="11" Margin="0,0,4,0"/>
-                            <TextBlock x:Name="ToggleTagChipsExpandText" Text="Xem thêm" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-
-                    <Button x:Name="SyncTagsBtn"
-                            Visibility="Collapsed"
-                            Margin="0,0,6,2"
-                            Padding="8,4"
-                            FontSize="12"
-                            ToolTip="Đồng bộ Tags &amp; Thư mục với Dropbox (ổ F)"
-                            Click="SyncTagsBtn_Click">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconCloud}" Width="12" Height="12" Margin="0,0,4,0"/>
-                            <TextBlock x:Name="SyncTagsText" Text="Đồng bộ" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-
-                    <!-- Multi-tag filter logic button: VÀ / HOẶC -->
-                    <Button x:Name="TagFilterLogicBtn"
-                            Margin="0,0,6,2"
-                            Padding="9,4"
-                            FontWeight="SemiBold"
-                            FontSize="12"
-                            Background="{DynamicResource AppControlBg}"
-                            BorderBrush="{DynamicResource AppBorderSubtle}"
-                            Foreground="{DynamicResource AppTextSecondary}"
-                            Content="Lọc: VÀ"
-                            ToolTip="Chế độ lọc multi tag: VÀ (Khớp tất cả các tag đã chọn) - Click để chuyển sang HOẶC"
-                            Click="TagFilterLogicBtn_Click"/>
-
-                    <!-- Toggle Right Sidebar Button: Sidebar Tag Nhanh (Collapsed by default) -->
-                    <Button x:Name="ToggleRightSidebarBtn"
-                            Margin="0,0,0,2"
-                            Padding="10,4"
-                            FontWeight="SemiBold"
-                            FontSize="12"
-                            Background="{DynamicResource AppControlBg}"
-                            BorderBrush="{DynamicResource AppBorderSubtle}"
-                            Foreground="{DynamicResource AppTextSecondary}"
-                            ToolTip="Bật/Tắt Sidebar Tag Nhanh ở cạnh phải (Phím tắt: Ctrl + T)"
-                            Click="ToggleRightSidebarBtn_Click">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconTag}" Stroke="{DynamicResource AppAccentBrush}" Width="11" Height="11" Margin="0,0,5,0"/>
-                            <TextBlock x:Name="ToggleRightSidebarText" Text="Tag Nhanh" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                </WrapPanel>
-            </Grid>
-        </Border>
-
-        <!-- 3. MAIN BODY (Rclone-Sync Studio Sidebar + Floating Panel Canvas + Quick Tag Drawer) -->
-        <Grid Grid.Row="3">
+        <!-- 1. FULL-HEIGHT 2-COLUMN RCLONE-SYNC STUDIO SHELL -->
+        <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="LeftSidebarColumn" Width="268" MinWidth="220" MaxWidth="380"/> <!-- Col 0: Left Sidebar (Thư mục & Bin + Utility Dock) -->
+                <ColumnDefinition x:Name="LeftSidebarColumn" Width="268" MinWidth="220" MaxWidth="380"/> <!-- Col 0: Full-Height Left Sidebar -->
                 <ColumnDefinition Width="Auto"/> <!-- Col 1: Left Splitter -->
-                <ColumnDefinition Width="*"/>    <!-- Col 2: Center Content (Floating Panel Canvas) -->
+                <ColumnDefinition Width="*"/>    <!-- Col 2: Main Right Content Canvas (Header + Tags + Panel + Player) -->
                 <ColumnDefinition Width="Auto"/> <!-- Col 3: Right Splitter -->
-                <ColumnDefinition x:Name="RightSidebarColumn" Width="0" MinWidth="0" MaxWidth="450"/> <!-- Col 4: Right Sidebar (Tag Nhanh - Collapsed by default) -->
+                <ColumnDefinition x:Name="RightSidebarColumn" Width="0" MinWidth="0" MaxWidth="450"/> <!-- Col 4: Right Quick Tag Drawer -->
             </Grid.ColumnDefinitions>
 
-            <!-- Left Sidebar (Rclone-Sync Studio Translucent Sidebar with Pinned Utility Dock) -->
+            <!-- Full-Height Left Sidebar (Rclone-Sync Studio Pattern: Brand Top -> Library & Bins -> Pinned Utility Dock) -->
             <Border x:Name="LeftSidebarBorder" Grid.Column="0" Background="{DynamicResource AppSurfacePane}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="0,0,1,0">
                 <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/> <!-- Row 0: Header & Bin Actions -->
+                        <RowDefinition Height="Auto"/> <!-- Row 0: Brand Header + Bin Actions -->
                         <RowDefinition Height="*"/>    <!-- Row 1: Scrollable Library & Folders -->
                         <RowDefinition Height="Auto"/> <!-- Row 2: Pinned Bottom Utility Dock -->
                     </Grid.RowDefinitions>
 
-                    <!-- Sidebar Header (Clean 2-row layout: zero overlap, zero clipped text) -->
-                    <Border Grid.Row="0" Background="Transparent" Padding="12,12,12,10" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="0,0,0,1">
+                    <!-- Sidebar Top: Rclone-Sync Brand Block + Bin Controls -->
+                    <Border Grid.Row="0" Background="Transparent" Padding="14,14,14,10" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="0,0,0,1">
                         <StackPanel>
+                            <!-- Brand Block inside Sidebar (matching Rclone-Sync Studio) -->
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,16">
+                                <Border Width="36" Height="36" CornerRadius="10" Background="{StaticResource ToneBlueGradient}" BorderBrush="{StaticResource GlossTopBorder}" BorderThickness="0,1,0,0" Margin="0,0,11,0" VerticalAlignment="Center">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.35" Direction="270" Color="#000000"/>
+                                    </Border.Effect>
+                                    <Path Data="{StaticResource IconAudioWave}" Stroke="#FFFFFFFF" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Z-Station" FontFamily="{StaticResource AppFontRounded}" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" LineHeight="19"/>
+                                    <TextBlock Text="Audio &amp; Media Studio" FontSize="11.5" Foreground="{DynamicResource AppTextMuted}" LineHeight="15"/>
+                                </StackPanel>
+                            </StackPanel>
+
                             <DockPanel LastChildFill="True" Margin="0,0,0,8">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Border Width="22" Height="22" CornerRadius="6" Background="{StaticResource ToneVioletGradient}" BorderBrush="{StaticResource GlossTopBorder}" BorderThickness="0,1,0,0" Margin="0,0,8,0" VerticalAlignment="Center">
-                                        <Path Data="{StaticResource IconFolder}" Stroke="#FFFFFFFF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Width="11" Height="11" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Border Width="20" Height="20" CornerRadius="6" Background="{StaticResource ToneVioletGradient}" BorderBrush="{StaticResource GlossTopBorder}" BorderThickness="0,1,0,0" Margin="0,0,7,0" VerticalAlignment="Center">
+                                        <Path Data="{StaticResource IconFolder}" Stroke="#FFFFFFFF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Width="10" Height="10" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
-                                    <TextBlock Text="THƯ MỤC &amp; BIN" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AppTextSecondary}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="THƯ MỤC &amp; BIN" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </DockPanel>
 
@@ -962,14 +810,168 @@
             <!-- Grid Splitter -->
             <GridSplitter x:Name="LeftGridSplitter" Grid.Column="1" Width="4" Background="Transparent" HorizontalAlignment="Stretch"/>
 
-            <!-- Center Table / ListView (Rclone-Sync Floating Panel Card) -->
-            <Border Grid.Column="2"
-                    Margin="8,8,8,8"
-                    Background="{DynamicResource AppSurfaceElevated}"
-                    BorderBrush="{DynamicResource AppBorderSubtle}"
-                    BorderThickness="1"
-                    CornerRadius="16"
-                    ClipToBounds="True">
+            <!-- Main Right Content Column (Rclone-Sync Studio: Hero Header + Tag Strip + Floating Panel + Docked Player) -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/> <!-- Row 0: Studio Hero Page Header & Search -->
+                    <RowDefinition Height="Auto"/> <!-- Row 1: Tag Chips Strip -->
+                    <RowDefinition Height="*"/>    <!-- Row 2: Floating Media Panel Canvas -->
+                    <RowDefinition Height="Auto"/> <!-- Row 3: Docked Bottom Player Panel -->
+                </Grid.RowDefinitions>
+
+                <!-- Row 0: Rclone-Sync Studio Hero Page Header -->
+                <Grid Grid.Row="0" Margin="20,14,20,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/> <!-- Sidebar Toggle + Hero Title -->
+                        <ColumnDefinition Width="*"/>    <!-- Spacer -->
+                        <ColumnDefinition Width="Auto"/> <!-- Compact Search + Actions -->
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="ToggleLeftSidebarBtn" Margin="0,0,12,0" Padding="8,7" VerticalAlignment="Center" ToolTip="Ẩn / Hiện Sidebar (Ctrl + B)" Click="ToggleLeftSidebarBtn_Click">
+                            <Path x:Name="ToggleLeftSidebarIconPath" Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconPanelLeft}" Stroke="{DynamicResource AppTextSecondary}" Width="14" Height="14"/>
+                        </Button>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Thư viện Media" FontFamily="{StaticResource AppFontRounded}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" LineHeight="26"/>
+                            <TextBlock Text="Quản lý SFX, Video, Ảnh &amp; kéo thả trực tiếp vào DaVinci Resolve / Premiere" FontSize="12.5" Foreground="{DynamicResource AppTextMuted}" Margin="0,1,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Compact Search + Studio Actions (matching Rclone-Sync Studio right header) -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Grid Width="260" Margin="0,0,8,0" VerticalAlignment="Center">
+                            <ui:TextBox x:Name="SearchBox"
+                                        FontSize="13"
+                                        Padding="32,6,56,6"
+                                        ClearButtonEnabled="False"
+                                        TextChanged="SearchBox_TextChanged"
+                                        KeyDown="SearchBox_KeyDown"/>
+                            <ui:SymbolIcon Symbol="Search16" FontSize="14" Foreground="{DynamicResource AppTextMuted}" Margin="11,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                            <TextBlock x:Name="SearchPlaceholder"
+                                       Text="Tìm kiếm SFX, nhạc, video..."
+                                       Foreground="{DynamicResource AppTextMuted}"
+                                       FontSize="13"
+                                       IsHitTestVisible="False"
+                                       VerticalAlignment="Center"
+                                       Margin="32,0,54,0"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,24,0" Background="{DynamicResource AppSurfaceSubtle}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="5,1" IsHitTestVisible="False">
+                                <TextBlock Text="Ctrl+F" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AppTextMuted}"/>
+                            </Border>
+                            <Button x:Name="ClearSearchBtn"
+                                    Content="✕"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,4,0"
+                                    Padding="5,2"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Foreground="{DynamicResource AppTextSecondary}"
+                                    Visibility="Collapsed"
+                                    Click="ClearSearchBtn_Click"/>
+                        </Grid>
+
+                        <Button x:Name="PinWindowBtn" Margin="0,0,6,0" Padding="9,6" ToolTip="Ghim cửa sổ nổi trên cùng DaVinci Resolve / Premiere (Always on top)" Click="PinWindowBtn_Click">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path x:Name="PinWindowIconPath" Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconPin}" Stroke="{DynamicResource AppTextSecondary}" Width="12" Height="12" Margin="0,0,5,0"/>
+                                <TextBlock x:Name="PinWindowText" Text="Ghim" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="RescanBtn" Margin="0,0,6,0" Padding="9,6" ToolTip="Quét lại toàn bộ file mới tải về" Click="RescanBtn_Click">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <ui:SymbolIcon Symbol="ArrowSync16" FontSize="14" Foreground="#38BDF8" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Quét lại" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="ToggleRightSidebarBtn"
+                                Padding="10,6"
+                                FontWeight="SemiBold"
+                                FontSize="12.5"
+                                Background="{DynamicResource AppControlBg}"
+                                BorderBrush="{DynamicResource AppBorderSubtle}"
+                                Foreground="{DynamicResource AppTextSecondary}"
+                                ToolTip="Bật/Tắt Sidebar Tag Nhanh ở cạnh phải (Phím tắt: Ctrl + T)"
+                                Click="ToggleRightSidebarBtn_Click">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconTag}" Stroke="{DynamicResource AppAccentBrush}" Width="12" Height="12" Margin="0,0,5,0"/>
+                                <TextBlock x:Name="ToggleRightSidebarText" Text="Tag Nhanh" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Hidden compatibility hooks -->
+                        <Button x:Name="MoreToolsBtn" Visibility="Collapsed" Click="MoreToolsBtn_Click"/>
+                        <Popup x:Name="MoreToolsPopup" StaysOpen="False" AllowsTransparency="True"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Row 1: Transparent Tag Chips Strip (aligned flush with right content canvas) -->
+                <Grid Grid.Row="1" Margin="20,0,20,10" ClipToBounds="True">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <ScrollViewer x:Name="TagChipsScrollViewer"
+                                  Grid.Column="0"
+                                  MaxHeight="36"
+                                  ClipToBounds="True"
+                                  VerticalScrollBarVisibility="Disabled"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  Margin="0,0,8,0">
+                        <WrapPanel x:Name="TagChipsPanel" VerticalAlignment="Top" SizeChanged="TagChipsPanel_SizeChanged"/>
+                    </ScrollViewer>
+
+                    <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right">
+                        <Button x:Name="ToggleTagChipsExpandBtn"
+                                Visibility="Collapsed"
+                                Margin="0,0,5,2"
+                                Padding="8,4"
+                                FontSize="12"
+                                ToolTip="Mở rộng / Thu gọn danh sách Tag phía trên"
+                                Click="ToggleTagChipsExpandBtn_Click">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path x:Name="ToggleTagChipsExpandIcon" Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconChevronDown}" Width="11" Height="11" Margin="0,0,4,0"/>
+                                <TextBlock x:Name="ToggleTagChipsExpandText" Text="Xem thêm" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="SyncTagsBtn"
+                                Visibility="Collapsed"
+                                Margin="0,0,6,2"
+                                Padding="8,4"
+                                FontSize="12"
+                                ToolTip="Đồng bộ Tags &amp; Thư mục với Dropbox (ổ F)"
+                                Click="SyncTagsBtn_Click">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Style="{StaticResource LucideStrokeIcon}" Data="{StaticResource IconCloud}" Width="12" Height="12" Margin="0,0,4,0"/>
+                                <TextBlock x:Name="SyncTagsText" Text="Đồng bộ" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="TagFilterLogicBtn"
+                                Margin="0,0,0,2"
+                                Padding="9,4"
+                                FontWeight="SemiBold"
+                                FontSize="12"
+                                Background="{DynamicResource AppControlBg}"
+                                BorderBrush="{DynamicResource AppBorderSubtle}"
+                                Foreground="{DynamicResource AppTextSecondary}"
+                                Content="Lọc: VÀ"
+                                ToolTip="Chế độ lọc multi tag: VÀ (Khớp tất cả các tag đã chọn) - Click để chuyển sang HOẶC"
+                                Click="TagFilterLogicBtn_Click"/>
+                    </WrapPanel>
+                </Grid>
+
+                <!-- Row 2: Floating Media Panel Card (Rclone-Sync Panel) -->
+                <Border Grid.Row="2"
+                        Margin="20,0,20,12"
+                        Background="{DynamicResource AppSurfaceElevated}"
+                        BorderBrush="{DynamicResource AppBorderSubtle}"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        ClipToBounds="True">
                 <Grid x:Name="CenterContentGrid"
                       PreviewMouseMove="CenterContentGrid_PreviewMouseMove"
                       PreviewMouseLeftButtonUp="CenterContentGrid_PreviewMouseLeftButtonUp">
@@ -2131,6 +2133,120 @@
                 </Grid>
             </Border>
 
+                <!-- Row 3: Docked Bottom Player & Waveform Panel (inside Right Column, matching Rclone-Sync Studio dock) -->
+                <Border Grid.Row="3" Background="{DynamicResource AppSurfaceElevated}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="16" Margin="20,0,20,16" Padding="18,12">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="22" ShadowDepth="6" Opacity="0.35" Direction="270" Color="#000000"/>
+                    </Border.Effect>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Now Playing Info -->
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="24" Height="24" CornerRadius="7" Background="{StaticResource ToneIndigoGradient}" BorderBrush="{StaticResource GlossTopBorder}" BorderThickness="0,1,0,0" Margin="0,0,9,0" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource IconAudioWave}" Stroke="#FFFFFFFF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock x:Name="NowPlayingTitle" Text="Chưa chọn SFX" FontFamily="{StaticResource AppFontRounded}" FontWeight="Bold" FontSize="15" Foreground="{DynamicResource AppTextPrimary}" Cursor="Hand" VerticalAlignment="Center" ToolTip="Click chuột phải để mở menu tùy chọn (Tìm trong Bin, Mở thư mục...)" PreviewMouseRightButtonUp="NowPlaying_PreviewMouseRightButtonUp"/>
+                                <TextBlock x:Name="NowPlayingMeta" Text="" Margin="10,0,0,0" FontSize="13" Foreground="{DynamicResource AppTextSecondary}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock x:Name="TimeDisplay" Text="00:00.0 / 00:00.0" FontSize="12.5" Typography.NumeralAlignment="Tabular" FontFamily="Consolas" Foreground="{DynamicResource AppTextSecondary}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Video Preview Monitor + Waveform Control -->
+                        <Grid x:Name="WaveformContainerGrid" Grid.Row="1" Height="74" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border x:Name="BottomVideoMonitorBorder"
+                                    Grid.Column="0"
+                                    Width="138"
+                                    Margin="0,0,12,0"
+                                    Background="{DynamicResource AppControlBg}"
+                                    BorderBrush="{DynamicResource AppBorderSubtle}"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    ClipToBounds="True"
+                                    Cursor="Hand"
+                                    ToolTip="Click để phóng to xem trước Video / Ảnh / Thiết kế"
+                                    MouseLeftButtonDown="BottomVideoMonitorBorder_MouseLeftButtonDown"
+                                    Visibility="Collapsed">
+                                <Grid>
+                                    <Image x:Name="BottomVideoMonitorImage" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4,4,0,0" Background="#E60F1419" CornerRadius="6" Padding="6,2">
+                                        <TextBlock Text="PREVIEW" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppAccentTextBrush}"/>
+                                    </Border>
+                                    <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,4,0" Background="#CC0F1419" CornerRadius="6" Padding="4">
+                                        <Path Data="{StaticResource IconMaximize}" Stroke="#F1F3F5" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="10" Height="10" Stretch="Uniform"/>
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Column="1" CornerRadius="12" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" ClipToBounds="True">
+                                <controls:WaveformControl x:Name="WaveformView"/>
+                            </Border>
+                        </Grid>
+
+                        <!-- Controls & Drag Handle -->
+                        <Grid Grid.Row="2" Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="PlayBtn" Style="{StaticResource PrimaryButton}" IsEnabled="False" Padding="18,8" Click="PlayBtn_Click" Margin="0,0,8,0">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Path x:Name="PlayIconPath" Data="{StaticResource IconPlay}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="10" Height="10" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="PlayBtnText" Text="Phát (Space)" FontWeight="SemiBold" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="LoopBtn" Click="LoopBtn_Click" Margin="0,0,12,0" Padding="12,8">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <ui:SymbolIcon Symbol="ArrowRepeatAll16" FontSize="14" Foreground="{DynamicResource AppTextPrimary}" Margin="0,0,6,0"/>
+                                        <TextBlock Text="Lặp (L)" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                                <Button x:Name="MuteBtn" Width="36" Height="36" Background="Transparent" BorderThickness="0" Padding="0" Click="MuteBtn_Click" Margin="0,0,4,0" ToolTip="Bật/Tắt tiếng">
+                                    <Path x:Name="MuteIconPath" Data="{StaticResource IconSpeaker}" Stroke="{DynamicResource AppTextSecondary}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                </Button>
+                                <Slider x:Name="VolumeSlider" Width="96" Minimum="0" Maximum="1" Value="1" VerticalAlignment="Center" ValueChanged="VolumeSlider_ValueChanged"/>
+                            </StackPanel>
+
+                            <Border Grid.Column="3"
+                                    x:Name="DragHandleTarget"
+                                    Background="{DynamicResource AppControlBg}"
+                                    BorderBrush="{DynamicResource AppAccentTintedBorder}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="16,8"
+                                    Cursor="Hand"
+                                    ToolTip="BẤM GIỮ CHUỘT VÀO ĐÂY rồi kéo thả thẳng vào phần mềm khác (DaVinci Resolve, Premiere Pro, CapCut, Figma, Explorer...)"
+                                    PreviewMouseLeftButtonDown="DragHandle_PreviewMouseLeftButtonDown">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource IconDragTimeline}" Stroke="#38BDF8" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="13" Height="13" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Kéo file vào phần mềm" FontWeight="SemiBold" Foreground="{DynamicResource AppTextPrimary}" FontSize="13.5"/>
+                                    <TextBlock x:Name="DragModeBadge" Text="(Toàn bộ)" FontSize="12.5" Foreground="{DynamicResource AppTextSecondary}" Margin="6,1,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+
             <!-- Right Grid Splitter (Collapsed by default) -->
             <GridSplitter x:Name="RightGridSplitter" Grid.Column="3" Width="4" Background="Transparent" HorizontalAlignment="Stretch" Visibility="Collapsed"/>
 
@@ -2322,124 +2438,8 @@
             </Border>
         </Grid>
 
-        <!-- 4. BOTTOM PLAYER & WAVEFORM (Rclone-Sync Floating Panel Card) -->
-        <Border Grid.Row="4" Background="{DynamicResource AppSurfaceElevated}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="16" Margin="14,2,14,14" Padding="18,13">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="22" ShadowDepth="6" Opacity="0.35" Direction="270" Color="#000000"/>
-            </Border.Effect>
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/> <!-- Now Playing Info -->
-                    <RowDefinition Height="Auto"/> <!-- Video Monitor + Waveform Canvas (Collapsed when no audio/video) -->
-                    <RowDefinition Height="Auto"/> <!-- Play Controls & Drag Handle -->
-                </Grid.RowDefinitions>
-
-                <!-- Now Playing Info -->
-                <Grid Grid.Row="0" Margin="0,0,0,10">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Width="24" Height="24" CornerRadius="7" Background="{StaticResource ToneIndigoGradient}" BorderBrush="{StaticResource GlossTopBorder}" BorderThickness="0,1,0,0" Margin="0,0,9,0" VerticalAlignment="Center">
-                            <Path Data="{StaticResource IconAudioWave}" Stroke="#FFFFFFFF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <TextBlock x:Name="NowPlayingTitle" Text="Chưa chọn SFX" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource AppTextPrimary}" Cursor="Hand" VerticalAlignment="Center" ToolTip="Click chuột phải để mở menu tùy chọn (Tìm trong Bin, Mở thư mục...)" PreviewMouseRightButtonUp="NowPlaying_PreviewMouseRightButtonUp"/>
-                        <TextBlock x:Name="NowPlayingMeta" Text="" Margin="10,0,0,0" FontSize="13" Foreground="{DynamicResource AppTextSecondary}" VerticalAlignment="Center"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <TextBlock x:Name="TimeDisplay" Text="00:00.0 / 00:00.0" FontSize="12.5" Typography.NumeralAlignment="Tabular" FontFamily="Consolas" Foreground="{DynamicResource AppTextSecondary}"/>
-                    </StackPanel>
-                </Grid>
-
-                <!-- Video Preview Monitor (when Video selected) + Waveform Control (Smart Compact: hidden until Audio/Video selected) -->
-                <Grid x:Name="WaveformContainerGrid" Grid.Row="1" Height="74" Visibility="Collapsed">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <Border x:Name="BottomVideoMonitorBorder"
-                            Grid.Column="0"
-                            Width="138"
-                            Margin="0,0,12,0"
-                            Background="{DynamicResource AppControlBg}"
-                            BorderBrush="{DynamicResource AppBorderSubtle}"
-                            BorderThickness="1"
-                            CornerRadius="12"
-                            ClipToBounds="True"
-                            Cursor="Hand"
-                            ToolTip="Click để phóng to xem trước Video / Ảnh / Thiết kế"
-                            MouseLeftButtonDown="BottomVideoMonitorBorder_MouseLeftButtonDown"
-                            Visibility="Collapsed">
-                        <Grid>
-                            <Image x:Name="BottomVideoMonitorImage" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4,4,0,0" Background="#E60F1419" CornerRadius="6" Padding="6,2">
-                                <TextBlock Text="PREVIEW" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AppAccentTextBrush}"/>
-                            </Border>
-                            <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,4,0" Background="#CC0F1419" CornerRadius="6" Padding="4">
-                                <Path Data="{StaticResource IconMaximize}" Stroke="#F1F3F5" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="10" Height="10" Stretch="Uniform"/>
-                            </Border>
-                        </Grid>
-                    </Border>
-
-                    <Border Grid.Column="1" CornerRadius="12" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" ClipToBounds="True">
-                        <controls:WaveformControl x:Name="WaveformView"/>
-                    </Border>
-                </Grid>
-
-                <!-- Controls & Drag Handle -->
-                <Grid Grid.Row="2" Margin="0,12,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/> <!-- Play, Pause, Loop -->
-                        <ColumnDefinition Width="*"/>    <!-- Spacer -->
-                        <ColumnDefinition Width="Auto"/> <!-- Volume -->
-                        <ColumnDefinition Width="Auto"/> <!-- Drag to Timeline Button -->
-                    </Grid.ColumnDefinitions>
-
-                    <!-- Play Controls: Rclone-Sync Glossy Blue Tone Primary CTA -->
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="PlayBtn" Style="{StaticResource PrimaryButton}" IsEnabled="False" Padding="18,8" Click="PlayBtn_Click" Margin="0,0,8,0">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Path x:Name="PlayIconPath" Data="{StaticResource IconPlay}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="10" Height="10" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="PlayBtnText" Text="Phát (Space)" FontWeight="SemiBold" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="LoopBtn" Click="LoopBtn_Click" Margin="0,0,12,0" Padding="12,8">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <ui:SymbolIcon Symbol="ArrowRepeatAll16" FontSize="14" Foreground="{DynamicResource AppTextPrimary}" Margin="0,0,6,0"/>
-                                <TextBlock Text="Lặp (L)" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
-
-                    <!-- Volume Slider -->
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
-                        <Button x:Name="MuteBtn" Width="36" Height="36" Background="Transparent" BorderThickness="0" Padding="0" Click="MuteBtn_Click" Margin="0,0,4,0" ToolTip="Bật/Tắt tiếng">
-                            <Path x:Name="MuteIconPath" Data="{StaticResource IconSpeaker}" Stroke="{DynamicResource AppTextSecondary}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                        </Button>
-                        <Slider x:Name="VolumeSlider" Width="96" Minimum="0" Maximum="1" Value="1" VerticalAlignment="Center" ValueChanged="VolumeSlider_ValueChanged"/>
-                    </StackPanel>
-
-                    <!-- Rclone-Sync Frosted Drag Handle Button -->
-                    <Border Grid.Column="3"
-                            x:Name="DragHandleTarget"
-                            Background="{DynamicResource AppControlBg}"
-                            BorderBrush="{DynamicResource AppAccentTintedBorder}"
-                            BorderThickness="1"
-                            CornerRadius="10"
-                            Padding="16,8"
-                            Cursor="Hand"
-                            ToolTip="BẤM GIỮ CHUỘT VÀO ĐÂY rồi kéo thả thẳng vào phần mềm khác (DaVinci Resolve, Premiere Pro, CapCut, Figma, Explorer...)"
-                            PreviewMouseLeftButtonDown="DragHandle_PreviewMouseLeftButtonDown">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Path Data="{StaticResource IconDragTimeline}" Stroke="#38BDF8" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="13" Height="13" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="Kéo file vào phần mềm" FontWeight="SemiBold" Foreground="{DynamicResource AppTextPrimary}" FontSize="13.5"/>
-                            <TextBlock x:Name="DragModeBadge" Text="(Toàn bộ)" FontSize="12.5" Foreground="{DynamicResource AppTextSecondary}" Margin="6,1,0,0"/>
-                        </StackPanel>
-                    </Border>
-                </Grid>
-            </Grid>
-        </Border>
-
-        <!-- 5. TAG MANAGEMENT & TAG SYNC FILE MODAL OVERLAY (DARK GLASSLINE) -->
-        <Grid x:Name="TagManageModal" Visibility="Collapsed" Grid.Row="0" Grid.RowSpan="5" Background="#800F1419" Panel.ZIndex="130">
+        <!-- 5. TAG MANAGEMENT & TAG SYNC FILE MODAL OVERLAY -->
+        <Grid x:Name="TagManageModal" Visibility="Collapsed" Grid.Row="0" Grid.RowSpan="2" Background="#800F1419" Panel.ZIndex="130">
             <Border Background="{DynamicResource AppModalBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="16"
                     Width="660" MaxHeight="680" HorizontalAlignment="Center" VerticalAlignment="Center" SnapsToDevicePixels="True">
                 <Border.Effect>
@@ -2680,7 +2680,7 @@
 
 
         <!-- 7. PICK BIN MODAL OVERLAY (To assign selected SFX into a Bin) -->
-        <Grid x:Name="PickBinModal" Visibility="Collapsed" Grid.Row="0" Grid.RowSpan="5" Background="#66000000">
+        <Grid x:Name="PickBinModal" Visibility="Collapsed" Grid.Row="0" Grid.RowSpan="2" Background="#66000000">
             <Border Background="{DynamicResource AppSurfaceToolbar}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="8"
                     Width="480" MaxHeight="450" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
                 <Border.Effect>
@@ -2719,7 +2719,7 @@
         </Grid>
 
         <!-- 8. BIN LINK & AUTO-SYNC MODAL OVERLAY -->
-        <Grid x:Name="BinLinkModal" Visibility="Collapsed" Grid.Row="0" Grid.RowSpan="5" Background="#66000000">
+        <Grid x:Name="BinLinkModal" Visibility="Collapsed" Grid.Row="0" Grid.RowSpan="2" Background="#66000000">
             <Border Background="{DynamicResource AppSurfaceToolbar}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="8"
                     Width="520" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
                 <Border.Effect>
@@ -2860,7 +2860,7 @@
         </Grid>
 
         <!-- 9. CACHE MANAGER MODAL OVERLAY (MODERN STUDIO DASHBOARD) -->
-        <Grid x:Name="CacheManageModal" Visibility="Collapsed" Grid.Row="0" Grid.RowSpan="5" Background="#66000000">
+        <Grid x:Name="CacheManageModal" Visibility="Collapsed" Grid.Row="0" Grid.RowSpan="2" Background="#66000000">
             <Border Background="{DynamicResource AppModalBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="12"
                     Width="620" HorizontalAlignment="Center" VerticalAlignment="Center" SnapsToDevicePixels="True">
                 <Border.Effect>
@@ -3226,7 +3226,7 @@
 
         <!-- 8. IN-APP OTA UPDATE & ADMIN PUBLISH MODAL OVERLAY -->
         <Grid x:Name="UpdateManageModal"
-              Grid.Row="0" Grid.RowSpan="5"
+              Grid.Row="0" Grid.RowSpan="2"
               Background="#66000000"
               Visibility="Collapsed"
               Panel.ZIndex="135">
@@ -3485,7 +3485,7 @@
         </Grid>
 
         <!-- 9. KEYBOARD SHORTCUTS HELP MODAL (F1 / ?) -->
-        <Grid x:Name="ShortcutsModal" Visibility="Collapsed" Grid.Row="0" Grid.RowSpan="5" Background="#66000000" Panel.ZIndex="140">
+        <Grid x:Name="ShortcutsModal" Visibility="Collapsed" Grid.Row="0" Grid.RowSpan="2" Background="#66000000" Panel.ZIndex="140">
             <Border Background="{DynamicResource AppModalBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="12"
                     Width="560" HorizontalAlignment="Center" VerticalAlignment="Center" SnapsToDevicePixels="True">
                 <Border.Effect>
@@ -3544,7 +3544,7 @@
         </Grid>
 
         <!-- 10. LARGE MEDIA PREVIEW MODAL (Click Bottom Video Monitor) -->
-        <Grid x:Name="MediaPreviewModal" Visibility="Collapsed" Grid.Row="0" Grid.RowSpan="5" Background="#88000000" Panel.ZIndex="145" MouseLeftButtonDown="MediaPreviewModal_BackdropClick">
+        <Grid x:Name="MediaPreviewModal" Visibility="Collapsed" Grid.Row="0" Grid.RowSpan="2" Background="#88000000" Panel.ZIndex="145" MouseLeftButtonDown="MediaPreviewModal_BackdropClick">
             <Border Background="{DynamicResource AppModalBg}" BorderBrush="{DynamicResource AppBorderSubtle}" BorderThickness="1" CornerRadius="12"
                     Width="760" MaxWidth="920" MaxHeight="620" HorizontalAlignment="Center" VerticalAlignment="Center" SnapsToDevicePixels="True"
                     MouseLeftButtonDown="MediaPreviewCard_MouseLeftButtonDown">

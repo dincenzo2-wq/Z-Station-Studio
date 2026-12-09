@@ -95,30 +95,34 @@
     <SolidColorBrush x:Key="StudioSky" Color="#38BDF8"/>
     <SolidColorBrush x:Key="StudioGreen" Color="#34D399"/>
 
+    <!-- Typography (Rounded Display Font matching Rclone-Sync font-rounded + Segoe UI Variable body) -->
+    <FontFamily x:Key="AppFontRounded">pack://application:,,,/Fonts/#Quicksand, Segoe UI Variable Display, Segoe UI, sans-serif</FontFamily>
+    <FontFamily x:Key="AppFontBody">Segoe UI Variable Text, Segoe UI, system-ui, sans-serif</FontFamily>
+
     <!-- Type Ramp -->
     <Style x:Key="FluentCaptionStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, sans-serif"/>
+        <Setter Property="FontFamily" Value="{StaticResource AppFontBody}"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="LineHeight" Value="16"/>
         <Setter Property="Foreground" Value="{DynamicResource AppTextMuted}"/>
     </Style>
     <Style x:Key="FluentBodyStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, sans-serif"/>
+        <Setter Property="FontFamily" Value="{StaticResource AppFontBody}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="LineHeight" Value="20"/>
         <Setter Property="Foreground" Value="{DynamicResource AppTextPrimary}"/>
     </Style>
     <Style x:Key="FluentBodyStrongStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, sans-serif"/>
+        <Setter Property="FontFamily" Value="{StaticResource AppFontBody}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="LineHeight" Value="20"/>
         <Setter Property="Foreground" Value="{DynamicResource AppTextPrimary}"/>
     </Style>
     <Style x:Key="FluentSubtitleStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI, sans-serif"/>
-        <Setter Property="FontSize" Value="20"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontFamily" Value="{StaticResource AppFontRounded}"/>
+        <Setter Property="FontSize" Value="22"/>
+        <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="LineHeight" Value="28"/>
         <Setter Property="Foreground" Value="{DynamicResource AppTextPrimary}"/>
     </Style>

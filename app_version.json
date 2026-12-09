@@ -1,7 +1,7 @@
 {
-  "Version": "1.5.0",
-  "PublishedAt": "2026-12-09 10:20",
-  "ReleaseNotes": "• Tái cấu trúc hoàn toàn giao diện bằng file Design System mới (Themes/ZStationDesignSystem.xaml) theo phong cách Rclone-Sync Studio dành riêng cho Z-Station Studio.\n• Bố cục Sidebar trái mới rộng rãi (268px), hết lỗi đè chữ và cắt chữ nút, bổ sung thanh công cụ tiện ích ghim ở đáy Sidebar (Quản lý Tag, Cache, Cập nhật, Phím tắt) với IconTile bóng bẩy.\n• Đồng bộ toàn bộ nút chuyển chế độ Danh sách / Thumbnail, Chọn tất cả, Lọc VÀ/HOẶC và thẻ Thumbnail bo tròn 14px theo tông Sky/Blue.",
+  "Version": "2.0.0",
+  "PublishedAt": "2026-12-09 10:45",
+  "ReleaseNotes": "• Đại tu toàn bộ bố cục sang kiến trúc 2 cột toàn chiều cao (Full-Height Sidebar + Right Hero Canvas) đúng chuẩn Rclone-Sync Studio.\n• Đưa cụm Brand Z-Station vào đỉnh Sidebar trái, đưa toàn bộ thanh Player & Waveform vào dock dưới cùng của cột phải.\n• Áp dụng font bo tròn hiện đại Quicksand (AppFontRounded) cho tiêu đề lớn & tên thương hiệu, kết hợp Hero Header gọn gàng phía trên danh sách Media.",
   "PackageUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/Z-Station_Studio_Update.zip",
   "ManifestUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/version.json",
   "PackageSizeBytes": 0,

@@ -831,6 +831,7 @@ export default function App() {
                         toastSuccess(`Đồng bộ xong (+${r.addedFiles}, -${r.removedFiles})`)
                         void runQuery(currentQuery)
                     }}
+                    onOpenBinLink={(bin) => setBinLinkTarget(bin)}
                     onBinContextMenu={openBinContextMenu}
                     onOpenTagsModal={() => setTagsModalOpen(true)}
                     onOpenCacheModal={() => setCacheModalOpen(true)}

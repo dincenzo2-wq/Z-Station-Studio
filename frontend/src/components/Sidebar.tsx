@@ -55,6 +55,7 @@ function BinTreeRow({
     onRenameBin,
     onReorderBin,
     onSyncBin,
+    onOpenBinLink,
     onExternalDrop,
     onBinContextMenu,
 }: {
@@ -72,6 +73,7 @@ function BinTreeRow({
     onRenameBin: (id: string, name: string) => void
     onReorderBin: (draggedId: string, targetId: string, position: BinDropPosition) => void
     onSyncBin: (id: string) => void
+    onOpenBinLink: (bin: BinNode) => void
     onExternalDrop: (files: FileList, targetBinId: string | null) => void
     onBinContextMenu: (bin: BinNode, x: number, y: number) => void
 }) {
@@ -234,25 +236,59 @@ function BinTreeRow({
                     <span className="flex-1 min-w-0 truncate">{node.name}</span>
                 )}
 
-                {node.linkedPath && !isEditing && (
-                    <span className="flex items-center gap-0.5 shrink-0 opacity-60 group-hover:opacity-100">
-                        <Tooltip {...TIP} content={`Đã liên kết: ${node.linkedPath}`}>
-                            <span className="p-0.5 text-sky-400">
-                                <LinkSimpleIcon className="size-3" />
-                            </span>
-                        </Tooltip>
-                        <Tooltip {...TIP} content="Đồng bộ file mới từ ổ đĩa ngay">
+                {!isEditing && (
+                    <span
+                        className={cn(
+                            'flex items-center gap-0.5 shrink-0 transition-opacity',
+                            node.linkedPath
+                                ? 'opacity-80 group-hover:opacity-100'
+                                : 'opacity-0 group-hover:opacity-75 hover:!opacity-100'
+                        )}
+                    >
+                        <Tooltip
+                            {...TIP}
+                            content={
+                                node.linkedPath
+                                    ? `Đã liên kết: ${node.linkedPath} (Bấm để chỉnh sửa)`
+                                    : 'Liên kết thư mục ổ đĩa'
+                            }
+                        >
                             <button
                                 type="button"
+                                draggable={false}
+                                onPointerDown={(e) => e.stopPropagation()}
+                                onMouseDown={(e) => e.stopPropagation()}
                                 onClick={(e) => {
                                     e.stopPropagation()
-                                    onSyncBin(node.id)
+                                    onOpenBinLink(node)
                                 }}
-                                className="p-0.5 rounded hover:bg-white/10 text-emerald-400"
+                                aria-label="Cài đặt liên kết thư mục"
+                                className={cn(
+                                    'p-1 rounded-md hover:bg-white/15 transition-colors cursor-pointer',
+                                    node.linkedPath ? 'text-sky-400' : 'text-default-400 hover:text-sky-400'
+                                )}
                             >
-                                <ArrowsRotateIcon className="size-3" />
+                                <LinkSimpleIcon className="size-3.5" />
                             </button>
                         </Tooltip>
+                        {node.linkedPath && (
+                            <Tooltip {...TIP} content="Đồng bộ file mới từ ổ đĩa ngay">
+                                <button
+                                    type="button"
+                                    draggable={false}
+                                    onPointerDown={(e) => e.stopPropagation()}
+                                    onMouseDown={(e) => e.stopPropagation()}
+                                    onClick={(e) => {
+                                        e.stopPropagation()
+                                        onSyncBin(node.id)
+                                    }}
+                                    aria-label="Đồng bộ Bin ngay"
+                                    className="p-1 rounded-md hover:bg-white/15 text-emerald-400 transition-colors cursor-pointer"
+                                >
+                                    <ArrowsRotateIcon className="size-3.5" />
+                                </button>
+                            </Tooltip>
+                        )}
                     </span>
                 )}
 
@@ -280,6 +316,7 @@ function BinTreeRow({
                             onRenameBin={onRenameBin}
                             onReorderBin={onReorderBin}
                             onSyncBin={onSyncBin}
+                            onOpenBinLink={onOpenBinLink}
                             onExternalDrop={onExternalDrop}
                             onBinContextMenu={onBinContextMenu}
                         />
@@ -306,6 +343,7 @@ export function Sidebar({
     onMoveBinToRoot,
     onReorderBin,
     onSyncBin,
+    onOpenBinLink,
     onBinContextMenu,
     onOpenTagsModal,
     onOpenCacheModal,
@@ -328,6 +366,7 @@ export function Sidebar({
     onMoveBinToRoot: (id: string) => void
     onReorderBin: (draggedId: string, targetId: string, position: BinDropPosition) => void
     onSyncBin: (id: string) => void
+    onOpenBinLink: (bin: BinNode) => void
     onBinContextMenu: (bin: BinNode, x: number, y: number) => void
     onOpenTagsModal: () => void
     onOpenCacheModal: () => void
@@ -474,6 +513,7 @@ export function Sidebar({
                                 onRenameBin={onRenameBin}
                                 onReorderBin={onReorderBin}
                                 onSyncBin={onSyncBin}
+                                onOpenBinLink={onOpenBinLink}
                                 onExternalDrop={handleExternalDrop}
                                 onBinContextMenu={onBinContextMenu}
                             />

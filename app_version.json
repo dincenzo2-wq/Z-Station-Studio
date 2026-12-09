@@ -1,7 +1,7 @@
 {
-  "Version": "3.1.1",
-  "PublishedAt": "2026-12-09 16:36",
-  "ReleaseNotes": "• Sửa lỗi tự động khởi động lại sau khi tải bản cập nhật OTA (tự động đóng tiến trình cũ để ghi đè và mở lại bản mới ngay lập tức).\n• Bổ sung thanh tiến trình (%) tải và giải nén bản cập nhật trực quan ngay trong hộp thoại Cập nhật.",
+  "Version": "3.1.2",
+  "PublishedAt": "2026-12-09 16:45",
+  "ReleaseNotes": "• Thay thế logo ở góc trên-trái Sidebar thành đúng icon sóng âm xanh Spotify của Z-Station Studio.\n• Cập nhật trình cài đặt OTA để tự động chép đè app.ico mới và làm mới bộ nhớ đệm icon Windows Taskbar.",
   "PackageUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/Z-Station_Studio_Update.zip",
   "ManifestUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/version.json",
   "PackageSizeBytes": 0,

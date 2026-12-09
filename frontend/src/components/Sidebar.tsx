@@ -11,11 +11,11 @@ import {
     HardDrive as HardDriveIcon,
     LayerGroup as LayerGroupIcon,
     LinkSimple as LinkSimpleIcon,
-    Music as MusicIcon,
     TagSimple as TagSimpleIcon,
 } from '@zappicon/react'
 import { Keyboard as KeyboardIcon } from 'lucide-react'
 import { type DragEvent, useEffect, useRef, useState } from 'react'
+import appIconUrl from '../assets/app-icon.png'
 import { postExternalDrop } from '../lib/bridge'
 import type { AppState, BinDropPosition, BinNode } from '../lib/types'
 import { IconTile } from './look/IconTile'
@@ -387,7 +387,11 @@ export function Sidebar({
             <div className="flex flex-col flex-1 min-h-0 gap-4">
                 {/* Brand Block */}
                 <div className="flex items-center gap-3 px-2 shrink-0">
-                    <IconTile icon={MusicIcon} tone="green" size="lg" />
+                    <img
+                        src={appIconUrl}
+                        alt="Z-Station Studio"
+                        className="size-10 rounded-xl shadow-[0_2px_10px_rgba(0,0,0,0.5)] shrink-0 object-cover"
+                    />
                     <div className="min-w-0">
                         <div className="text-sm font-bold tracking-tight truncate text-white">
                             Z-Station Studio

@@ -576,12 +576,16 @@ copy /Y ""{newExe}"" ""{Path.Combine(targetDir, currentExeName)}"" >nul
 if exist ""{Path.Combine(targetDir, "Z-Station_Studio.exe")}"" (
     copy /Y ""{newExe}"" ""{Path.Combine(targetDir, "Z-Station_Studio.exe")}"" >nul
 )
+if exist ""{Path.Combine(extractDir, "app.ico")}"" (
+    copy /Y ""{Path.Combine(extractDir, "app.ico")}"" ""{Path.Combine(targetDir, "app.ico")}"" >nul
+)
 if exist ""{Path.Combine(extractDir, LocalVersionFileName)}"" (
     copy /Y ""{Path.Combine(extractDir, LocalVersionFileName)}"" ""{Path.Combine(targetDir, LocalVersionFileName)}"" >nul
 )
 if exist ""{Path.Combine(extractDir, ConfigFileName)}"" (
     copy /Y ""{Path.Combine(extractDir, ConfigFileName)}"" ""{Path.Combine(targetDir, ConfigFileName)}"" >nul
 )
+ie4uinit.exe -show >nul 2>&1
 start """" ""{currentExePath}""
 timeout /t 2 /nobreak >nul
 rmdir /S /Q ""{tempRoot}"" >nul 2>&1

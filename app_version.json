@@ -1,7 +1,7 @@
 {
-  "Version": "3.2.2",
-  "PublishedAt": "2026-12-09 17:30",
-  "ReleaseNotes": "• Đồng nhất 100% tông xanh Spotify (#1ed760) trên toàn bộ icon, tab, Tag Nhanh, cây thư mục và modal — loại bỏ hoàn toàn các điểm màu xanh dương cũ.\n• Bao gồm Trình tải nhạc Z-Station (v3.2.0) và nâng cấp độ tương phản Tag/chữ xám (v3.2.1).",
+  "Version": "3.2.3",
+  "PublishedAt": "2026-12-09 17:38",
+  "ReleaseNotes": "• Sửa nút Lưu cài đặt trong Trình tải nhạc hiển thị thông báo & trạng thái Đã lưu rõ ràng, đồng thời bổ sung tuỳ chọn Bitrate Auto/Disable.\n• Bao gồm toàn bộ nâng cấp độ tương phản Tag & đồng nhất màu xanh Spotify (#1ed760) từ v3.2.1 – v3.2.2.",
   "PackageUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/Z-Station_Studio_Update.zip",
   "ManifestUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/version.json",
   "PackageSizeBytes": 0,

@@ -33,6 +33,7 @@ import {
 } from 'lucide-react'
 import { invoke, onBridgeEvent } from '../../lib/bridge'
 import type { DownloaderState } from '../../lib/types'
+import { toastError, toastSuccess } from '../toast'
 
 interface DownloaderModalProps {
     isOpen: boolean
@@ -91,6 +92,7 @@ export function DownloaderModal({
     const [logs, setLogs] = useState<LogEntry[]>([])
     const [copiedToken, setCopiedToken] = useState(false)
     const [savingSettings, setSavingSettings] = useState(false)
+    const [savedFeedback, setSavedFeedback] = useState(false)
 
     // Local editable settings draft
     const [draftSaveDir, setDraftSaveDir] = useState('')
@@ -284,6 +286,13 @@ export function DownloaderModal({
             })
             if (updated) syncDraftFromState(updated)
             appendLog('Đã lưu cấu hình trình tải nhạc.', 'success')
+            toastSuccess('Đã lưu cài đặt trình tải nhạc')
+            setSavedFeedback(true)
+            setTimeout(() => setSavedFeedback(false), 2200)
+        } catch (err) {
+            const msg = err instanceof Error ? err.message : String(err)
+            appendLog(`Lỗi lưu cài đặt: ${msg}`, 'error')
+            toastError('Không thể lưu cài đặt', msg)
         } finally {
             setSavingSettings(false)
         }
@@ -855,10 +864,12 @@ export function DownloaderModal({
                                         value: 'text-[12px] text-white',
                                     }}
                                 >
+                                    <SelectItem key="auto">Tự động (Auto)</SelectItem>
                                     <SelectItem key="320k">320k</SelectItem>
                                     <SelectItem key="256k">256k</SelectItem>
                                     <SelectItem key="192k">192k</SelectItem>
                                     <SelectItem key="128k">128k</SelectItem>
+                                    <SelectItem key="disable">Gốc (Disable)</SelectItem>
                                 </Select>
                                 <Select
                                     label="Khi trùng file"
@@ -955,9 +966,14 @@ export function DownloaderModal({
                                     radius="full"
                                     isLoading={savingSettings}
                                     onPress={handleSaveSettings}
+                                    startContent={
+                                        !savingSettings && savedFeedback ? (
+                                            <Check className="size-3.5" />
+                                        ) : undefined
+                                    }
                                     className="bg-[#1ed760] px-5 font-bold text-black"
                                 >
-                                    Lưu cài đặt
+                                    {savedFeedback ? 'Đã lưu' : 'Lưu cài đặt'}
                                 </Button>
                             </div>
                         </div>

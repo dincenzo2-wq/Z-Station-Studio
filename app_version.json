@@ -1,7 +1,7 @@
 {
-  "Version": "3.2.5",
-  "PublishedAt": "2026-12-09 18:52",
-  "ReleaseNotes": "• Thêm tính năng Relink thông minh các Bin con: chọn 1 thư mục cha trên ổ đĩa, app tự quét và khớp đúng tên các Bin con hiện có (kèm đồng bộ file) mà không import thêm thư mục thừa.\n• Có sẵn trong menu chuột phải của Bin cha, hộp thoại Liên kết Bin và hộp thoại Kiểm tra & Relink Thư mục (v3.2.4).",
+  "Version": "3.2.6",
+  "PublishedAt": "2026-12-09 19:05",
+  "ReleaseNotes": "• Khắc phục triệt để tình trạng treo (Not Responding) khi dùng Relink thông minh: chạy hoàn toàn trên luồng nền và dò khớp theo tên từng cấp (O(1)) thay vì quét đệ quy toàn bộ ổ đĩa cloud.\n• Bao gồm toàn bộ tính năng phát hiện link lỗi & Relink thông minh (v3.2.4 – v3.2.5).",
   "PackageUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/Z-Station_Studio_Update.zip",
   "ManifestUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/version.json",
   "PackageSizeBytes": 0,

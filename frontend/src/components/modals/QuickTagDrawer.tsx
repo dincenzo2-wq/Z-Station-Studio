@@ -77,7 +77,7 @@ export function QuickTagDrawer({
             {/* Drawer Header */}
             <div className="flex items-center justify-between gap-2 px-4 py-3.5 border-b border-white/[0.08]">
                 <div className="flex items-center gap-2.5 min-w-0">
-                    <IconTile icon={ZTagIcon} tone="cyan" size="sm" />
+                    <IconTile icon={ZTagIcon} tone="green" size="sm" />
                     <div className="min-w-0">
                         <div className="text-small font-semibold truncate text-white">Tag Nhanh</div>
                         <div className="text-[11px] text-[#b3b3b3] truncate">

@@ -572,7 +572,7 @@ export default function App() {
                     {
                         id: 'new-subbin',
                         label: 'Tạo Bin con bên trong',
-                        icon: <FolderPlus className="size-3.5 text-sky-400" />,
+                        icon: <FolderPlus className="size-3.5 text-[#1ed760]" />,
                         onClick: async () => {
                             const r = await invoke<{ appState: AppState; createdId: string }>(
                                 'bin:create',
@@ -591,7 +591,7 @@ export default function App() {
                     {
                         id: 'link-bin',
                         label: bin.linkedPath ? 'Cài đặt liên kết ổ đĩa...' : 'Liên kết thư mục ổ đĩa...',
-                        icon: <Link2 className="size-3.5 text-sky-400" />,
+                        icon: <Link2 className="size-3.5 text-[#1ed760]" />,
                         onClick: () => setBinLinkTarget(bin),
                     },
                     {
@@ -666,14 +666,14 @@ export default function App() {
                         ? {
                               id: 'play',
                               label: 'Phát / Tạm dừng',
-                              icon: <Play className="size-3.5 text-sky-400" />,
+                              icon: <Play className="size-3.5 text-[#1ed760]" />,
                               shortcut: 'Space',
                               onClick: () => void handleTogglePlayItem(item),
                           }
                         : {
                               id: 'preview',
                               label: 'Xem trước kích thước lớn',
-                              icon: <Eye className="size-3.5 text-sky-400" />,
+                              icon: <Eye className="size-3.5 text-[#1ed760]" />,
                               onClick: () => setPreviewItem(item),
                           },
                     {
@@ -1164,8 +1164,8 @@ export default function App() {
             {/* External Explorer Drop Overlay */}
             {externalDropHover && (
                 <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs">
-                    <Panel className="flex flex-col items-center gap-3 px-10 py-8 border border-sky-400/50">
-                        <IconTile icon={FolderPlusIcon} tone="blue" size="xl" />
+                    <Panel className="flex flex-col items-center gap-3 px-10 py-8 border border-[#1ed760]/50">
+                        <IconTile icon={FolderPlusIcon} tone="green" size="xl" />
                         <div className="text-lg font-semibold">Thả thư mục hoặc file vào để Import</div>
                         <div className="text-small text-default-500">
                             Tự động giữ cấu trúc thư mục con &amp; bật Auto-Sync

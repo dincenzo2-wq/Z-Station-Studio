@@ -1,7 +1,7 @@
 {
-  "Version": "3.2.1",
-  "PublishedAt": "2026-12-09 17:20",
-  "ReleaseNotes": "• Tăng độ tương phản chữ xám, cột thông số Media, thẻ Tag trong danh sách, TagStrip & Kho Tag (Quick Tag) sang tông Spotify Silver/White & xanh #1ed760 giúp đọc rõ nét trên nền tối.\n• Bao gồm toàn bộ tính năng Trình tải nhạc Z-Station (Spotify, YouTube MP3/MP4, Artlist, Musicbed) từ v3.2.0.",
+  "Version": "3.2.2",
+  "PublishedAt": "2026-12-09 17:30",
+  "ReleaseNotes": "• Đồng nhất 100% tông xanh Spotify (#1ed760) trên toàn bộ icon, tab, Tag Nhanh, cây thư mục và modal — loại bỏ hoàn toàn các điểm màu xanh dương cũ.\n• Bao gồm Trình tải nhạc Z-Station (v3.2.0) và nâng cấp độ tương phản Tag/chữ xám (v3.2.1).",
   "PackageUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/Z-Station_Studio_Update.zip",
   "ManifestUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/version.json",
   "PackageSizeBytes": 0,

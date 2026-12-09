@@ -115,7 +115,7 @@ export function UpdateModal({
                         </div>
                         <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                             <SectionTitle title="Phiên bản mới nhất" />
-                            <div className="text-lg font-bold mt-1 tabular-nums text-sky-400">
+                            <div className="text-lg font-bold mt-1 tabular-nums text-[#1ed760]">
                                 {checking
                                     ? 'Đang kiểm tra...'
                                     : result?.latestVersion

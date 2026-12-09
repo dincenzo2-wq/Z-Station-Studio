@@ -63,9 +63,9 @@ export function MediaList({
     const SortIndicator = ({ field }: { field: SortField }) => {
         if (sortBy !== field) return null
         return sortDesc ? (
-            <AngleDownSmallIcon className="size-3.5 text-sky-400" />
+            <AngleDownSmallIcon className="size-3.5 text-[#1ed760]" />
         ) : (
-            <AngleUpSmallIcon className="size-3.5 text-sky-400" />
+            <AngleUpSmallIcon className="size-3.5 text-[#1ed760]" />
         )
     }
 
@@ -93,11 +93,11 @@ export function MediaList({
 
     const renderTypeIcon = (item: MediaItem, activeRow: boolean) => {
         if (activeRow && isPlaying && (item.mediaType === 'audio' || item.mediaType === 'video')) {
-            return <PauseIcon className="size-3.5 text-sky-400" />
+            return <PauseIcon className="size-3.5 text-[#1ed760]" />
         }
         switch (item.mediaType) {
             case 'video':
-                return <FilmIcon className="size-3.5 text-sky-400" />
+                return <FilmIcon className="size-3.5 text-[#1ed760]" />
             case 'image':
                 return <ImageIcon className="size-3.5 text-emerald-400" />
             case 'design':
@@ -110,9 +110,9 @@ export function MediaList({
     if (items.length === 0 && subfolders.length === 0) {
         return (
             <div className="flex flex-col items-center justify-center flex-1 py-16 px-6 text-center">
-                <IconTile icon={MusicIcon} tone="blue" size="xl" className="mb-3" />
+                <IconTile icon={MusicIcon} tone="green" size="xl" className="mb-3" />
                 <h2 className="text-base font-semibold">Không tìm thấy file phù hợp</h2>
-                <p className="text-small text-default-500 max-w-md mt-1.5">
+                <p className="text-small text-[#b3b3b3] max-w-md mt-1.5">
                     Thử đổi từ khóa tìm kiếm, chọn thư mục Bin khác hoặc kéo thả file trực tiếp từ Windows Explorer vào đây.
                 </p>
             </div>
@@ -139,7 +139,7 @@ export function MediaList({
                                 className="grid grid-cols-[minmax(200px,1fr)_140px_100px_48px] items-center px-3 py-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-transparent hover:border-white/[0.08] transition-colors cursor-pointer text-left"
                             >
                                 <span className="flex items-center gap-2.5 min-w-0 pr-3">
-                                    <FolderIcon className="size-4 text-sky-400 shrink-0" />
+                                    <FolderIcon className="size-4 text-[#1ed760] shrink-0" />
                                     <span className="text-small font-medium truncate">{sf.name}</span>
                                     {sf.linkedPath && (
                                         <LinkSimpleIcon className="size-3 text-default-400 shrink-0" />

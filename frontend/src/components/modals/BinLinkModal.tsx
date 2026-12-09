@@ -82,7 +82,7 @@ export function BinLinkModal({
         >
             <ModalContent>
                 <ModalHeader className="flex items-center gap-3">
-                    <IconTile icon={FolderIcon} tone="blue" size="md" />
+                    <IconTile icon={FolderIcon} tone="green" size="md" />
                     <div>
                         <div className="text-base font-semibold">Cài đặt & Liên kết Thư mục Bin</div>
                         <div className="text-xs font-normal text-default-500">

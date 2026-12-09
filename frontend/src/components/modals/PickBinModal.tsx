@@ -65,10 +65,10 @@ export function PickBinModal({
         >
             <ModalContent>
                 <ModalHeader className="flex items-center gap-3">
-                    <IconTile icon={FolderPlusIcon} tone="blue" size="md" />
+                    <IconTile icon={FolderPlusIcon} tone="green" size="md" />
                     <div>
                         <div className="text-base font-semibold">Cho vào Bin</div>
-                        <div className="text-xs font-normal text-default-500">
+                        <div className="text-xs font-normal text-[#b3b3b3]">
                             Chọn Bin đích để thêm {selectedCount} file đang chọn
                         </div>
                     </div>
@@ -78,19 +78,19 @@ export function PickBinModal({
                     <Input
                         size="sm"
                         variant="flat"
-                        radius="lg"
+                        radius="full"
                         value={search}
                         onValueChange={setSearch}
                         placeholder="Tìm tên Bin..."
-                        startContent={<Search className="size-3.5 text-default-400" />}
+                        startContent={<Search className="size-3.5 text-[#b3b3b3]" />}
                         classNames={{
-                            inputWrapper: 'bg-white/[0.05] border border-white/[0.08]',
+                            inputWrapper: 'bg-[#252525] border border-white/[0.08]',
                         }}
                     />
 
                     <div className="max-h-[320px] overflow-y-auto show-scrollbar flex flex-col gap-1 pr-1">
                         {filtered.length === 0 ? (
-                            <div className="py-10 text-center text-xs text-default-500">
+                            <div className="py-10 text-center text-xs text-[#b3b3b3]">
                                 Chưa có Bin nào phù hợp.
                             </div>
                         ) : (
@@ -109,10 +109,10 @@ export function PickBinModal({
                                         }
                                     }}
                                     style={{ paddingLeft: `${12 + b.depth * 18}px` }}
-                                    className="w-full flex items-center justify-between gap-2 pr-3 py-2 rounded-xl bg-white/[0.03] hover:bg-sky-500/15 border border-transparent hover:border-sky-400/30 text-left transition-colors"
+                                    className="w-full flex items-center justify-between gap-2 pr-3 py-2 rounded-xl bg-white/[0.03] hover:bg-[#1ed760]/15 border border-transparent hover:border-[#1ed760]/35 text-left transition-colors"
                                 >
                                     <span className="flex items-center gap-2 min-w-0">
-                                        <FolderIcon className="size-4 text-sky-400 shrink-0" />
+                                        <FolderIcon className="size-4 text-[#1ed760] shrink-0" />
                                         <span className="text-[13px] font-medium truncate">
                                             {b.name}
                                         </span>

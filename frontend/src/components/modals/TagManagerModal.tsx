@@ -205,10 +205,10 @@ export function TagManagerModal({
             <ModalContent>
                 <ModalHeader className="flex items-center justify-between gap-3 pr-10">
                     <div className="flex items-center gap-3 min-w-0">
-                        <IconTile icon={ZTagIcon} tone="cyan" size="md" />
+                        <IconTile icon={ZTagIcon} tone="green" size="md" />
                         <div className="min-w-0">
                             <div className="text-base font-semibold">Quản lý Tag &amp; File Đồng bộ</div>
-                            <div className="text-xs font-normal text-default-500">
+                            <div className="text-xs font-normal text-[#b3b3b3]">
                                 {allTags.length} tag • Quản lý kho Tag và file sfx-settings-sync.json
                             </div>
                         </div>
@@ -218,13 +218,15 @@ export function TagManagerModal({
                 <ModalBody className="py-4 flex flex-col gap-3">
                     <Tabs
                         size="sm"
-                        radius="lg"
+                        radius="full"
                         selectedKey={activeTab}
                         onSelectionChange={(k) => setActiveTab(k as 'tags' | 'file')}
                         classNames={{
-                            tabList: 'bg-white/[0.04] border border-white/[0.07] p-1 w-full',
-                            cursor: 'bg-sky-500/25 border border-sky-400/35',
+                            tabList: 'bg-[#121212] border border-white/[0.07] p-1 w-full',
+                            cursor: 'bg-[#1ed760]',
                             tab: 'h-7 text-xs font-medium',
+                            tabContent:
+                                'text-[#b3b3b3] group-data-[selected=true]:text-black group-data-[selected=true]:font-bold',
                         }}
                     >
                         <Tab key="tags" title={`Danh sách Tag (${allTags.length})`} />
@@ -443,7 +445,7 @@ export function TagManagerModal({
                             <div className="grid grid-cols-4 gap-2.5">
                                 <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                                     <div className="text-[11px] text-default-500">Tag duy nhất</div>
-                                    <div className="text-base font-bold mt-0.5 tabular-nums text-sky-400">
+                                    <div className="text-base font-bold mt-0.5 tabular-nums text-[#1ed760]">
                                         {fileStats?.uniqueTagCount ?? allTags.length}
                                     </div>
                                 </div>
@@ -486,7 +488,7 @@ export function TagManagerModal({
                                         variant="flat"
                                         radius="lg"
                                         isDisabled={busy}
-                                        startContent={<Download className="size-3.5 text-sky-400" />}
+                                        startContent={<Download className="size-3.5 text-[#1ed760]" />}
                                         onPress={() => void handleBackup(true)}
                                     >
                                         Xuất ra JSON...

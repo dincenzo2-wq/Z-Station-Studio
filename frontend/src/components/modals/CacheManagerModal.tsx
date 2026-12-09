@@ -172,7 +172,7 @@ export function CacheManagerModal({
                         <div className="h-2.5 w-full rounded-full bg-white/[0.06] overflow-hidden flex gap-0.5">
                             {wfPct > 0 && (
                                 <div
-                                    className="h-full bg-sky-400 rounded-l-full"
+                                    className="h-full bg-[#1ed760] rounded-l-full"
                                     style={{ width: `${wfPct}%` }}
                                 />
                             )}
@@ -190,7 +190,7 @@ export function CacheManagerModal({
                         <div className="grid grid-cols-1 gap-2 pt-1">
                             <div className="flex items-center justify-between text-xs px-2.5 py-2 rounded-lg bg-white/[0.025]">
                                 <div className="flex items-center gap-2">
-                                    <span className="size-2.5 rounded-full bg-sky-400" />
+                                    <span className="size-2.5 rounded-full bg-[#1ed760]" />
                                     <span className="font-medium">Sóng âm Waveform</span>
                                     <span className="text-default-500">
                                         ({stats?.waveformFileCount ?? 0} file • {stats?.waveformSizeText ?? '0 KB'})

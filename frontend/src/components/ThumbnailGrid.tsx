@@ -133,7 +133,7 @@ function ThumbnailCard({
                     />
                 ) : (
                     <div className="flex items-center justify-center w-full h-full bg-white/[0.03] text-default-400">
-                        {item.mediaType === 'video' && <FilmIcon className="size-8 text-sky-400/70" />}
+                        {item.mediaType === 'video' && <FilmIcon className="size-8 text-[#1ed760]/70" />}
                         {item.mediaType === 'image' && <ImageIcon className="size-8 text-emerald-400/70" />}
                         {item.mediaType === 'design' && <PenNibIcon className="size-8 text-violet-400/70" />}
                         {item.mediaType === 'audio' && <MusicIcon className="size-8 text-[#1ed760]/75" />}

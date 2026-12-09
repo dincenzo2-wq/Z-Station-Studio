@@ -30,7 +30,7 @@ namespace ZStationStudio
 
             base.OnStartup(e);
             ApplicationThemeManager.Apply(ApplicationTheme.Dark, WindowBackdropType.None, false);
-            ApplicationAccentColorManager.Apply(System.Windows.Media.Color.FromRgb(0x5E, 0x6A, 0xD2), ApplicationTheme.Dark, false);
+            ApplicationAccentColorManager.Apply(System.Windows.Media.Color.FromRgb(0x0E, 0xA5, 0xE9), ApplicationTheme.Dark, false);
         }
 
         protected override void OnExit(ExitEventArgs e)

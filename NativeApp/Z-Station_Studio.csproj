@@ -17,6 +17,7 @@
   <ItemGroup>
     <PackageReference Include="Concentus" Version="1.1.7" />
     <PackageReference Include="Concentus.Oggfile" Version="1.0.4" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
     <PackageReference Include="NAudio" Version="2.2.1" />
     <PackageReference Include="NAudio.Vorbis" Version="1.5.0" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
@@ -26,6 +27,10 @@
     <Resource Include="Fonts\*.ttf" />
     <Resource Include="app.ico" />
     <Resource Include="app.png" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('..\frontend\dist')">
+    <EmbeddedResource Include="..\frontend\dist\**" LogicalName="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

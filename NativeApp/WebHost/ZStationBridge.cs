@@ -1,0 +1,1528 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Threading;
+using Microsoft.Web.WebView2.Core;
+using ZStationStudio.Models;
+using ZStationStudio.Services;
+
+namespace ZStationStudio.WebHost
+{
+    public sealed class ZStationBridge : IDisposable
+    {
+        private const string MediaHostPrefix = "https://media.zstation.local/";
+        private const string AppOrigin = "https://app.zstation.local";
+
+        private static readonly HashSet<string> WebImageExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".svg"
+        };
+
+        private readonly Window _window;
+        private readonly CoreWebView2 _webView;
+        private readonly DataManager _dataManager = new();
+        private readonly AudioPlayerService _audioPlayer = new();
+        private readonly VideoPreviewService _videoPreview = new();
+        private readonly UpdateService _updateService = new();
+
+        private readonly object _indexLock = new();
+        private readonly SemaphoreSlim _initGate = new(1, 1);
+        private readonly List<FileSystemWatcher> _folderWatchers = new();
+
+        private List<SfxItem> _allFiles = new();
+        private Dictionary<string, SfxItem> _fileByNormPath = new(StringComparer.OrdinalIgnoreCase);
+        private List<VirtualFolderNode> _rootFolders = new();
+
+        private UpdateCheckResult? _lastUpdateCheck;
+        private DispatcherTimer? _tagSyncDebounceTimer;
+        private long _lastPositionPushTicks;
+        private string? _lastWaveformPath;
+        private float[]? _lastWaveformPeaks;
+        private bool _initialized;
+        private bool _disposed;
+
+        public ZStationBridge(Window window, CoreWebView2 webView)
+        {
+            _window = window;
+            _webView = webView;
+
+            _audioPlayer.PositionChanged += OnAudioPositionChanged;
+            _audioPlayer.PlaybackStopped += OnAudioPlaybackStopped;
+            _audioPlayer.WaveformReady += OnAudioWaveformReady;
+        }
+
+        public void Attach()
+        {
+            _webView.AddWebResourceRequestedFilter($"{MediaHostPrefix}*", CoreWebView2WebResourceContext.All);
+            _webView.WebResourceRequested += OnWebResourceRequested;
+            _webView.WebMessageReceived += OnWebMessageReceived;
+        }
+
+        private async Task EnsureInitializedAsync()
+        {
+            if (_initialized) return;
+
+            await _initGate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                if (_initialized) return;
+
+                try
+                {
+                    DesktopShortcutHelper.EnsureDesktopShortcut();
+                }
+                catch
+                {
+                }
+
+                await _dataManager.LoadSettingsAsync().ConfigureAwait(false);
+
+                _audioPlayer.SetWaveformCacheDirectory(_dataManager.GetWaveformCacheDir());
+                _videoPreview.SetCacheDirectory(_dataManager.GetVideoCacheDir());
+
+                await _window.Dispatcher.InvokeAsync(() =>
+                {
+                    _window.Topmost = _dataManager.Settings.AlwaysOnTop;
+                    _audioPlayer.Volume = _dataManager.Settings.Volume;
+                    _audioPlayer.IsMuted = _dataManager.Settings.IsMuted;
+                    _audioPlayer.IsLooping = _dataManager.Settings.IsLooping;
+                });
+
+                List<SfxItem> loaded = await _dataManager.LoadDataAsync().ConfigureAwait(false);
+                lock (_indexLock)
+                {
+                    _allFiles = loaded;
+                    RebuildIndexLocked();
+                }
+
+                await _window.Dispatcher.InvokeAsync(SetupDropboxWatcher);
+                _ = CheckForUpdateSilentlyOnStartupAsync();
+
+                _initialized = true;
+            }
+            finally
+            {
+                _initGate.Release();
+            }
+        }
+
+        private void RebuildIndexLocked()
+        {
+            var map = new Dictionary<string, SfxItem>(_allFiles.Count, StringComparer.OrdinalIgnoreCase);
+            foreach (var item in _allFiles)
+            {
+                string norm = string.IsNullOrEmpty(item.FilePathNorm)
+                    ? DataManager.NormalizePath(item.FilePath)
+                    : item.FilePathNorm;
+                item.FilePathNorm = norm;
+                map[norm] = item;
+            }
+            _fileByNormPath = map;
+            _rootFolders = _dataManager.BuildVirtualFolderHierarchy(includeSubfoldersInCount: false);
+        }
+
+        private SfxItem? FindKnownItem(string? filePath)
+        {
+            if (string.IsNullOrWhiteSpace(filePath)) return null;
+            string norm = DataManager.NormalizePath(filePath);
+            lock (_indexLock)
+            {
+                return _fileByNormPath.TryGetValue(norm, out var item) ? item : null;
+            }
+        }
+
+        private void OnWebResourceRequested(object? sender, CoreWebView2WebResourceRequestedEventArgs e)
+        {
+            if (_disposed) return;
+
+            try
+            {
+                var uri = new Uri(e.Request.Uri);
+                string route = uri.AbsolutePath.Trim('/').ToLowerInvariant();
+                string? rawPath = ExtractQueryParam(uri.Query, "p");
+
+                if (string.IsNullOrWhiteSpace(rawPath) || FindKnownItem(rawPath) == null)
+                {
+                    e.Response = CreateNotFoundResponse();
+                    return;
+                }
+
+                string? resolvedPath = null;
+                string contentType = "image/jpeg";
+
+                switch (route)
+                {
+                    case "thumb":
+                        resolvedPath = _videoPreview.GetThumbnailFilePath(rawPath);
+                        contentType = "image/jpeg";
+                        break;
+                    case "strip":
+                        resolvedPath = _videoPreview.GetScrubStripFilePath(rawPath);
+                        contentType = "image/jpeg";
+                        break;
+                    case "file":
+                        string ext = Path.GetExtension(rawPath);
+                        if (WebImageExtensions.Contains(ext))
+                        {
+                            resolvedPath = rawPath;
+                            contentType = GetImageMimeType(ext);
+                        }
+                        break;
+                }
+
+                if (string.IsNullOrWhiteSpace(resolvedPath) || !File.Exists(resolvedPath))
+                {
+                    e.Response = CreateNotFoundResponse();
+                    return;
+                }
+
+                byte[] bytes = File.ReadAllBytes(resolvedPath);
+                var ms = new MemoryStream(bytes, writable: false);
+                e.Response = _webView.Environment.CreateWebResourceResponse(
+                    ms,
+                    200,
+                    "OK",
+                    $"Content-Type: {contentType}\r\nCache-Control: public, max-age=3600\r\nAccess-Control-Allow-Origin: {AppOrigin}");
+            }
+            catch
+            {
+                e.Response = CreateNotFoundResponse();
+            }
+        }
+
+        private CoreWebView2WebResourceResponse CreateNotFoundResponse()
+        {
+            return _webView.Environment.CreateWebResourceResponse(
+                Stream.Null,
+                404,
+                "Not Found",
+                $"Access-Control-Allow-Origin: {AppOrigin}");
+        }
+
+        private async void OnWebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
+        {
+            if (_disposed) return;
+
+            string json;
+            try
+            {
+                json = e.WebMessageAsJson;
+            }
+            catch
+            {
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(json)) return;
+
+            try
+            {
+                using var doc = JsonDocument.Parse(json);
+                var root = doc.RootElement;
+
+                if (root.TryGetProperty("type", out var typeProp)
+                    && string.Equals(typeProp.GetString(), "externalDrop", StringComparison.Ordinal))
+                {
+                    string? targetBinId = root.TryGetProperty("targetBinId", out var binProp)
+                        && binProp.ValueKind == JsonValueKind.String
+                        ? binProp.GetString()
+                        : null;
+
+                    var droppedPaths = new List<string>();
+                    if (e.AdditionalObjects != null)
+                    {
+                        foreach (object obj in e.AdditionalObjects)
+                        {
+                            if (obj is CoreWebView2File fileObj && !string.IsNullOrWhiteSpace(fileObj.Path))
+                            {
+                                droppedPaths.Add(fileObj.Path);
+                            }
+                        }
+                    }
+
+                    if (droppedPaths.Count > 0)
+                    {
+                        await HandleExternalDropAsync(droppedPaths, targetBinId).ConfigureAwait(false);
+                    }
+                    return;
+                }
+
+                var request = JsonSerializer.Deserialize<BridgeRequest>(json, BridgeJson.Options);
+                if (request == null || string.IsNullOrWhiteSpace(request.Id)) return;
+
+                try
+                {
+                    object? data = await DispatchRpcAsync(request.Method, request.Params).ConfigureAwait(false);
+                    SendResponse(new BridgeResponse
+                    {
+                        Id = request.Id,
+                        Ok = true,
+                        Data = data
+                    });
+                }
+                catch (Exception ex)
+                {
+                    SendResponse(new BridgeResponse
+                    {
+                        Id = request.Id,
+                        Ok = false,
+                        Error = ex.Message
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Bridge message parse error: {ex.Message}");
+            }
+        }
+
+        private async Task HandleExternalDropAsync(List<string> droppedPaths, string? targetBinId)
+        {
+            await EnsureInitializedAsync().ConfigureAwait(false);
+
+            var dirs = droppedPaths.Where(Directory.Exists).ToList();
+            var files = droppedPaths.Where(File.Exists).ToList();
+
+            foreach (string dir in dirs)
+            {
+                await _dataManager.ImportFolderAsBinHierarchyAsync(dir, _allFiles, targetBinId).ConfigureAwait(false);
+            }
+
+            if (files.Count > 0)
+            {
+                await _dataManager.ImportAudioFilesAsync(files, _allFiles, targetBinId).ConfigureAwait(false);
+            }
+
+            lock (_indexLock)
+            {
+                RebuildIndexLocked();
+            }
+
+            PushEvent("library:changed", BuildAppState());
+        }
+
+        private async Task<object?> DispatchRpcAsync(string method, JsonElement? paramsEl)
+        {
+            switch (method)
+            {
+                case "app:init":
+                {
+                    await EnsureInitializedAsync().ConfigureAwait(false);
+                    var defaultQuery = new QueryParamsDto();
+                    return new
+                    {
+                        appState = BuildAppState(),
+                        queryResult = RunQuery(defaultQuery),
+                        playerState = BuildPlayerStateDto(null)
+                    };
+                }
+
+                case "app:setAlwaysOnTop":
+                {
+                    bool val = GetBoolParam(paramsEl, "value");
+                    await _window.Dispatcher.InvokeAsync(() => _window.Topmost = val);
+                    _dataManager.Settings.AlwaysOnTop = val;
+                    _ = _dataManager.SaveSettingsAsync();
+                    return new { alwaysOnTop = val };
+                }
+
+                case "app:setAutoPreview":
+                {
+                    bool val = GetBoolParam(paramsEl, "value");
+                    _dataManager.Settings.AutoPreview = val;
+                    _ = _dataManager.SaveSettingsAsync();
+                    return new { autoPreview = val };
+                }
+
+                case "app:rescan":
+                case "app:refreshView":
+                {
+                    await EnsureInitializedAsync().ConfigureAwait(false);
+                    var q = GetSubParam<QueryParamsDto>(paramsEl, "query") ?? new QueryParamsDto();
+                    await RefreshLibraryFromDiskAsync().ConfigureAwait(false);
+                    return new
+                    {
+                        appState = BuildAppState(),
+                        queryResult = RunQuery(q)
+                    };
+                }
+
+                case "library:query":
+                {
+                    await EnsureInitializedAsync().ConfigureAwait(false);
+                    var q = paramsEl.HasValue
+                        ? JsonSerializer.Deserialize<QueryParamsDto>(paramsEl.Value.GetRawText(), BridgeJson.Options) ?? new QueryParamsDto()
+                        : new QueryParamsDto();
+                    return RunQuery(q);
+                }
+
+                case "bin:create":
+                {
+                    string name = GetStringParam(paramsEl, "name") ?? "Bin mới";
+                    string? parentId = GetStringParam(paramsEl, "parentId");
+                    var created = await _dataManager.AddVirtualFolderAsync(name, parentId).ConfigureAwait(false);
+                    lock (_indexLock)
+                    {
+                        RebuildIndexLocked();
+                    }
+                    return new
+                    {
+                        appState = BuildAppState(),
+                        createdId = created.Id
+                    };
+                }
+
+                case "bin:rename":
+                {
+                    string id = GetStringParam(paramsEl, "id") ?? string.Empty;
+                    string name = GetStringParam(paramsEl, "name") ?? string.Empty;
+                    if (!string.IsNullOrWhiteSpace(id) && !string.IsNullOrWhiteSpace(name))
+                    {
+                        await _dataManager.RenameVirtualFolderAsync(id, name).ConfigureAwait(false);
+                        lock (_indexLock)
+                        {
+                            RebuildIndexLocked();
+                        }
+                    }
+                    return new { appState = BuildAppState() };
+                }
+
+                case "bin:delete":
+                {
+                    var ids = GetStringListParam(paramsEl, "ids");
+                    if (ids.Count > 0)
+                    {
+                        await _dataManager.DeleteVirtualFoldersAsync(ids, _allFiles).ConfigureAwait(false);
+                        lock (_indexLock)
+                        {
+                            RebuildIndexLocked();
+                        }
+                    }
+                    return new { appState = BuildAppState() };
+                }
+
+                case "bin:toggleOpen":
+                {
+                    string id = GetStringParam(paramsEl, "id") ?? string.Empty;
+                    bool isOpen = GetBoolParam(paramsEl, "isOpen");
+                    if (!string.IsNullOrWhiteSpace(id))
+                    {
+                        _dataManager.SetVirtualFolderOpenState(id, isOpen);
+                    }
+                    return new { ok = true };
+                }
+
+                case "bin:move":
+                {
+                    string id = GetStringParam(paramsEl, "id") ?? string.Empty;
+                    string? newParentId = GetStringParam(paramsEl, "newParentId");
+                    if (!string.IsNullOrWhiteSpace(id))
+                    {
+                        await _dataManager.MoveVirtualFolderAsync(id, newParentId).ConfigureAwait(false);
+                        lock (_indexLock)
+                        {
+                            RebuildIndexLocked();
+                        }
+                    }
+                    return new { appState = BuildAppState() };
+                }
+
+                case "bin:reorder":
+                {
+                    string draggedId = GetStringParam(paramsEl, "draggedId") ?? string.Empty;
+                    string targetId = GetStringParam(paramsEl, "targetId") ?? string.Empty;
+                    string posRaw = GetStringParam(paramsEl, "position") ?? "inside";
+                    FolderDropPosition pos = posRaw.ToLowerInvariant() switch
+                    {
+                        "before" => FolderDropPosition.Before,
+                        "after" => FolderDropPosition.After,
+                        "inside" => FolderDropPosition.Inside,
+                        _ => FolderDropPosition.None
+                    };
+                    if (!string.IsNullOrWhiteSpace(draggedId) && !string.IsNullOrWhiteSpace(targetId) && pos != FolderDropPosition.None)
+                    {
+                        await _dataManager.ReorderVirtualFolderAsync(draggedId, targetId, pos).ConfigureAwait(false);
+                        lock (_indexLock)
+                        {
+                            RebuildIndexLocked();
+                        }
+                    }
+                    return new { appState = BuildAppState() };
+                }
+
+                case "bin:sync":
+                {
+                    string id = GetStringParam(paramsEl, "id") ?? string.Empty;
+                    if (string.IsNullOrWhiteSpace(id))
+                    {
+                        return new { appState = BuildAppState(), addedFiles = 0, removedFiles = 0, newSubBins = 0 };
+                    }
+                    var (addedFiles, removedFiles, newSubBins) = await _dataManager.SyncVirtualFolderAsync(id, _allFiles).ConfigureAwait(false);
+                    lock (_indexLock)
+                    {
+                        RebuildIndexLocked();
+                    }
+                    return new
+                    {
+                        appState = BuildAppState(),
+                        addedFiles,
+                        removedFiles,
+                        newSubBins
+                    };
+                }
+
+                case "bin:importFolder":
+                {
+                    string? parentId = GetStringParam(paramsEl, "parentId");
+                    string? selectedDir = await _window.Dispatcher.InvokeAsync(() =>
+                    {
+                        var dlg = new Microsoft.Win32.OpenFolderDialog
+                        {
+                            Title = "Chọn thư mục Media để Import vào Bin"
+                        };
+                        return dlg.ShowDialog(_window) == true ? dlg.FolderName : null;
+                    });
+
+                    if (string.IsNullOrWhiteSpace(selectedDir))
+                    {
+                        return new { cancelled = true };
+                    }
+
+                    var imported = await _dataManager.ImportFolderAsBinHierarchyAsync(selectedDir, _allFiles, parentId).ConfigureAwait(false);
+                    lock (_indexLock)
+                    {
+                        RebuildIndexLocked();
+                    }
+                    return new
+                    {
+                        cancelled = false,
+                        appState = BuildAppState(),
+                        folderName = imported?.Name ?? Path.GetFileName(selectedDir)
+                    };
+                }
+
+                case "bin:importFiles":
+                {
+                    string? targetFolderId = GetStringParam(paramsEl, "targetFolderId");
+                    string[]? selectedFiles = await _window.Dispatcher.InvokeAsync(() =>
+                    {
+                        var dlg = new Microsoft.Win32.OpenFileDialog
+                        {
+                            Title = "Chọn file Âm thanh / Video / Hình ảnh để Import",
+                            Multiselect = true,
+                            Filter = "Tất cả Media|*.wav;*.mp3;*.ogg;*.flac;*.aac;*.m4a;*.aiff;*.wma;*.opus;*.mp4;*.mov;*.mkv;*.avi;*.webm;*.wmv;*.m4v;*.png;*.jpg;*.jpeg;*.webp;*.gif;*.bmp;*.svg;*.psd;*.ai;*.pdf|Âm thanh|*.wav;*.mp3;*.ogg;*.flac;*.aac;*.m4a;*.aiff;*.wma;*.opus|Video|*.mp4;*.mov;*.mkv;*.avi;*.webm;*.wmv;*.m4v|Hình ảnh & Thiết kế|*.png;*.jpg;*.jpeg;*.webp;*.gif;*.bmp;*.svg;*.psd;*.ai;*.pdf|Tất cả file|*.*"
+                        };
+                        return dlg.ShowDialog(_window) == true ? dlg.FileNames : null;
+                    });
+
+                    if (selectedFiles == null || selectedFiles.Length == 0)
+                    {
+                        return new { cancelled = true };
+                    }
+
+                    var added = await _dataManager.ImportAudioFilesAsync(selectedFiles, _allFiles, targetFolderId).ConfigureAwait(false);
+                    lock (_indexLock)
+                    {
+                        RebuildIndexLocked();
+                    }
+                    return new
+                    {
+                        cancelled = false,
+                        appState = BuildAppState(),
+                        addedCount = added.Count
+                    };
+                }
+
+                case "media:delete":
+                {
+                    var filePaths = GetStringListParam(paramsEl, "filePaths");
+                    string? targetFolderId = GetStringParam(paramsEl, "targetFolderId");
+                    int removedCount = 0;
+                    if (filePaths.Count > 0)
+                    {
+                        removedCount = await _dataManager.DeleteMediaFilesAsync(filePaths, _allFiles, targetFolderId).ConfigureAwait(false);
+                        if (!string.IsNullOrEmpty(_audioPlayer.CurrentFilePath)
+                            && filePaths.Any(p => string.Equals(p, _audioPlayer.CurrentFilePath, StringComparison.OrdinalIgnoreCase)))
+                        {
+                            _audioPlayer.Stop();
+                        }
+                        lock (_indexLock)
+                        {
+                            RebuildIndexLocked();
+                        }
+                    }
+                    return new
+                    {
+                        appState = BuildAppState(),
+                        removedCount
+                    };
+                }
+
+                case "media:requestThumb":
+                {
+                    string? filePath = GetStringParam(paramsEl, "filePath");
+                    var item = FindKnownItem(filePath);
+                    if (item != null)
+                    {
+                        _ = GenerateThumbAndNotifyAsync(item);
+                    }
+                    return new { ok = true };
+                }
+
+                case "media:requestStrip":
+                {
+                    string? filePath = GetStringParam(paramsEl, "filePath");
+                    var item = FindKnownItem(filePath);
+                    if (item != null)
+                    {
+                        _ = GenerateStripAndNotifyAsync(item);
+                    }
+                    return new { ok = true };
+                }
+
+                case "media:openLocation":
+                {
+                    string? filePath = GetStringParam(paramsEl, "filePath");
+                    if (!string.IsNullOrWhiteSpace(filePath) && File.Exists(filePath))
+                    {
+                        Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{filePath}\"")
+                        {
+                            UseShellExecute = true
+                        });
+                    }
+                    return new { ok = true };
+                }
+
+                case "player:load":
+                {
+                    string filePath = GetStringParam(paramsEl, "filePath") ?? string.Empty;
+                    bool autoPlay = GetBoolParam(paramsEl, "autoPlay");
+                    var item = FindKnownItem(filePath);
+
+                    _audioPlayer.InPosition = 0;
+                    _audioPlayer.OutPosition = 0;
+
+                    await _audioPlayer.LoadFileAsync(filePath, autoPlay, item?.Duration ?? 0).ConfigureAwait(false);
+                    return BuildPlayerStateDto(item);
+                }
+
+                case "player:play":
+                    _audioPlayer.Play();
+                    return new { isPlaying = _audioPlayer.IsPlaying };
+
+                case "player:pause":
+                    _audioPlayer.Pause();
+                    return new { isPlaying = _audioPlayer.IsPlaying };
+
+                case "player:toggle":
+                    _audioPlayer.TogglePlay();
+                    return new { isPlaying = _audioPlayer.IsPlaying };
+
+                case "player:seek":
+                {
+                    double seconds = GetDoubleParam(paramsEl, "seconds");
+                    _audioPlayer.Seek(seconds);
+                    return new { ok = true };
+                }
+
+                case "player:setVolume":
+                {
+                    double vol = Math.Clamp(GetDoubleParam(paramsEl, "volume", 1.0), 0.0, 1.0);
+                    _audioPlayer.Volume = vol;
+                    _audioPlayer.IsMuted = vol <= 0.0;
+                    _dataManager.Settings.Volume = vol;
+                    _dataManager.Settings.IsMuted = _audioPlayer.IsMuted;
+                    _ = _dataManager.SaveSettingsAsync();
+                    return new { ok = true };
+                }
+
+                case "player:setMuted":
+                {
+                    bool muted = GetBoolParam(paramsEl, "muted");
+                    _audioPlayer.IsMuted = muted;
+                    _dataManager.Settings.IsMuted = muted;
+                    _ = _dataManager.SaveSettingsAsync();
+                    return new { ok = true };
+                }
+
+                case "player:setLoop":
+                {
+                    bool looping = GetBoolParam(paramsEl, "looping");
+                    _audioPlayer.IsLooping = looping;
+                    _dataManager.Settings.IsLooping = looping;
+                    _ = _dataManager.SaveSettingsAsync();
+                    return new { ok = true };
+                }
+
+                case "player:setSelection":
+                {
+                    double inSec = GetDoubleParam(paramsEl, "inSec");
+                    double outSec = GetDoubleParam(paramsEl, "outSec");
+                    _audioPlayer.InPosition = inSec;
+                    _audioPlayer.OutPosition = outSec;
+                    return new { ok = true };
+                }
+
+                case "drag:startFiles":
+                {
+                    var filePaths = GetStringListParam(paramsEl, "filePaths");
+                    bool useTrim = GetBoolParam(paramsEl, "useTrim");
+                    if (filePaths.Count > 0)
+                    {
+                        _ = _window.Dispatcher.BeginInvoke(() => StartNativeFileDragOut(filePaths, useTrim));
+                    }
+                    return new { ok = true };
+                }
+
+                case "update:check":
+                {
+                    var res = await _updateService.CheckForUpdateAsync().ConfigureAwait(false);
+                    _lastUpdateCheck = res;
+                    return new UpdateCheckDto
+                    {
+                        IsSuccess = res.IsSuccess,
+                        IsUpdateAvailable = res.IsUpdateAvailable,
+                        CurrentVersion = res.CurrentVersion,
+                        LatestVersion = res.LatestManifest?.Version,
+                        ReleaseNotes = res.LatestManifest?.ReleaseNotes,
+                        SourceDescription = res.SourceDescription,
+                        ErrorMessage = res.ErrorMessage
+                    };
+                }
+
+                case "update:apply":
+                {
+                    if (_lastUpdateCheck == null || !_lastUpdateCheck.IsUpdateAvailable)
+                    {
+                        _lastUpdateCheck = await _updateService.CheckForUpdateAsync().ConfigureAwait(false);
+                    }
+                    if (_lastUpdateCheck == null || !_lastUpdateCheck.IsUpdateAvailable || _lastUpdateCheck.LatestManifest == null)
+                    {
+                        return new { success = false, message = "Hiện tại đã là phiên bản mới nhất." };
+                    }
+                    var (success, message) = await _updateService.DownloadAndApplyUpdateAsync(_lastUpdateCheck).ConfigureAwait(false);
+                    return new { success, message };
+                }
+
+                default:
+                    return new { ok = true };
+            }
+        }
+
+        private async Task RefreshLibraryFromDiskAsync()
+        {
+            if (_dataManager.Settings.VirtualFolders.Any(v => !string.IsNullOrWhiteSpace(v.LinkedPath)))
+            {
+                await _dataManager.SyncAllLinkedFoldersAsync(_allFiles, autoOnly: false).ConfigureAwait(false);
+            }
+
+            List<string> allPathsToCheck;
+            lock (_indexLock)
+            {
+                allPathsToCheck = _allFiles
+                    .Select(f => f.FilePath)
+                    .Where(p => !string.IsNullOrWhiteSpace(p))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+            }
+
+            var deadBag = new ConcurrentBag<string>();
+            await Task.Run(() =>
+            {
+                Parallel.ForEach(allPathsToCheck, new ParallelOptions { MaxDegreeOfParallelism = 32 }, p =>
+                {
+                    try
+                    {
+                        string? root = Path.GetPathRoot(p);
+                        if (!string.IsNullOrEmpty(root) && Directory.Exists(root) && !File.Exists(p))
+                        {
+                            deadBag.Add(p);
+                        }
+                    }
+                    catch
+                    {
+                    }
+                });
+            }).ConfigureAwait(false);
+
+            if (!deadBag.IsEmpty)
+            {
+                var deadSet = new HashSet<string>(deadBag, StringComparer.OrdinalIgnoreCase);
+                lock (_indexLock)
+                {
+                    _allFiles.RemoveAll(f => deadSet.Contains(f.FilePath) || deadSet.Contains(f.FilePathNorm));
+                }
+                foreach (var vf in _dataManager.Settings.VirtualFolders.ToList())
+                {
+                    vf.Files.RemoveAll(f => deadSet.Contains(f));
+                }
+                foreach (string dead in deadSet)
+                {
+                    _dataManager.Settings.Tags.Remove(dead);
+                    _dataManager.Settings.Tags.Remove(dead.Replace('/', '\\'));
+                }
+                _ = _dataManager.SaveSettingsAsync();
+                _ = _dataManager.SaveLibraryIndexCacheAsync(_allFiles);
+            }
+
+            if (!string.IsNullOrEmpty(_audioPlayer.CurrentFilePath) && !File.Exists(_audioPlayer.CurrentFilePath))
+            {
+                _audioPlayer.Stop();
+            }
+
+            lock (_indexLock)
+            {
+                RebuildIndexLocked();
+            }
+        }
+
+        private async Task GenerateThumbAndNotifyAsync(SfxItem item)
+        {
+            try
+            {
+                await _videoPreview.EnsureThumbnailAsync(item, allowCloudHydrate: false).ConfigureAwait(false);
+                if (_disposed) return;
+
+                await _window.Dispatcher.InvokeAsync(() =>
+                {
+                    string thumbPath = _videoPreview.GetThumbnailFilePath(item.FilePath);
+                    long v = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                    string? thumbUrl = null;
+
+                    if (File.Exists(thumbPath))
+                    {
+                        thumbUrl = BuildMediaUrl("thumb", item.FilePath, v);
+                    }
+                    else if (item.IsImage && WebImageExtensions.Contains(item.Extension) && File.Exists(item.FilePath))
+                    {
+                        thumbUrl = BuildMediaUrl("file", item.FilePath, v);
+                    }
+
+                    if (!string.IsNullOrEmpty(thumbUrl))
+                    {
+                        PushEvent("media:thumbReady", new
+                        {
+                            filePath = item.FilePath,
+                            thumbUrl,
+                            resolutionBadge = item.ResolutionBadge,
+                            duration = item.Duration,
+                            durationText = item.DurationText
+                        });
+                    }
+                }, DispatcherPriority.Background);
+            }
+            catch
+            {
+            }
+        }
+
+        private async Task GenerateStripAndNotifyAsync(SfxItem item)
+        {
+            try
+            {
+                await _videoPreview.EnsureScrubStripAsync(item, allowCloudHydrate: false).ConfigureAwait(false);
+                if (_disposed) return;
+
+                string stripPath = _videoPreview.GetScrubStripFilePath(item.FilePath);
+                if (File.Exists(stripPath))
+                {
+                    long v = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                    PushEvent("media:stripReady", new
+                    {
+                        filePath = item.FilePath,
+                        stripUrl = BuildMediaUrl("strip", item.FilePath, v)
+                    });
+                }
+            }
+            catch
+            {
+            }
+        }
+
+        private void StartNativeFileDragOut(List<string> filePaths, bool useTrim)
+        {
+            try
+            {
+                var compatiblePaths = new List<string>();
+
+                if (useTrim && filePaths.Count == 1 && _audioPlayer.HasSelection)
+                {
+                    string src = filePaths[0];
+                    string? trimmed = _audioPlayer.ExportTrimmedWav(src, _audioPlayer.InPosition, _audioPlayer.OutPosition);
+                    if (!string.IsNullOrEmpty(trimmed) && File.Exists(trimmed))
+                    {
+                        compatiblePaths.Add(trimmed);
+                    }
+                }
+
+                if (compatiblePaths.Count == 0)
+                {
+                    foreach (string path in filePaths)
+                    {
+                        string compat = _audioPlayer.EnsureDragCompatibleFile(path);
+                        if (!string.IsNullOrEmpty(compat) && File.Exists(compat))
+                        {
+                            compatiblePaths.Add(compat);
+                        }
+                    }
+                }
+
+                if (compatiblePaths.Count > 0)
+                {
+                    var data = new DataObject(DataFormats.FileDrop, compatiblePaths.ToArray());
+                    DragDrop.DoDragDrop(_window, data, DragDropEffects.Copy);
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"StartNativeFileDragOut error: {ex.Message}");
+            }
+        }
+
+        private AppStateDto BuildAppState()
+        {
+            List<SfxItem> itemsSnapshot;
+            List<VirtualFolderNode> rootsSnapshot;
+            lock (_indexLock)
+            {
+                itemsSnapshot = _allFiles.ToList();
+                rootsSnapshot = _rootFolders.ToList();
+            }
+
+            var tagCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (var item in itemsSnapshot)
+            {
+                foreach (string tag in item.Tags)
+                {
+                    if (string.IsNullOrWhiteSpace(tag)) continue;
+                    tagCounts[tag] = tagCounts.TryGetValue(tag, out int c) ? c + 1 : 1;
+                }
+            }
+
+            foreach (string knownTag in _dataManager.GetAllUniqueTags(itemsSnapshot))
+            {
+                if (!string.IsNullOrWhiteSpace(knownTag) && !tagCounts.ContainsKey(knownTag))
+                {
+                    tagCounts[knownTag] = 0;
+                }
+            }
+
+            var tagList = tagCounts
+                .OrderByDescending(kv => kv.Value)
+                .ThenBy(kv => kv.Key, StringComparer.OrdinalIgnoreCase)
+                .Select(kv => new TagSummaryDto { Name = kv.Key, Count = kv.Value })
+                .ToList();
+
+            var stats = _dataManager.GetCacheStats(itemsSnapshot.Count);
+
+            return new AppStateDto
+            {
+                Version = _updateService.GetCurrentVersion(),
+                AlwaysOnTop = _dataManager.Settings.AlwaysOnTop,
+                AutoPreview = _dataManager.Settings.AutoPreview,
+                Volume = _audioPlayer.Volume,
+                IsMuted = _audioPlayer.IsMuted,
+                IsLooping = _audioPlayer.IsLooping,
+                CacheSizeText = FormatCacheBytes(stats.TotalBytes),
+                HasUpdateAvailable = _lastUpdateCheck?.IsUpdateAvailable == true,
+                LatestVersion = _lastUpdateCheck?.LatestManifest?.Version,
+                ReleaseNotes = _lastUpdateCheck?.LatestManifest?.ReleaseNotes,
+                TotalFiles = itemsSnapshot.Count,
+                UntaggedCount = itemsSnapshot.Count(f => f.Tags.Count == 0),
+                AllTags = tagList,
+                Bins = rootsSnapshot.Select(MapBinNode).ToList()
+            };
+        }
+
+        private QueryResultDto RunQuery(QueryParamsDto q)
+        {
+            List<SfxItem> itemsSnapshot;
+            List<VirtualFolderNode> rootsSnapshot;
+            lock (_indexLock)
+            {
+                itemsSnapshot = _allFiles.ToList();
+                rootsSnapshot = _rootFolders.ToList();
+            }
+
+            string rawQuery = (q.Search ?? string.Empty).Trim();
+            string[] queryTerms = string.IsNullOrEmpty(rawQuery)
+                ? Array.Empty<string>()
+                : SearchNormalizer.Normalize(rawQuery).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+            var wantedNormTags = (q.Tags ?? new List<string>())
+                .Where(t => !string.IsNullOrWhiteSpace(t))
+                .Select(SearchNormalizer.Normalize)
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+
+            string mediaTypeFilter = string.IsNullOrWhiteSpace(q.MediaType) ? "all" : q.MediaType.ToLowerInvariant();
+            bool hasSearchOrTagFilter = queryTerms.Length > 0
+                || wantedNormTags.Count > 0
+                || q.UntaggedOnly
+                || mediaTypeFilter != "all";
+
+            HashSet<string>? allowedFiles = null;
+            var visibleSubfolders = new List<VirtualFolderNode>();
+            var breadcrumb = new List<BreadcrumbSegmentDto>
+            {
+                new() { Id = null, Name = "Thư viện gốc" }
+            };
+
+            if (!string.IsNullOrWhiteSpace(q.FolderId))
+            {
+                var pathNodes = new List<VirtualFolderNode>();
+                var target = FindNodeWithPath(rootsSnapshot, q.FolderId, pathNodes);
+                if (target != null)
+                {
+                    foreach (var seg in pathNodes)
+                    {
+                        breadcrumb.Add(new BreadcrumbSegmentDto { Id = seg.Id, Name = seg.Name });
+                    }
+
+                    allowedFiles = q.IncludeSubfolders ? target.AllDescendantFiles : target.DirectFiles;
+
+                    if (!q.IncludeSubfolders && target.Children.Count > 0)
+                    {
+                        visibleSubfolders = queryTerms.Length > 0
+                            ? target.Children
+                                .Where(c => SearchNormalizer.MatchesAllTerms(SearchNormalizer.Normalize(c.Name), queryTerms))
+                                .ToList()
+                            : target.Children.ToList();
+                    }
+                }
+            }
+            else if (!q.IncludeSubfolders && !hasSearchOrTagFilter && rootsSnapshot.Count > 0)
+            {
+                visibleSubfolders = rootsSnapshot.ToList();
+                var allFolderFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var rf in rootsSnapshot)
+                {
+                    allFolderFiles.UnionWith(rf.AllDescendantFiles);
+                }
+                allowedFiles = new HashSet<string>(
+                    itemsSnapshot.Select(x => x.FilePathNorm).Where(p => !allFolderFiles.Contains(p)),
+                    StringComparer.OrdinalIgnoreCase);
+            }
+
+            var scoped = itemsSnapshot
+                .Where(item => allowedFiles == null || allowedFiles.Contains(item.FilePathNorm))
+                .ToList();
+
+            int totalCount = scoped.Count;
+
+            var filtered = scoped.Where(item =>
+            {
+                if (q.UntaggedOnly && item.Tags.Count > 0) return false;
+
+                if (mediaTypeFilter != "all")
+                {
+                    bool matchType = mediaTypeFilter switch
+                    {
+                        "audio" => item.IsAudio,
+                        "video" => item.IsVideo,
+                        "image" => item.IsImage,
+                        "design" => item.IsDesign,
+                        _ => true
+                    };
+                    if (!matchType) return false;
+                }
+
+                if (wantedNormTags.Count > 0)
+                {
+                    var itemNormTags = item.NormalizedTags;
+                    if (q.TagLogicAnd)
+                    {
+                        if (!wantedNormTags.All(wt => itemNormTags.Contains(wt))) return false;
+                    }
+                    else
+                    {
+                        if (!wantedNormTags.Any(wt => itemNormTags.Contains(wt))) return false;
+                    }
+                }
+
+                if (queryTerms.Length > 0 && !SearchNormalizer.MatchesAllTerms(item.SearchNormalized, queryTerms))
+                {
+                    return false;
+                }
+
+                return true;
+            });
+
+            IEnumerable<SfxItem> sorted = (q.SortBy ?? "name").ToLowerInvariant() switch
+            {
+                "folder" => q.SortDesc
+                    ? filtered.OrderByDescending(x => x.FolderName).ThenBy(x => x.FileName)
+                    : filtered.OrderBy(x => x.FolderName).ThenBy(x => x.FileName),
+                "created" => q.SortDesc
+                    ? filtered.OrderByDescending(x => x.CreatedDate).ThenBy(x => x.FileName)
+                    : filtered.OrderBy(x => x.CreatedDate).ThenBy(x => x.FileName),
+                "duration" => q.SortDesc
+                    ? filtered.OrderByDescending(x => x.Duration)
+                    : filtered.OrderBy(x => x.Duration),
+                "format" => q.SortDesc
+                    ? filtered.OrderByDescending(x => x.Extension).ThenBy(x => x.FileName)
+                    : filtered.OrderBy(x => x.Extension).ThenBy(x => x.FileName),
+                "size" => q.SortDesc
+                    ? filtered.OrderByDescending(x => x.FileSize)
+                    : filtered.OrderBy(x => x.FileSize),
+                _ => q.SortDesc
+                    ? filtered.OrderByDescending(x => x.FileName)
+                    : filtered.OrderBy(x => x.FileName)
+            };
+
+            var itemDtos = sorted.Select(MapMediaItem).ToList();
+
+            return new QueryResultDto
+            {
+                Items = itemDtos,
+                Subfolders = visibleSubfolders.Select(MapBinNode).ToList(),
+                TotalCount = totalCount,
+                FilteredCount = itemDtos.Count,
+                UntaggedCount = itemsSnapshot.Count(f => f.Tags.Count == 0),
+                Breadcrumb = breadcrumb
+            };
+        }
+
+        private MediaItemDto MapMediaItem(SfxItem item)
+        {
+            string mediaType = item.IsVideo ? "video" : (item.IsImage ? "image" : (item.IsDesign ? "design" : "audio"));
+
+            bool hasThumb = false;
+            string? thumbUrl = null;
+            bool hasStrip = false;
+            string? stripUrl = null;
+
+            if (!item.IsAudio && !string.IsNullOrWhiteSpace(item.FilePath))
+            {
+                string thumbPath = _videoPreview.GetThumbnailFilePath(item.FilePath);
+                if (File.Exists(thumbPath))
+                {
+                    hasThumb = true;
+                    thumbUrl = BuildMediaUrl("thumb", item.FilePath);
+                }
+
+                if (item.IsVideo)
+                {
+                    string stripPath = _videoPreview.GetScrubStripFilePath(item.FilePath);
+                    if (File.Exists(stripPath))
+                    {
+                        hasStrip = true;
+                        stripUrl = BuildMediaUrl("strip", item.FilePath);
+                    }
+                }
+            }
+
+            return new MediaItemDto
+            {
+                FilePath = item.FilePath,
+                FileName = item.FileName,
+                BaseName = item.BaseName,
+                RelativePath = item.RelativePath,
+                Extension = item.Extension,
+                FolderName = item.FolderName,
+                FileSize = item.FileSize,
+                FileSizeText = item.FileSizeText,
+                CreatedDate = item.CreatedDate != DateTime.MinValue ? item.CreatedDate.ToString("O") : string.Empty,
+                CreatedDateText = item.CreatedDateText,
+                Duration = item.Duration,
+                DurationText = item.DurationText,
+                MediaType = mediaType,
+                ResolutionBadge = item.ResolutionBadge,
+                IsCloudOnly = item.IsCloudOnly,
+                Tags = item.Tags.ToList(),
+                ThumbUrl = thumbUrl,
+                StripUrl = stripUrl,
+                HasThumb = hasThumb,
+                HasStrip = hasStrip
+            };
+        }
+
+        private static BinNodeDto MapBinNode(VirtualFolderNode node)
+        {
+            return new BinNodeDto
+            {
+                Id = node.Id,
+                Name = node.Name,
+                ParentId = node.ParentId,
+                LinkedPath = node.LinkedPath,
+                AutoSync = node.AutoSync,
+                IsOpen = node.IsExpanded,
+                DirectCount = node.DirectCount,
+                TotalCount = node.TotalCount,
+                Children = node.Children.Select(MapBinNode).ToList()
+            };
+        }
+
+        private PlayerStateDto BuildPlayerStateDto(SfxItem? loadedItem)
+        {
+            string? currentPath = _audioPlayer.CurrentFilePath ?? loadedItem?.FilePath;
+            double dur = _audioPlayer.TotalDuration > 0
+                ? _audioPlayer.TotalDuration
+                : (loadedItem?.Duration ?? 0);
+
+            float[]? peaks = !string.IsNullOrEmpty(currentPath)
+                && string.Equals(_lastWaveformPath, currentPath, StringComparison.OrdinalIgnoreCase)
+                ? _lastWaveformPeaks
+                : null;
+
+            return new PlayerStateDto
+            {
+                FilePath = currentPath,
+                IsPlaying = _audioPlayer.IsPlaying,
+                CurrentTime = _audioPlayer.CurrentTime,
+                Duration = dur,
+                Peaks = peaks,
+                InSec = _audioPlayer.InPosition,
+                OutSec = _audioPlayer.OutPosition
+            };
+        }
+
+        private void OnAudioPositionChanged(double currentSec, double totalSec)
+        {
+            if (_disposed) return;
+
+            long now = Environment.TickCount64;
+            if (now - _lastPositionPushTicks < 30) return;
+            _lastPositionPushTicks = now;
+
+            PushEvent("player:position", new
+            {
+                currentTime = currentSec,
+                duration = totalSec
+            });
+        }
+
+        private void OnAudioPlaybackStopped()
+        {
+            if (_disposed) return;
+            PushEvent("player:stopped", new { });
+        }
+
+        private void OnAudioWaveformReady(string path, float[] peaks, double duration)
+        {
+            if (_disposed) return;
+            _lastWaveformPath = path;
+            _lastWaveformPeaks = peaks;
+            PushEvent("player:waveform", new
+            {
+                filePath = path,
+                peaks,
+                duration
+            });
+        }
+
+        private async Task CheckForUpdateSilentlyOnStartupAsync()
+        {
+            try
+            {
+                await Task.Delay(2500).ConfigureAwait(false);
+                if (_disposed) return;
+
+                var res = await _updateService.CheckForUpdateAsync().ConfigureAwait(false);
+                if (res.IsSuccess)
+                {
+                    _lastUpdateCheck = res;
+                    PushEvent("update:status", new
+                    {
+                        hasUpdateAvailable = res.IsUpdateAvailable,
+                        latestVersion = res.LatestManifest?.Version
+                    });
+                }
+            }
+            catch
+            {
+            }
+        }
+
+        private void SetupDropboxWatcher()
+        {
+            DisposeWatchers();
+
+            try
+            {
+                string syncFile = DataManager.DropboxSyncFile;
+                string? syncDir = Path.GetDirectoryName(syncFile);
+                string syncName = Path.GetFileName(syncFile);
+                if (!string.IsNullOrWhiteSpace(syncDir) && Directory.Exists(syncDir) && !string.IsNullOrWhiteSpace(syncName))
+                {
+                    var tagWatcher = new FileSystemWatcher(syncDir, syncName)
+                    {
+                        IncludeSubdirectories = false,
+                        NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size
+                    };
+                    tagWatcher.Changed += OnTagSyncFileChangedFromDropbox;
+                    tagWatcher.Created += OnTagSyncFileChangedFromDropbox;
+                    tagWatcher.Renamed += OnTagSyncFileChangedFromDropbox;
+                    tagWatcher.EnableRaisingEvents = true;
+                    _folderWatchers.Add(tagWatcher);
+                }
+            }
+            catch
+            {
+            }
+        }
+
+        private void OnTagSyncFileChangedFromDropbox(object sender, FileSystemEventArgs e)
+        {
+            if (_disposed) return;
+            if ((DateTime.UtcNow - _dataManager.LastLocalSaveUtc).TotalSeconds < 3.5) return;
+
+            _ = _window.Dispatcher.BeginInvoke(() =>
+            {
+                if (_disposed) return;
+                if (_tagSyncDebounceTimer == null)
+                {
+                    _tagSyncDebounceTimer = new DispatcherTimer
+                    {
+                        Interval = TimeSpan.FromMilliseconds(1200)
+                    };
+                    _tagSyncDebounceTimer.Tick += async (_, _) =>
+                    {
+                        _tagSyncDebounceTimer.Stop();
+                        if (_disposed) return;
+                        if ((DateTime.UtcNow - _dataManager.LastLocalSaveUtc).TotalSeconds < 3.5) return;
+
+                        try
+                        {
+                            bool ok = await _dataManager.SyncWithDropboxMasterAsync(_allFiles).ConfigureAwait(false);
+                            if (ok && !_disposed)
+                            {
+                                lock (_indexLock)
+                                {
+                                    RebuildIndexLocked();
+                                }
+                                PushEvent("library:changed", BuildAppState());
+                            }
+                        }
+                        catch
+                        {
+                        }
+                    };
+                }
+
+                _tagSyncDebounceTimer.Stop();
+                _tagSyncDebounceTimer.Start();
+            });
+        }
+
+        private void DisposeWatchers()
+        {
+            foreach (var w in _folderWatchers)
+            {
+                try
+                {
+                    w.EnableRaisingEvents = false;
+                    w.Dispose();
+                }
+                catch
+                {
+                }
+            }
+            _folderWatchers.Clear();
+        }
+
+        private void SendResponse(BridgeResponse response)
+        {
+            if (_disposed) return;
+            string payloadJson = JsonSerializer.Serialize(response, BridgeJson.Options);
+            _ = _window.Dispatcher.BeginInvoke(() =>
+            {
+                if (_disposed) return;
+                try
+                {
+                    _webView.PostWebMessageAsJson(payloadJson);
+                }
+                catch
+                {
+                }
+            });
+        }
+
+        private void PushEvent(string eventName, object? payload)
+        {
+            if (_disposed) return;
+            string payloadJson = JsonSerializer.Serialize(new BridgeEvent
+            {
+                Event = eventName,
+                Payload = payload
+            }, BridgeJson.Options);
+
+            _ = _window.Dispatcher.BeginInvoke(() =>
+            {
+                if (_disposed) return;
+                try
+                {
+                    _webView.PostWebMessageAsJson(payloadJson);
+                }
+                catch
+                {
+                }
+            });
+        }
+
+        private static VirtualFolderNode? FindNodeWithPath(
+            IEnumerable<VirtualFolderNode> nodes,
+            string id,
+            List<VirtualFolderNode> path)
+        {
+            foreach (var node in nodes)
+            {
+                path.Add(node);
+                if (string.Equals(node.Id, id, StringComparison.Ordinal))
+                {
+                    return node;
+                }
+                var found = FindNodeWithPath(node.Children, id, path);
+                if (found != null)
+                {
+                    return found;
+                }
+                path.RemoveAt(path.Count - 1);
+            }
+            return null;
+        }
+
+        private static string BuildMediaUrl(string kind, string filePath, long? cacheBust = null)
+        {
+            string url = $"{MediaHostPrefix}{kind}?p={Uri.EscapeDataString(filePath)}";
+            return cacheBust.HasValue ? $"{url}&v={cacheBust.Value}" : url;
+        }
+
+        private static string? ExtractQueryParam(string query, string key)
+        {
+            if (string.IsNullOrEmpty(query)) return null;
+            string trimmed = query.StartsWith('?') ? query[1..] : query;
+            foreach (string part in trimmed.Split('&', StringSplitOptions.RemoveEmptyEntries))
+            {
+                int eq = part.IndexOf('=');
+                if (eq <= 0) continue;
+                string k = Uri.UnescapeDataString(part[..eq]);
+                if (string.Equals(k, key, StringComparison.Ordinal))
+                {
+                    return Uri.UnescapeDataString(part[(eq + 1)..]);
+                }
+            }
+            return null;
+        }
+
+        private static string GetImageMimeType(string ext) => ext.ToLowerInvariant() switch
+        {
+            ".png" => "image/png",
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".webp" => "image/webp",
+            ".gif" => "image/gif",
+            ".bmp" => "image/bmp",
+            ".svg" => "image/svg+xml",
+            _ => "application/octet-stream"
+        };
+
+        private static string FormatCacheBytes(long bytes)
+        {
+            if (bytes <= 0) return "0 KB";
+            double kb = bytes / 1024.0;
+            if (kb < 1024.0) return $"{kb:0.0} KB";
+            double mb = kb / 1024.0;
+            if (mb < 1024.0) return $"{mb:0.00} MB";
+            double gb = mb / 1024.0;
+            return $"{gb:0.00} GB";
+        }
+
+        private static string? GetStringParam(JsonElement? el, string name)
+        {
+            if (!el.HasValue || el.Value.ValueKind != JsonValueKind.Object) return null;
+            if (el.Value.TryGetProperty(name, out var prop) && prop.ValueKind == JsonValueKind.String)
+            {
+                return prop.GetString();
+            }
+            return null;
+        }
+
+        private static bool GetBoolParam(JsonElement? el, string name, bool fallback = false)
+        {
+            if (!el.HasValue || el.Value.ValueKind != JsonValueKind.Object) return fallback;
+            if (el.Value.TryGetProperty(name, out var prop))
+            {
+                if (prop.ValueKind == JsonValueKind.True) return true;
+                if (prop.ValueKind == JsonValueKind.False) return false;
+            }
+            return fallback;
+        }
+
+        private static double GetDoubleParam(JsonElement? el, string name, double fallback = 0)
+        {
+            if (!el.HasValue || el.Value.ValueKind != JsonValueKind.Object) return fallback;
+            if (el.Value.TryGetProperty(name, out var prop) && prop.ValueKind == JsonValueKind.Number)
+            {
+                return prop.GetDouble();
+            }
+            return fallback;
+        }
+
+        private static List<string> GetStringListParam(JsonElement? el, string name)
+        {
+            var list = new List<string>();
+            if (!el.HasValue || el.Value.ValueKind != JsonValueKind.Object) return list;
+            if (el.Value.TryGetProperty(name, out var prop) && prop.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in prop.EnumerateArray())
+                {
+                    if (item.ValueKind == JsonValueKind.String)
+                    {
+                        string? s = item.GetString();
+                        if (!string.IsNullOrEmpty(s)) list.Add(s);
+                    }
+                }
+            }
+            return list;
+        }
+
+        private static T? GetSubParam<T>(JsonElement? el, string name) where T : class
+        {
+            if (!el.HasValue || el.Value.ValueKind != JsonValueKind.Object) return null;
+            if (el.Value.TryGetProperty(name, out var prop) && prop.ValueKind == JsonValueKind.Object)
+            {
+                return JsonSerializer.Deserialize<T>(prop.GetRawText(), BridgeJson.Options);
+            }
+            return null;
+        }
+
+        public void Dispose()
+        {
+            if (_disposed) return;
+            _disposed = true;
+
+            try
+            {
+                _webView.WebResourceRequested -= OnWebResourceRequested;
+                _webView.WebMessageReceived -= OnWebMessageReceived;
+            }
+            catch
+            {
+            }
+
+            _audioPlayer.PositionChanged -= OnAudioPositionChanged;
+            _audioPlayer.PlaybackStopped -= OnAudioPlaybackStopped;
+            _audioPlayer.WaveformReady -= OnAudioWaveformReady;
+
+            _tagSyncDebounceTimer?.Stop();
+            DisposeWatchers();
+
+            _dataManager.Settings.AlwaysOnTop = _window.Topmost;
+            _dataManager.Settings.Volume = _audioPlayer.Volume;
+            _dataManager.Settings.IsMuted = _audioPlayer.IsMuted;
+            _dataManager.Settings.IsLooping = _audioPlayer.IsLooping;
+            _dataManager.SaveSettingsNow();
+
+            _audioPlayer.Stop();
+            _audioPlayer.Dispose();
+            _initGate.Dispose();
+        }
+    }
+}

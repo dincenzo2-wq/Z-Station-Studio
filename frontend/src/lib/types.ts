@@ -1,0 +1,108 @@
+export type MediaType = 'all' | 'audio' | 'video' | 'image' | 'design'
+
+export type SortField = 'name' | 'folder' | 'created' | 'duration' | 'format' | 'size'
+
+export type BinDropPosition = 'before' | 'inside' | 'after'
+
+export interface MediaItem {
+    filePath: string
+    fileName: string
+    baseName: string
+    relativePath: string
+    extension: string
+    folderName: string
+    fileSize: number
+    fileSizeText: string
+    createdDate: string
+    createdDateText: string
+    duration: number
+    durationText: string
+    mediaType: Exclude<MediaType, 'all'>
+    resolutionBadge: string
+    isCloudOnly: boolean
+    tags: string[]
+    thumbUrl?: string
+    stripUrl?: string
+    hasThumb: boolean
+    hasStrip: boolean
+}
+
+export interface BinNode {
+    id: string
+    name: string
+    parentId?: string | null
+    linkedPath?: string | null
+    autoSync: boolean
+    isOpen: boolean
+    directCount: number
+    totalCount: number
+    children: BinNode[]
+}
+
+export interface TagSummary {
+    name: string
+    count: number
+}
+
+export interface BreadcrumbSegment {
+    id: string | null
+    name: string
+}
+
+export interface AppState {
+    version: string
+    alwaysOnTop: boolean
+    autoPreview: boolean
+    volume: number
+    isMuted: boolean
+    isLooping: boolean
+    cacheSizeText: string
+    hasUpdateAvailable: boolean
+    latestVersion?: string
+    releaseNotes?: string
+    totalFiles: number
+    untaggedCount: number
+    allTags: TagSummary[]
+    bins: BinNode[]
+}
+
+export interface QueryParams {
+    folderId: string | null
+    includeSubfolders: boolean
+    search: string
+    tags: string[]
+    untaggedOnly: boolean
+    tagLogicAnd: boolean
+    mediaType: MediaType
+    sortBy: SortField
+    sortDesc: boolean
+}
+
+export interface QueryResult {
+    items: MediaItem[]
+    subfolders: BinNode[]
+    totalCount: number
+    filteredCount: number
+    untaggedCount: number
+    breadcrumb: BreadcrumbSegment[]
+}
+
+export interface PlayerState {
+    filePath: string | null
+    isPlaying: boolean
+    currentTime: number
+    duration: number
+    peaks: number[] | null
+    inSec: number
+    outSec: number
+}
+
+export interface UpdateCheckDto {
+    isSuccess: boolean
+    isUpdateAvailable: boolean
+    currentVersion: string
+    latestVersion?: string
+    releaseNotes?: string
+    sourceDescription?: string
+    errorMessage?: string
+}

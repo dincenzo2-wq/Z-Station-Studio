@@ -1,0 +1,816 @@
+import { type DragEvent, type MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { FolderPlus as FolderPlusIcon } from '@zappicon/react'
+import { HeaderBar } from './components/HeaderBar'
+import { IconTile } from './components/look/IconTile'
+import { Panel } from './components/look/Panel'
+import { MediaList } from './components/MediaList'
+import { MediaToolbar } from './components/MediaToolbar'
+import { PlayerDock } from './components/PlayerDock'
+import { Sidebar } from './components/Sidebar'
+import { TagStrip } from './components/TagStrip'
+import { ThumbnailGrid } from './components/ThumbnailGrid'
+import { toastError, toastSuccess, toastWarning } from './components/toast'
+import { invoke, onBridgeEvent, postExternalDrop } from './lib/bridge'
+import type {
+    AppState,
+    BinDropPosition,
+    BinNode,
+    MediaItem,
+    MediaType,
+    PlayerState,
+    QueryParams,
+    QueryResult,
+    SortField,
+    UpdateCheckDto,
+} from './lib/types'
+
+function findBinName(bins: BinNode[], id: string | null): string | null {
+    if (!id) return null
+    for (const b of bins) {
+        if (b.id === id) return b.name
+        const child = findBinName(b.children, id)
+        if (child) return child
+    }
+    return null
+}
+
+const EMPTY_APP_STATE: AppState = {
+    version: '3.0.0',
+    alwaysOnTop: true,
+    autoPreview: true,
+    volume: 1,
+    isMuted: false,
+    isLooping: false,
+    cacheSizeText: '0 KB',
+    hasUpdateAvailable: false,
+    totalFiles: 0,
+    untaggedCount: 0,
+    allTags: [],
+    bins: [],
+}
+
+const EMPTY_QUERY_RESULT: QueryResult = {
+    items: [],
+    subfolders: [],
+    totalCount: 0,
+    filteredCount: 0,
+    untaggedCount: 0,
+    breadcrumb: [{ id: null, name: 'Thư viện gốc' }],
+}
+
+export default function App() {
+    const [appState, setAppState] = useState<AppState>(EMPTY_APP_STATE)
+    const [queryResult, setQueryResult] = useState<QueryResult>(EMPTY_QUERY_RESULT)
+    const [playerState, setPlayerState] = useState<PlayerState>({
+        filePath: null,
+        isPlaying: false,
+        currentTime: 0,
+        duration: 0,
+        peaks: null,
+        inSec: 0,
+        outSec: 0,
+    })
+
+    const [sidebarOpen, setSidebarOpen] = useState(true)
+    const [quickTagOpen, setQuickTagOpen] = useState(false)
+    const [rescanning, setRescanning] = useState(false)
+    const [isThumbnailMode, setIsThumbnailMode] = useState(false)
+    const [thumbSize, setThumbSize] = useState(230)
+    const [editingBinId, setEditingBinId] = useState<string | null>(null)
+    const [externalDropHover, setExternalDropHover] = useState(false)
+
+    // Query filters
+    const [selectedBinId, setSelectedBinId] = useState<string | null>(null)
+    const [includeSubfolders, setIncludeSubfolders] = useState(false)
+    const [search, setSearch] = useState('')
+    const [selectedTags, setSelectedTags] = useState<string[]>([])
+    const [untaggedOnly, setUntaggedOnly] = useState(false)
+    const [tagLogicAnd, setTagLogicAnd] = useState(true)
+    const [mediaType, setMediaType] = useState<MediaType>('all')
+    const [sortBy, setSortBy] = useState<SortField>('name')
+    const [sortDesc, setSortDesc] = useState(false)
+
+    // Selection
+    const [selectedPaths, setSelectedPaths] = useState<Set<string>>(() => new Set())
+    const [activeItemPath, setActiveItemPath] = useState<string | null>(null)
+    const lastClickedIdxRef = useRef<number>(-1)
+    const searchInputRef = useRef<HTMLInputElement>(null)
+
+    const currentQuery: QueryParams = useMemo(
+        () => ({
+            folderId: selectedBinId,
+            includeSubfolders,
+            search,
+            tags: selectedTags,
+            untaggedOnly,
+            tagLogicAnd,
+            mediaType,
+            sortBy,
+            sortDesc,
+        }),
+        [
+            selectedBinId,
+            includeSubfolders,
+            search,
+            selectedTags,
+            untaggedOnly,
+            tagLogicAnd,
+            mediaType,
+            sortBy,
+            sortDesc,
+        ]
+    )
+
+    const runQuery = useCallback(async (q: QueryParams) => {
+        try {
+            const res = await invoke<QueryResult>('library:query', q)
+            setQueryResult(res)
+        } catch (err) {
+            toastError('Không thể lọc thư viện', String(err))
+        }
+    }, [])
+
+    // Initial bootstrap
+    useEffect(() => {
+        invoke<{
+            appState: AppState
+            queryResult: QueryResult
+            playerState: PlayerState
+        }>('app:init')
+            .then((res) => {
+                setAppState(res.appState)
+                setQueryResult(res.queryResult)
+                if (res.playerState) setPlayerState(res.playerState)
+            })
+            .catch((err) => toastError('Lỗi khởi tạo ứng dụng', String(err)))
+    }, [])
+
+    // Re-query whenever filters change (after initial load)
+    const firstQueryMount = useRef(true)
+    useEffect(() => {
+        if (firstQueryMount.current) {
+            firstQueryMount.current = false
+            return
+        }
+        const t = window.setTimeout(() => {
+            void runQuery(currentQuery)
+        }, 40)
+        return () => window.clearTimeout(t)
+    }, [currentQuery, runQuery])
+
+    // Real-time push events from C# Backend
+    useEffect(() => {
+        const unsubs = [
+            onBridgeEvent<{ currentTime: number; duration: number }>('player:position', (p) => {
+                setPlayerState((prev) => ({
+                    ...prev,
+                    currentTime: p.currentTime,
+                    duration: p.duration > 0 ? p.duration : prev.duration,
+                }))
+            }),
+            onBridgeEvent('player:stopped', () => {
+                setPlayerState((prev) => ({ ...prev, isPlaying: false }))
+            }),
+            onBridgeEvent<{ filePath: string; peaks: number[]; duration: number }>(
+                'player:waveform',
+                (p) => {
+                    setPlayerState((prev) => {
+                        if (prev.filePath !== p.filePath) return prev
+                        return {
+                            ...prev,
+                            peaks: p.peaks,
+                            duration: p.duration > 0 ? p.duration : prev.duration,
+                        }
+                    })
+                }
+            ),
+            onBridgeEvent<{ filePath: string; thumbUrl: string; resolutionBadge?: string; duration?: number; durationText?: string }>(
+                'media:thumbReady',
+                (p) => {
+                    setQueryResult((prev) => ({
+                        ...prev,
+                        items: prev.items.map((it) =>
+                            it.filePath === p.filePath
+                                ? {
+                                      ...it,
+                                      thumbUrl: p.thumbUrl,
+                                      hasThumb: true,
+                                      resolutionBadge: p.resolutionBadge || it.resolutionBadge,
+                                      duration: p.duration && p.duration > 0 ? p.duration : it.duration,
+                                      durationText: p.durationText || it.durationText,
+                                  }
+                                : it
+                        ),
+                    }))
+                }
+            ),
+            onBridgeEvent<{ filePath: string; stripUrl: string }>('media:stripReady', (p) => {
+                setQueryResult((prev) => ({
+                    ...prev,
+                    items: prev.items.map((it) =>
+                        it.filePath === p.filePath ? { ...it, stripUrl: p.stripUrl, hasStrip: true } : it
+                    ),
+                }))
+            }),
+            onBridgeEvent<AppState>('library:changed', (nextState) => {
+                setAppState(nextState)
+                void runQuery(currentQuery)
+            }),
+            onBridgeEvent<{ hasUpdateAvailable: boolean; latestVersion?: string }>(
+                'update:status',
+                (u) => {
+                    setAppState((prev) => ({
+                        ...prev,
+                        hasUpdateAvailable: u.hasUpdateAvailable,
+                        latestVersion: u.latestVersion,
+                    }))
+                }
+            ),
+        ]
+        return () => unsubs.forEach((fn) => fn())
+    }, [currentQuery, runQuery])
+
+    const activeItem = useMemo(
+        () => queryResult.items.find((i) => i.filePath === activeItemPath) ?? null,
+        [queryResult.items, activeItemPath]
+    )
+
+    const loadAndSelectItem = useCallback(
+        async (item: MediaItem, autoPlay: boolean) => {
+            setActiveItemPath(item.filePath)
+            if (item.mediaType === 'audio' || item.mediaType === 'video') {
+                try {
+                    const ps = await invoke<PlayerState>('player:load', {
+                        filePath: item.filePath,
+                        autoPlay,
+                    })
+                    setPlayerState(ps)
+                } catch (err) {
+                    toastError('Không thể tải file', String(err))
+                }
+            } else {
+                setPlayerState({
+                    filePath: item.filePath,
+                    isPlaying: false,
+                    currentTime: 0,
+                    duration: 0,
+                    peaks: null,
+                    inSec: 0,
+                    outSec: 0,
+                })
+                if (!item.hasThumb) {
+                    void invoke('media:requestThumb', { filePath: item.filePath })
+                }
+            }
+        },
+        []
+    )
+
+    const handleItemClick = useCallback(
+        (item: MediaItem, index: number, ev: MouseEvent) => {
+            const list = queryResult.items
+            setSelectedPaths((prev) => {
+                const next = new Set(prev)
+                if (ev.shiftKey && lastClickedIdxRef.current >= 0) {
+                    const start = Math.min(lastClickedIdxRef.current, index)
+                    const end = Math.max(lastClickedIdxRef.current, index)
+                    if (!ev.ctrlKey && !ev.metaKey) next.clear()
+                    for (let i = start; i <= end; i++) {
+                        if (list[i]) next.add(list[i].filePath)
+                    }
+                } else if (ev.ctrlKey || ev.metaKey) {
+                    if (next.has(item.filePath)) next.delete(item.filePath)
+                    else next.add(item.filePath)
+                } else {
+                    next.clear()
+                    next.add(item.filePath)
+                }
+                return next
+            })
+            lastClickedIdxRef.current = index
+            void loadAndSelectItem(item, appState.autoPreview)
+        },
+        [queryResult.items, appState.autoPreview, loadAndSelectItem]
+    )
+
+    const handleItemDoubleClick = useCallback(
+        (item: MediaItem) => {
+            void loadAndSelectItem(item, true)
+        },
+        [loadAndSelectItem]
+    )
+
+    const handleTogglePlayItem = useCallback(
+        async (item: MediaItem) => {
+            if (playerState.filePath === item.filePath) {
+                const res = await invoke<{ isPlaying: boolean }>('player:toggle')
+                setPlayerState((prev) => ({ ...prev, isPlaying: res.isPlaying }))
+            } else {
+                setSelectedPaths(new Set([item.filePath]))
+                await loadAndSelectItem(item, true)
+            }
+        },
+        [playerState.filePath, loadAndSelectItem]
+    )
+
+    const handleStartDrag = useCallback(
+        (item?: MediaItem) => {
+            const paths =
+                item && !selectedPaths.has(item.filePath)
+                    ? [item.filePath]
+                    : selectedPaths.size > 0
+                      ? Array.from(selectedPaths)
+                      : activeItemPath
+                        ? [activeItemPath]
+                        : []
+            if (paths.length === 0) return
+            void invoke('drag:startFiles', {
+                filePaths: paths,
+                useTrim: paths.length === 1 && playerState.outSec > playerState.inSec,
+            })
+        },
+        [selectedPaths, activeItemPath, playerState.inSec, playerState.outSec]
+    )
+
+    const handleDeleteSelected = useCallback(async () => {
+        if (selectedPaths.size === 0) return
+        try {
+            const res = await invoke<{ appState: AppState; removedCount: number }>('media:delete', {
+                filePaths: Array.from(selectedPaths),
+                targetFolderId: selectedBinId,
+            })
+            if (res.appState) setAppState(res.appState)
+            if (res.removedCount > 0) {
+                setSelectedPaths(new Set())
+                toastSuccess(`Đã gỡ ${res.removedCount} mục`)
+                void runQuery(currentQuery)
+            }
+        } catch (err) {
+            toastError('Lỗi khi xóa mục đã chọn', String(err))
+        }
+    }, [selectedPaths, selectedBinId, currentQuery, runQuery])
+
+    const handleToggleSelectAll = useCallback(() => {
+        if (queryResult.items.length === 0) return
+        if (selectedPaths.size >= queryResult.items.length) {
+            setSelectedPaths(new Set())
+        } else {
+            setSelectedPaths(new Set(queryResult.items.map((i) => i.filePath)))
+        }
+    }, [queryResult.items, selectedPaths.size])
+
+    const handleRefreshView = useCallback(async () => {
+        setRescanning(true)
+        try {
+            const res = await invoke<{ appState: AppState; queryResult: QueryResult }>(
+                'app:refreshView',
+                { query: currentQuery }
+            )
+            setAppState(res.appState)
+            setQueryResult(res.queryResult)
+            toastSuccess('Đã làm mới thư viện')
+        } catch (err) {
+            toastError('Làm mới thất bại', String(err))
+        } finally {
+            setRescanning(false)
+        }
+    }, [currentQuery])
+
+    const handleTogglePlayerPlay = useCallback(async () => {
+        if (!activeItem) return
+        if (playerState.filePath !== activeItem.filePath) {
+            await loadAndSelectItem(activeItem, true)
+            return
+        }
+        const res = await invoke<{ isPlaying: boolean }>('player:toggle')
+        setPlayerState((prev) => ({ ...prev, isPlaying: res.isPlaying }))
+    }, [activeItem, playerState.filePath, loadAndSelectItem])
+
+    const handleToggleLoop = useCallback(async () => {
+        const next = !appState.isLooping
+        setAppState((prev) => ({ ...prev, isLooping: next }))
+        await invoke('player:setLoop', { looping: next })
+    }, [appState.isLooping])
+
+    // Global Keyboard Shortcuts
+    useEffect(() => {
+        const onKeyDown = (e: KeyboardEvent) => {
+            const target = e.target as HTMLElement | null
+            const isTyping =
+                target?.tagName === 'INPUT' ||
+                target?.tagName === 'TEXTAREA' ||
+                target?.isContentEditable
+
+            if (e.ctrlKey && e.key.toLowerCase() === 'f') {
+                e.preventDefault()
+                searchInputRef.current?.focus()
+                searchInputRef.current?.select()
+                return
+            }
+            if (e.ctrlKey && e.key.toLowerCase() === 'b') {
+                e.preventDefault()
+                setSidebarOpen((v) => !v)
+                return
+            }
+            if (e.ctrlKey && e.key.toLowerCase() === 'n') {
+                e.preventDefault()
+                void invoke<{ appState: AppState; createdId: string }>('bin:create', {
+                    parentId: selectedBinId,
+                }).then((r) => {
+                    setAppState(r.appState)
+                    setEditingBinId(r.createdId)
+                })
+                return
+            }
+            if ((e.ctrlKey && e.key.toLowerCase() === 'r') || e.key === 'F5') {
+                e.preventDefault()
+                void handleRefreshView()
+                return
+            }
+            if (e.key === 'F1') {
+                e.preventDefault()
+                toastWarning('Bảng phím tắt chi tiết sẽ mở trong Giai đoạn 2', 'Space: Phát/Dừng • ↑/↓: Chuyển bài • Ctrl+F: Tìm • Ctrl+B: Sidebar')
+                return
+            }
+
+            if (isTyping) {
+                if (e.key === 'Escape' && search) {
+                    setSearch('')
+                }
+                return
+            }
+
+            if (e.code === 'Space') {
+                e.preventDefault()
+                void handleTogglePlayerPlay()
+            } else if (e.key.toLowerCase() === 'l') {
+                e.preventDefault()
+                void handleToggleLoop()
+            } else if (e.ctrlKey && e.key.toLowerCase() === 'a') {
+                e.preventDefault()
+                handleToggleSelectAll()
+            } else if (e.key === 'Delete') {
+                e.preventDefault()
+                void handleDeleteSelected()
+            } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                if (queryResult.items.length === 0) return
+                e.preventDefault()
+                const curIdx = queryResult.items.findIndex((i) => i.filePath === activeItemPath)
+                const nextIdx =
+                    e.key === 'ArrowDown'
+                        ? Math.min(queryResult.items.length - 1, curIdx + 1)
+                        : Math.max(0, curIdx <= 0 ? 0 : curIdx - 1)
+                const nextItem = queryResult.items[nextIdx]
+                if (nextItem) {
+                    setSelectedPaths(new Set([nextItem.filePath]))
+                    lastClickedIdxRef.current = nextIdx
+                    void loadAndSelectItem(nextItem, appState.autoPreview)
+                }
+            }
+        }
+        window.addEventListener('keydown', onKeyDown)
+        return () => window.removeEventListener('keydown', onKeyDown)
+    }, [
+        search,
+        selectedBinId,
+        queryResult.items,
+        activeItemPath,
+        appState.autoPreview,
+        handleRefreshView,
+        handleTogglePlayerPlay,
+        handleToggleLoop,
+        handleToggleSelectAll,
+        handleDeleteSelected,
+        loadAndSelectItem,
+    ])
+
+    const pageTitle = findBinName(appState.bins, selectedBinId) ?? 'Thư viện Media'
+
+    const handleWindowDragOver = (e: DragEvent<HTMLDivElement>) => {
+        if (e.dataTransfer.types.includes('Files')) {
+            e.preventDefault()
+            setExternalDropHover(true)
+        }
+    }
+
+    const handleWindowDrop = (e: DragEvent<HTMLDivElement>) => {
+        setExternalDropHover(false)
+        if (e.dataTransfer.files?.length) {
+            e.preventDefault()
+            postExternalDrop(e.dataTransfer.files, selectedBinId)
+        }
+    }
+
+    return (
+        <div
+            className="relative flex w-screen h-screen text-foreground overflow-hidden"
+            onDragOver={handleWindowDragOver}
+            onDragLeave={(e) => {
+                if (e.currentTarget === e.target) setExternalDropHover(false)
+            }}
+            onDrop={handleWindowDrop}
+        >
+            {sidebarOpen && (
+                <Sidebar
+                    appState={appState}
+                    selectedBinId={selectedBinId}
+                    includeSubfolders={includeSubfolders}
+                    editingBinId={editingBinId}
+                    setEditingBinId={setEditingBinId}
+                    onSelectBin={(id) => {
+                        setSelectedBinId(id)
+                        setSelectedPaths(new Set())
+                    }}
+                    onToggleIncludeSubfolders={setIncludeSubfolders}
+                    onToggleOpen={(id, isOpen) => {
+                        void invoke('bin:toggleOpen', { id, isOpen })
+                        setAppState((prev) => {
+                            const patch = (nodes: BinNode[]): BinNode[] =>
+                                nodes.map((n) =>
+                                    n.id === id
+                                        ? { ...n, isOpen }
+                                        : { ...n, children: patch(n.children) }
+                                )
+                            return { ...prev, bins: patch(prev.bins) }
+                        })
+                    }}
+                    onCreateBin={async () => {
+                        const r = await invoke<{ appState: AppState; createdId: string }>(
+                            'bin:create',
+                            { parentId: selectedBinId }
+                        )
+                        setAppState(r.appState)
+                        setEditingBinId(r.createdId)
+                    }}
+                    onImportFolder={async () => {
+                        const r = await invoke<{
+                            cancelled?: boolean
+                            appState?: AppState
+                            folderName?: string
+                        }>('bin:importFolder', { parentId: selectedBinId })
+                        if (!r.cancelled && r.appState) {
+                            setAppState(r.appState)
+                            toastSuccess(`Đã import thư mục ${r.folderName ?? ''}`)
+                            void runQuery(currentQuery)
+                        }
+                    }}
+                    onImportFiles={async () => {
+                        const r = await invoke<{
+                            cancelled?: boolean
+                            appState?: AppState
+                            addedCount?: number
+                        }>('bin:importFiles', { targetFolderId: selectedBinId })
+                        if (!r.cancelled && r.appState) {
+                            setAppState(r.appState)
+                            toastSuccess(`Đã thêm ${r.addedCount ?? 0} file vào thư viện`)
+                            void runQuery(currentQuery)
+                        }
+                    }}
+                    onRenameBin={async (id, name) => {
+                        const r = await invoke<{ appState: AppState }>('bin:rename', { id, name })
+                        setAppState(r.appState)
+                    }}
+                    onMoveBinToRoot={async (id) => {
+                        const r = await invoke<{ appState: AppState }>('bin:move', {
+                            id,
+                            newParentId: null,
+                        })
+                        setAppState(r.appState)
+                    }}
+                    onReorderBin={async (draggedId, targetId, position: BinDropPosition) => {
+                        const r = await invoke<{ appState: AppState }>('bin:reorder', {
+                            draggedId,
+                            targetId,
+                            position,
+                        })
+                        setAppState(r.appState)
+                    }}
+                    onSyncBin={async (id) => {
+                        const r = await invoke<{
+                            appState: AppState
+                            addedFiles: number
+                            removedFiles: number
+                        }>('bin:sync', { id })
+                        setAppState(r.appState)
+                        toastSuccess(`Đồng bộ xong (+${r.addedFiles}, -${r.removedFiles})`)
+                        void runQuery(currentQuery)
+                    }}
+                    onOpenTagsModal={() =>
+                        toastWarning('Quản lý Tag (UI HeroUI)', 'Tính năng Modal đầy đủ sẽ hoàn thiện ở Giai đoạn 2.')
+                    }
+                    onOpenCacheModal={() =>
+                        toastWarning('Quản lý Cache (UI HeroUI)', 'Tính năng Modal đầy đủ sẽ hoàn thiện ở Giai đoạn 2.')
+                    }
+                    onOpenUpdateModal={async () => {
+                        const res = await invoke<UpdateCheckDto>('update:check')
+                        if (!res.isSuccess) {
+                            toastError('Không kiểm tra được cập nhật', res.errorMessage)
+                        } else if (res.isUpdateAvailable) {
+                            toastSuccess(
+                                `Có bản mới v${res.latestVersion}`,
+                                'Bấm nút Cập nhật màu xanh ở Sidebar để cài ngay!'
+                            )
+                            setAppState((prev) => ({
+                                ...prev,
+                                hasUpdateAvailable: true,
+                                latestVersion: res.latestVersion,
+                            }))
+                        } else {
+                            toastSuccess(`Đang ở bản mới nhất v${res.currentVersion}`)
+                        }
+                    }}
+                    onOpenShortcutsModal={() =>
+                        toastWarning(
+                            'Phím tắt chính',
+                            'Space: Phát/Dừng • L: Lặp • Ctrl+F: Tìm • Ctrl+B: Ẩn Sidebar • Ctrl+R: Làm mới'
+                        )
+                    }
+                    onQuickInstallUpdate={async () => {
+                        toastSuccess('Đang tải và áp dụng bản cập nhật...')
+                        const res = await invoke<{ success: boolean; message: string }>('update:apply')
+                        if (!res.success) toastError('Cập nhật thất bại', res.message)
+                    }}
+                />
+            )}
+
+            {/* Right Main Content Column */}
+            <div className="flex flex-col flex-1 min-w-0 h-full overflow-hidden">
+                <HeaderBar
+                    title={pageTitle}
+                    breadcrumb={queryResult.breadcrumb}
+                    search={search}
+                    searchInputRef={searchInputRef}
+                    sidebarOpen={sidebarOpen}
+                    alwaysOnTop={appState.alwaysOnTop}
+                    quickTagOpen={quickTagOpen}
+                    rescanning={rescanning}
+                    onSearchChange={setSearch}
+                    onToggleSidebar={() => setSidebarOpen((v) => !v)}
+                    onTogglePin={async () => {
+                        const res = await invoke<{ alwaysOnTop: boolean }>('app:setAlwaysOnTop', {
+                            value: !appState.alwaysOnTop,
+                        })
+                        setAppState((prev) => ({ ...prev, alwaysOnTop: res.alwaysOnTop }))
+                    }}
+                    onRescan={async () => {
+                        setRescanning(true)
+                        try {
+                            const res = await invoke<{ appState: AppState; queryResult: QueryResult }>(
+                                'app:rescan',
+                                { query: currentQuery }
+                            )
+                            setAppState(res.appState)
+                            setQueryResult(res.queryResult)
+                            toastSuccess('Đã quét lại thư viện')
+                        } finally {
+                            setRescanning(false)
+                        }
+                    }}
+                    onToggleQuickTag={() => {
+                        setQuickTagOpen((v) => !v)
+                        toastWarning('Quick Tag Drawer', 'Ngăn kéo Tag Nhanh sẽ hoàn thiện ở Giai đoạn 2.')
+                    }}
+                    onSelectBreadcrumb={(id) => setSelectedBinId(id)}
+                />
+
+                <TagStrip
+                    allTags={appState.allTags}
+                    selectedTags={selectedTags}
+                    untaggedOnly={untaggedOnly}
+                    untaggedCount={queryResult.untaggedCount}
+                    tagLogicAnd={tagLogicAnd}
+                    onToggleAll={() => {
+                        setSelectedTags([])
+                        setUntaggedOnly(false)
+                    }}
+                    onToggleUntagged={() => {
+                        setSelectedTags([])
+                        setUntaggedOnly((v) => !v)
+                    }}
+                    onToggleTag={(tag) => {
+                        setUntaggedOnly(false)
+                        setSelectedTags((prev) =>
+                            prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+                        )
+                    }}
+                    onToggleLogic={() => setTagLogicAnd((v) => !v)}
+                />
+
+                {/* Floating Media Panel */}
+                <Panel className="flex flex-col flex-1 min-h-0 mx-7 overflow-hidden">
+                    <MediaToolbar
+                        filteredCount={queryResult.filteredCount}
+                        subfolderCount={queryResult.subfolders.length}
+                        selectedCount={selectedPaths.size}
+                        allSelected={
+                            queryResult.items.length > 0 &&
+                            selectedPaths.size >= queryResult.items.length
+                        }
+                        autoPreview={appState.autoPreview}
+                        mediaType={mediaType}
+                        isThumbnailMode={isThumbnailMode}
+                        thumbSize={thumbSize}
+                        onToggleAutoPreview={async (val) => {
+                            setAppState((prev) => ({ ...prev, autoPreview: val }))
+                            await invoke('app:setAutoPreview', { value: val })
+                        }}
+                        onToggleSelectAll={handleToggleSelectAll}
+                        onRefreshView={() => void handleRefreshView()}
+                        onAddSelectionToBin={() =>
+                            toastWarning('Cho vào Bin', 'Modal chọn Bin sẽ hoàn thiện ở Giai đoạn 2.')
+                        }
+                        onDeleteSelection={() => void handleDeleteSelected()}
+                        onChangeMediaType={(t) => {
+                            setMediaType(t)
+                            if (t === 'video' || t === 'image' || t === 'design') {
+                                setIsThumbnailMode(true)
+                            }
+                        }}
+                        onChangeThumbSize={setThumbSize}
+                        onChangeViewMode={setIsThumbnailMode}
+                    />
+
+                    {isThumbnailMode && queryResult.items.length > 0 ? (
+                        <ThumbnailGrid
+                            items={queryResult.items}
+                            thumbSize={thumbSize}
+                            selectedPaths={selectedPaths}
+                            activeFilePath={activeItemPath}
+                            onItemClick={handleItemClick}
+                            onItemDoubleClick={handleItemDoubleClick}
+                            onRequestThumb={(fp) => void invoke('media:requestThumb', { filePath: fp })}
+                            onRequestStrip={(fp) => void invoke('media:requestStrip', { filePath: fp })}
+                            onStartDrag={(it) => handleStartDrag(it)}
+                        />
+                    ) : (
+                        <MediaList
+                            items={queryResult.items}
+                            subfolders={queryResult.subfolders}
+                            selectedPaths={selectedPaths}
+                            activeFilePath={activeItemPath}
+                            isPlaying={playerState.isPlaying}
+                            sortBy={sortBy}
+                            sortDesc={sortDesc}
+                            onSort={(field) => {
+                                if (sortBy === field) setSortDesc((d) => !d)
+                                else {
+                                    setSortBy(field)
+                                    setSortDesc(false)
+                                }
+                            }}
+                            onSelectSubfolder={(id) => {
+                                setSelectedBinId(id)
+                                setSelectedPaths(new Set())
+                            }}
+                            onItemClick={handleItemClick}
+                            onItemDoubleClick={handleItemDoubleClick}
+                            onTogglePlayItem={(it) => void handleTogglePlayItem(it)}
+                            onStartDrag={(it) => handleStartDrag(it)}
+                        />
+                    )}
+                </Panel>
+
+                <PlayerDock
+                    selectedItem={activeItem}
+                    playerState={playerState}
+                    volume={appState.volume}
+                    isMuted={appState.isMuted}
+                    isLooping={appState.isLooping}
+                    onTogglePlay={() => void handleTogglePlayerPlay()}
+                    onToggleLoop={() => void handleToggleLoop()}
+                    onToggleMute={async () => {
+                        const next = !appState.isMuted
+                        setAppState((prev) => ({ ...prev, isMuted: next }))
+                        await invoke('player:setMuted', { muted: next })
+                    }}
+                    onChangeVolume={async (vol) => {
+                        setAppState((prev) => ({ ...prev, volume: vol, isMuted: vol === 0 }))
+                        await invoke('player:setVolume', { volume: vol })
+                    }}
+                    onSeek={(sec) => {
+                        setPlayerState((prev) => ({ ...prev, currentTime: sec }))
+                        void invoke('player:seek', { seconds: sec })
+                    }}
+                    onSelectionChange={(inSec, outSec) => {
+                        setPlayerState((prev) => ({ ...prev, inSec, outSec }))
+                        void invoke('player:setSelection', { inSec, outSec })
+                    }}
+                    onDragOut={() => handleStartDrag()}
+                />
+            </div>
+
+            {/* External Explorer Drop Overlay */}
+            {externalDropHover && (
+                <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs">
+                    <Panel className="flex flex-col items-center gap-3 px-10 py-8 border border-sky-400/50">
+                        <IconTile icon={FolderPlusIcon} tone="blue" size="xl" />
+                        <div className="text-lg font-semibold">Thả thư mục hoặc file vào để Import</div>
+                        <div className="text-small text-default-500">
+                            Tự động giữ cấu trúc thư mục con &amp; bật Auto-Sync
+                        </div>
+                    </Panel>
+                </div>
+            )}
+        </div>
+    )
+}

@@ -129,6 +129,9 @@ namespace ZStationStudio.Services
             return Convert.ToHexString(bytes)[..20].ToLowerInvariant();
         }
 
+        public string GetThumbnailFilePath(string filePath) => Path.Combine(_cacheDir, $"{GetCacheKey(filePath)}_thumb.jpg");
+        public string GetScrubStripFilePath(string filePath) => Path.Combine(_cacheDir, $"{GetCacheKey(filePath)}_strip.jpg");
+
         public void QueueVisibleItems(IEnumerable<SfxItem> items)
         {
             var visualList = new List<SfxItem>();

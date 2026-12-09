@@ -8,7 +8,6 @@ import {
 import { Film, Volume2, VolumeX } from 'lucide-react'
 import type { PointerEvent } from 'react'
 import type { MediaItem, PlayerState } from '../lib/types'
-import { toneButton } from './look/buttons'
 import { IconTile } from './look/IconTile'
 import { Panel } from './look/Panel'
 import { TIP } from './look/tip'
@@ -67,13 +66,13 @@ export function PlayerDock({
             {/* Row 0: Now Playing Header */}
             <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2.5 min-w-0">
-                    <IconTile icon={MusicIcon} tone="indigo" size="sm" />
+                    <IconTile icon={MusicIcon} tone="green" size="sm" />
                     <div className="flex items-baseline gap-2.5 min-w-0">
                         <span className="text-small font-semibold truncate">
                             {selectedItem ? selectedItem.fileName : 'Chưa chọn Media'}
                         </span>
                         {selectedItem && (
-                            <span className="text-xs text-default-500 truncate">
+                            <span className="text-xs text-[#b3b3b3] truncate">
                                 {selectedItem.folderName} • {selectedItem.extension} •{' '}
                                 {selectedItem.fileSizeText}
                             </span>
@@ -81,7 +80,7 @@ export function PlayerDock({
                     </div>
                 </div>
 
-                <span className="text-xs font-mono text-default-500 tabular-nums shrink-0">
+                <span className="text-xs font-mono text-[#b3b3b3] tabular-nums shrink-0">
                     {formatTime(playerState.currentTime)} / {formatTime(playerState.duration)}
                 </span>
             </div>
@@ -119,9 +118,14 @@ export function PlayerDock({
                 <div className="flex items-center gap-2">
                     <Button
                         size="sm"
+                        radius="full"
                         isDisabled={!canPlay}
                         onPress={onTogglePlay}
-                        className={canPlay ? toneButton('blue') : undefined}
+                        className={
+                            canPlay
+                                ? 'bg-[#1ed760] text-black font-bold hover:scale-[1.03] transition-transform px-4'
+                                : 'bg-[#282828] text-[#b3b3b3]'
+                        }
                         startContent={
                             playerState.isPlaying ? (
                                 <PauseIcon className="size-3.5" />
@@ -135,16 +139,18 @@ export function PlayerDock({
 
                     <Button
                         size="sm"
+                        radius="full"
                         variant="flat"
                         color={isLooping ? 'primary' : 'default'}
                         onPress={onToggleLoop}
+                        className={!isLooping ? 'bg-[#1f1f1f] text-[#b3b3b3] hover:text-white' : 'font-bold'}
                         startContent={<RepeatIcon className="size-3.5" />}
                     >
                         Lặp (L)
                     </Button>
 
                     {hasTrim && (
-                        <span className="text-xs px-2 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-400/30 tabular-nums">
+                        <span className="text-xs px-2.5 py-1 rounded-full bg-[#1ed760]/15 text-[#1ed760] border border-[#1ed760]/35 tabular-nums font-medium">
                             Trim {formatTime(playerState.inSec)} – {formatTime(playerState.outSec)}
                         </span>
                     )}
@@ -155,18 +161,20 @@ export function PlayerDock({
                         <Button
                             isIconOnly
                             size="sm"
+                            radius="full"
                             variant="light"
                             onPress={onToggleMute}
                             aria-label="Mute"
                         >
                             {isMuted || volume === 0 ? (
-                                <VolumeX className="size-4 text-default-400" />
+                                <VolumeX className="size-4 text-[#b3b3b3]" />
                             ) : (
-                                <Volume2 className="size-4 text-default-500" />
+                                <Volume2 className="size-4 text-[#b3b3b3]" />
                             )}
                         </Button>
                         <Slider
                             size="sm"
+                            color="success"
                             minValue={0}
                             maxValue={1}
                             step={0.02}
@@ -185,11 +193,11 @@ export function PlayerDock({
                             type="button"
                             disabled={!selectedItem}
                             onPointerDown={handleDragPointerDown}
-                            className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-sky-400/30 text-xs font-semibold text-foreground disabled:opacity-40 transition-colors cursor-grab active:cursor-grabbing"
+                            className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#1f1f1f] hover:bg-[#282828] border border-[#1ed760]/40 text-xs font-semibold text-white disabled:opacity-40 transition-colors cursor-grab active:cursor-grabbing"
                         >
-                            <Film className="size-3.5 text-sky-400" />
+                            <Film className="size-3.5 text-[#1ed760]" />
                             <span>Kéo file vào phần mềm</span>
-                            <span className="text-default-400 font-normal">
+                            <span className="text-[#b3b3b3] font-normal">
                                 {hasTrim ? '(Đoạn chọn)' : '(Toàn bộ)'}
                             </span>
                         </button>

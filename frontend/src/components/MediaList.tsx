@@ -257,10 +257,10 @@ export function MediaList({
                                         className={cn(
                                             'grid grid-cols-[36px_minmax(220px,1fr)_150px_130px_76px_74px_76px] items-center gap-2 px-2.5 rounded-xl border transition-colors cursor-pointer select-none',
                                             selected
-                                                ? 'bg-sky-500/15 border-sky-400/40 text-foreground'
+                                                ? 'bg-[#1ed760]/12 border-[#1ed760]/40 text-white'
                                                 : isActivePlaying
-                                                  ? 'bg-white/[0.06] border-white/[0.12] text-foreground'
-                                                  : 'border-transparent hover:bg-white/[0.04]'
+                                                  ? 'bg-[#252525] border-white/[0.08] text-[#1ed760]'
+                                                  : 'border-transparent hover:bg-[#252525]/70'
                                         )}
                                     >
                                         <Button

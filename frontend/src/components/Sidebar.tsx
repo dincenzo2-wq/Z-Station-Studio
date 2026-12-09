@@ -181,16 +181,16 @@ function BinTreeRow({
                 className={cn(
                     'group relative flex items-center gap-1.5 pr-2 py-1.5 rounded-xl text-small font-medium transition-colors cursor-pointer',
                     active
-                        ? 'bg-default-200/70 dark:bg-white/[0.09] text-foreground'
-                        : 'text-default-600 hover:bg-default-100/80 dark:hover:bg-white/[0.04]',
-                    dropPos === 'inside' && 'ring-2 ring-amber-400/90 bg-amber-500/10'
+                        ? 'bg-[#1f1f1f] text-white font-semibold'
+                        : 'text-[#b3b3b3] hover:text-white hover:bg-[#1a1a1a]',
+                    dropPos === 'inside' && 'ring-2 ring-[#1ed760]/80 bg-[#1ed760]/10'
                 )}
             >
                 {dropPos === 'before' && (
-                    <span className="pointer-events-none absolute inset-x-1 top-0 h-0.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38BDF8]" />
+                    <span className="pointer-events-none absolute inset-x-1 top-0 h-0.5 rounded-full bg-[#1ed760] shadow-[0_0_8px_#1ed760]" />
                 )}
                 {dropPos === 'after' && (
-                    <span className="pointer-events-none absolute inset-x-1 bottom-0 h-0.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38BDF8]" />
+                    <span className="pointer-events-none absolute inset-x-1 bottom-0 h-0.5 rounded-full bg-[#1ed760] shadow-[0_0_8px_#1ed760]" />
                 )}
 
                 <button
@@ -201,7 +201,7 @@ function BinTreeRow({
                         if (node.children.length > 0) onToggleOpen(node.id, !node.isOpen)
                     }}
                     className={cn(
-                        'grid place-items-center size-4 shrink-0 rounded text-default-400 hover:text-foreground',
+                        'grid place-items-center size-4 shrink-0 rounded text-[#b3b3b3] hover:text-white',
                         node.children.length === 0 && 'opacity-0 pointer-events-none'
                     )}
                 >
@@ -215,7 +215,7 @@ function BinTreeRow({
                 <FolderIcon
                     className={cn(
                         'size-4 shrink-0',
-                        active ? 'text-sky-400' : 'text-default-500'
+                        active ? 'text-[#1ed760]' : 'text-[#b3b3b3]'
                     )}
                 />
 
@@ -230,7 +230,7 @@ function BinTreeRow({
                             else if (e.key === 'Escape') setEditingBinId(null)
                         }}
                         onClick={(e) => e.stopPropagation()}
-                        className="flex-1 min-w-0 px-1.5 py-0.5 text-xs rounded bg-black/50 border border-sky-400/60 text-foreground outline-none"
+                        className="flex-1 min-w-0 px-1.5 py-0.5 text-xs rounded bg-black/60 border border-[#1ed760]/70 text-white outline-none"
                     />
                 ) : (
                     <span className="flex-1 min-w-0 truncate">{node.name}</span>
@@ -265,7 +265,7 @@ function BinTreeRow({
                                 aria-label="Cài đặt liên kết thư mục"
                                 className={cn(
                                     'p-1 rounded-md hover:bg-white/15 transition-colors cursor-pointer',
-                                    node.linkedPath ? 'text-sky-400' : 'text-default-400 hover:text-sky-400'
+                                    node.linkedPath ? 'text-[#1ed760]' : 'text-[#b3b3b3] hover:text-[#1ed760]'
                                 )}
                             >
                                 <LinkSimpleIcon className="size-3.5" />
@@ -283,7 +283,7 @@ function BinTreeRow({
                                         onSyncBin(node.id)
                                     }}
                                     aria-label="Đồng bộ Bin ngay"
-                                    className="p-1 rounded-md hover:bg-white/15 text-emerald-400 transition-colors cursor-pointer"
+                                    className="p-1 rounded-md hover:bg-white/15 text-[#1ed760] transition-colors cursor-pointer"
                                 >
                                     <ArrowsRotateIcon className="size-3.5" />
                                 </button>
@@ -382,17 +382,17 @@ export function Sidebar({
     }
 
     return (
-        <aside className="flex flex-col w-64 shrink-0 h-full border-r border-default-200/60 dark:border-white/[0.07] bg-content1/60 dark:bg-[#161616]/80 px-3 py-4 justify-between">
+        <aside className="flex flex-col w-64 shrink-0 h-full border-r border-white/[0.06] bg-[#121212] px-3 py-4 justify-between">
             {/* Top + Scrollable Tree */}
             <div className="flex flex-col flex-1 min-h-0 gap-4">
-                {/* Brand Block (exact Rclone-Sync Studio lines 358-368) */}
+                {/* Brand Block */}
                 <div className="flex items-center gap-3 px-2 shrink-0">
-                    <IconTile icon={MusicIcon} tone="blue" size="lg" />
+                    <IconTile icon={MusicIcon} tone="green" size="lg" />
                     <div className="min-w-0">
-                        <div className="text-sm font-semibold tracking-tight truncate">
+                        <div className="text-sm font-bold tracking-tight truncate text-white">
                             Z-Station Studio
                         </div>
-                        <div className="text-xs text-default-500 truncate">
+                        <div className="text-xs text-[#b3b3b3] truncate">
                             Audio &amp; Media Pool
                         </div>
                     </div>
@@ -404,9 +404,10 @@ export function Sidebar({
                         <Tooltip {...TIP} content="Tạo thư mục Bin mới (Ctrl+N)">
                             <Button
                                 size="sm"
+                                radius="full"
                                 variant="flat"
-                                className="h-8 min-w-0 px-2 text-xs font-medium bg-white/[0.06] hover:bg-white/[0.11]"
-                                startContent={<FolderPlusIcon className="size-3.5 text-violet-400 shrink-0" />}
+                                className="h-8 min-w-0 px-2 text-xs font-medium bg-[#1f1f1f] hover:bg-[#282828] text-white"
+                                startContent={<FolderPlusIcon className="size-3.5 text-[#1ed760] shrink-0" />}
                                 onPress={onCreateBin}
                             >
                                 Bin
@@ -415,9 +416,10 @@ export function Sidebar({
                         <Tooltip {...TIP} content="Import một thư mục từ ổ đĩa thành Bin">
                             <Button
                                 size="sm"
+                                radius="full"
                                 variant="flat"
-                                className="h-8 min-w-0 px-2 text-xs font-medium bg-white/[0.06] hover:bg-white/[0.11]"
-                                startContent={<FolderIcon className="size-3.5 text-sky-400 shrink-0" />}
+                                className="h-8 min-w-0 px-2 text-xs font-medium bg-[#1f1f1f] hover:bg-[#282828] text-white"
+                                startContent={<FolderIcon className="size-3.5 text-[#1ed760] shrink-0" />}
                                 onPress={onImportFolder}
                             >
                                 Thư mục
@@ -426,9 +428,10 @@ export function Sidebar({
                         <Tooltip {...TIP} content="Import các file âm thanh/media lẻ">
                             <Button
                                 size="sm"
+                                radius="full"
                                 variant="flat"
-                                className="h-8 min-w-0 px-2 text-xs font-medium bg-white/[0.06] hover:bg-white/[0.11]"
-                                startContent={<FileSimplePlusIcon className="size-3.5 text-emerald-400 shrink-0" />}
+                                className="h-8 min-w-0 px-2 text-xs font-medium bg-[#1f1f1f] hover:bg-[#282828] text-white"
+                                startContent={<FileSimplePlusIcon className="size-3.5 text-[#1ed760] shrink-0" />}
                                 onPress={onImportFiles}
                             >
                                 File
@@ -437,9 +440,10 @@ export function Sidebar({
                     </div>
 
                     <div className="flex items-center justify-between px-1.5 pt-0.5">
-                        <span className="text-xs text-default-500">Gồm thư mục con</span>
+                        <span className="text-xs text-[#b3b3b3]">Gồm thư mục con</span>
                         <Switch
                             size="sm"
+                            color="success"
                             isSelected={includeSubfolders}
                             onValueChange={onToggleIncludeSubfolders}
                             aria-label="Bao gồm cả thư mục con"
@@ -475,18 +479,22 @@ export function Sidebar({
                             }
                         }}
                         className={cn(
-                            'flex items-center justify-between w-full px-2.5 py-2 rounded-xl text-small font-medium transition-colors cursor-pointer text-left shrink-0',
+                            'flex items-center justify-between w-full px-2.5 py-2 rounded-xl text-small font-semibold transition-colors cursor-pointer text-left shrink-0',
                             selectedBinId === null
-                                ? 'bg-default-200/70 dark:bg-white/[0.09] text-foreground'
-                                : 'text-default-600 hover:bg-default-100/80 dark:hover:bg-white/[0.04]',
-                            rootDropActive && 'ring-2 ring-sky-400 bg-sky-500/10'
+                                ? 'bg-[#1f1f1f] text-white'
+                                : 'text-[#b3b3b3] hover:text-white hover:bg-[#1a1a1a]',
+                            rootDropActive && 'ring-2 ring-[#1ed760] bg-[#1ed760]/10'
                         )}
                     >
                         <span className="flex items-center gap-2.5 min-w-0">
-                            <IconTile icon={LayerGroupIcon} tone="blue" size="sm" />
+                            <IconTile
+                                icon={LayerGroupIcon}
+                                tone={selectedBinId === null ? 'green' : 'graphite'}
+                                size="sm"
+                            />
                             <span className="truncate">Thư viện gốc</span>
                         </span>
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-default-200/80 dark:bg-white/[0.08] text-default-600 tabular-nums">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-white/[0.08] text-[#b3b3b3] tabular-nums">
                             {appState.totalFiles}
                         </span>
                     </button>

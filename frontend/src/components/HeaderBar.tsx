@@ -82,11 +82,17 @@ export function HeaderBar({
                     <Input
                         ref={searchInputRef}
                         size="sm"
+                        radius="full"
                         value={search}
                         onValueChange={onSearchChange}
                         placeholder="Tìm kiếm... (Ctrl+F)"
-                        startContent={<SearchIcon className="size-4 text-default-400" />}
-                        className="w-56"
+                        startContent={<SearchIcon className="size-4 text-[#b3b3b3]" />}
+                        className="w-60"
+                        classNames={{
+                            inputWrapper:
+                                'bg-[#1f1f1f] hover:bg-[#252525] shadow-[0_1px_0_rgb(18,18,18),inset_0_0_0_1px_rgba(124,124,124,0.35)]',
+                            input: 'text-white placeholder:text-[#b3b3b3]',
+                        }}
                         isClearable
                         onClear={() => onSearchChange('')}
                     />
@@ -94,10 +100,12 @@ export function HeaderBar({
                     <Tooltip {...TIP} content="Ghim cửa sổ luôn nổi trên DaVinci / Premiere">
                         <Button
                             size="sm"
+                            radius="full"
                             variant="flat"
                             color={alwaysOnTop ? 'primary' : 'default'}
                             startContent={<Pin className="size-3.5" />}
                             onPress={onTogglePin}
+                            className={!alwaysOnTop ? 'bg-[#1f1f1f] text-[#b3b3b3] hover:text-white' : 'font-bold'}
                         >
                             {alwaysOnTop ? 'Đang ghim' : 'Ghim'}
                         </Button>
@@ -106,10 +114,12 @@ export function HeaderBar({
                     <Tooltip {...TIP} content="Quét lại toàn bộ file mới từ thư viện">
                         <Button
                             size="sm"
+                            radius="full"
                             variant="flat"
                             isLoading={rescanning}
-                            startContent={!rescanning ? <ArrowsRotateIcon className="size-3.5 text-sky-400" /> : undefined}
+                            startContent={!rescanning ? <ArrowsRotateIcon className="size-3.5 text-[#1ed760]" /> : undefined}
                             onPress={onRescan}
+                            className="bg-[#1f1f1f] text-white hover:bg-[#282828]"
                         >
                             Quét lại
                         </Button>
@@ -118,10 +128,16 @@ export function HeaderBar({
                     <Tooltip {...TIP} content="Sidebar Tag Nhanh (Ctrl+T)">
                         <Button
                             size="sm"
+                            radius="full"
                             variant="flat"
                             color={quickTagOpen ? 'primary' : 'default'}
-                            startContent={<TagSimpleIcon className="size-3.5 text-sky-400" />}
+                            startContent={
+                                <TagSimpleIcon
+                                    className={`size-3.5 ${quickTagOpen ? 'text-black' : 'text-[#1ed760]'}`}
+                                />
+                            }
                             onPress={onToggleQuickTag}
+                            className={!quickTagOpen ? 'bg-[#1f1f1f] text-white hover:bg-[#282828]' : 'font-bold'}
                         >
                             Tag Nhanh
                         </Button>

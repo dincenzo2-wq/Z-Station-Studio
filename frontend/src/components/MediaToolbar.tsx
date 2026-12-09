@@ -9,7 +9,6 @@ import {
 } from '@zappicon/react'
 import { List as ListIcon } from 'lucide-react'
 import type { MediaType } from '../lib/types'
-import { toneButton } from './look/buttons'
 import { StatusDot } from './look/Status'
 import { TIP } from './look/tip'
 
@@ -65,17 +64,18 @@ export function MediaToolbar({
         <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 border-b border-default-200/60 dark:border-white/[0.07] shrink-0">
             {/* Left: Status Pill + Selection / Refresh Actions */}
             <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-white/[0.05] border border-white/[0.07] text-xs font-semibold">
+                <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-[#1f1f1f] border border-white/[0.06] text-xs font-semibold">
                     <StatusDot kind={filteredCount > 0 ? 'success' : 'idle'} />
                     <span className="tabular-nums">{countLabel}</span>
                 </div>
 
                 <Tooltip {...TIP} content="Tự động phát khi chọn file">
-                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/[0.04] border border-white/[0.07] text-xs text-default-500">
-                        <BoltIcon className="size-3.5 text-sky-400" />
+                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1f1f1f] border border-white/[0.06] text-xs text-[#b3b3b3]">
+                        <BoltIcon className="size-3.5 text-[#1ed760]" />
                         <span>Auto</span>
                         <Switch
                             size="sm"
+                            color="success"
                             isSelected={autoPreview}
                             onValueChange={onToggleAutoPreview}
                             aria-label="Auto preview"
@@ -90,10 +90,10 @@ export function MediaToolbar({
                         onPress={onToggleSelectAll}
                         startContent={<CheckIcon className="size-3.5" />}
                         className={cn(
-                            'h-7 min-w-0 px-2.5 text-xs font-medium',
+                            'h-7 min-w-0 px-3 text-xs font-semibold rounded-full',
                             allSelected
-                                ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40'
-                                : 'bg-white/[0.05] text-default-500'
+                                ? 'bg-[#1ed760]/20 text-[#1ed760] border border-[#1ed760]/40'
+                                : 'bg-[#1f1f1f] text-[#b3b3b3] hover:text-white'
                         )}
                     >
                         {allSelected ? 'Bỏ chọn' : 'Chọn tất cả'}
@@ -106,7 +106,7 @@ export function MediaToolbar({
                         variant="flat"
                         onPress={onRefreshView}
                         startContent={<ArrowsRotateIcon className="size-3.5" />}
-                        className="h-7 min-w-0 px-2.5 text-xs font-medium bg-white/[0.05] text-default-500"
+                        className="h-7 min-w-0 px-3 text-xs font-medium rounded-full bg-[#1f1f1f] text-[#b3b3b3] hover:text-white"
                     >
                         Làm mới
                     </Button>
@@ -118,8 +118,8 @@ export function MediaToolbar({
                             size="sm"
                             variant="flat"
                             onPress={onAddSelectionToBin}
-                            startContent={<FolderPlusIcon className="size-3.5 text-sky-400" />}
-                            className="h-7 min-w-0 px-2.5 text-xs font-medium bg-white/[0.07]"
+                            startContent={<FolderPlusIcon className="size-3.5 text-[#1ed760]" />}
+                            className="h-7 min-w-0 px-3 text-xs font-medium rounded-full bg-[#1f1f1f] text-white hover:bg-[#282828]"
                         >
                             Cho vào Bin ({selectedCount})
                         </Button>
@@ -129,7 +129,7 @@ export function MediaToolbar({
                             color="danger"
                             onPress={onDeleteSelection}
                             startContent={<TrashIcon className="size-3.5" />}
-                            className="h-7 min-w-0 px-2.5 text-xs font-medium"
+                            className="h-7 min-w-0 px-3 text-xs font-medium rounded-full"
                         >
                             Xóa ({selectedCount})
                         </Button>
@@ -137,7 +137,7 @@ export function MediaToolbar({
                 )}
 
                 {/* Media Type Segmented Filter */}
-                <div className="flex items-center p-0.5 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+                <div className="flex items-center p-0.5 rounded-full bg-[#121212] border border-white/[0.06]">
                     {MEDIA_TABS.map((t) => {
                         const active = mediaType === t.id
                         return (
@@ -147,10 +147,10 @@ export function MediaToolbar({
                                 variant="flat"
                                 onPress={() => onChangeMediaType(t.id)}
                                 className={cn(
-                                    'h-6 min-w-0 px-2.5 text-xs font-medium rounded-lg',
+                                    'h-6 min-w-0 px-3 text-xs rounded-full transition-colors',
                                     active
-                                        ? toneButton('blue')
-                                        : 'bg-transparent text-default-500 hover:text-foreground'
+                                        ? 'bg-[#1ed760] text-black font-bold'
+                                        : 'bg-transparent text-[#b3b3b3] hover:text-white font-medium'
                                 )}
                             >
                                 {t.label}
@@ -163,10 +163,11 @@ export function MediaToolbar({
             {/* Right: Thumbnail Size Slider + View Mode Switcher */}
             <div className="flex items-center gap-2.5">
                 {isThumbnailMode && (
-                    <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-white/[0.04] border border-white/[0.07]">
-                        <span className="text-xs text-default-500">Cỡ khung</span>
+                    <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-[#1f1f1f] border border-white/[0.06]">
+                        <span className="text-xs text-[#b3b3b3]">Cỡ khung</span>
                         <Slider
                             size="sm"
+                            color="success"
                             minValue={160}
                             maxValue={340}
                             step={10}
@@ -178,17 +179,17 @@ export function MediaToolbar({
                     </div>
                 )}
 
-                <div className="flex items-center p-0.5 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+                <div className="flex items-center p-0.5 rounded-full bg-[#121212] border border-white/[0.06]">
                     <Button
                         size="sm"
                         variant="flat"
                         startContent={<ListIcon className="size-3.5" />}
                         onPress={() => onChangeViewMode(false)}
                         className={cn(
-                            'h-7 min-w-0 px-2.5 text-xs font-medium rounded-lg',
+                            'h-7 min-w-0 px-3 text-xs rounded-full transition-colors',
                             !isThumbnailMode
-                                ? toneButton('blue')
-                                : 'bg-transparent text-default-500 hover:text-foreground'
+                                ? 'bg-[#1ed760] text-black font-bold'
+                                : 'bg-transparent text-[#b3b3b3] hover:text-white font-medium'
                         )}
                     >
                         Danh sách
@@ -199,10 +200,10 @@ export function MediaToolbar({
                         startContent={<Layout1Icon className="size-3.5" />}
                         onPress={() => onChangeViewMode(true)}
                         className={cn(
-                            'h-7 min-w-0 px-2.5 text-xs font-medium rounded-lg',
+                            'h-7 min-w-0 px-3 text-xs rounded-full transition-colors',
                             isThumbnailMode
-                                ? toneButton('blue')
-                                : 'bg-transparent text-default-500 hover:text-foreground'
+                                ? 'bg-[#1ed760] text-black font-bold'
+                                : 'bg-transparent text-[#b3b3b3] hover:text-white font-medium'
                         )}
                     >
                         Thumbnail

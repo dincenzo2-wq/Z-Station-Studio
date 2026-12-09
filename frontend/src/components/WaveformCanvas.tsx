@@ -81,15 +81,15 @@ export function WaveformCanvas({
         if (hasSel) {
             const x1 = (inSec / safeDur) * w
             const x2 = (outSec / safeDur) * w
-            ctx.fillStyle = 'rgba(14, 165, 233, 0.22)'
+            ctx.fillStyle = 'rgba(30, 215, 96, 0.18)'
             ctx.fillRect(x1, 0, Math.max(1, x2 - x1), h)
         }
 
         // Waveform bars
         if (peaks && peaks.length > 0) {
             const grad = ctx.createLinearGradient(0, 0, 0, h)
-            grad.addColorStop(0, '#38BDF8')
-            grad.addColorStop(1, '#2563EB')
+            grad.addColorStop(0, '#1ed760')
+            grad.addColorStop(1, '#1db954')
 
             const step = 3.5
             const barW = 2
@@ -104,14 +104,14 @@ export function WaveformCanvas({
                 const amp = Math.min(1, Math.max(0.05, peaks[peakIdx] ?? 0.1))
                 const barH = Math.max(2, amp * (h - 10))
                 const top = midY - barH / 2
-                ctx.fillStyle = x <= playheadX ? grad : '#303036'
+                ctx.fillStyle = x <= playheadX ? grad : '#35353a'
                 ctx.beginPath()
                 ctx.roundRect(x, top, barW, barH, 1)
                 ctx.fill()
             }
         } else {
             // Subtle progress bar if peaks not ready yet
-            ctx.fillStyle = '#2563EB'
+            ctx.fillStyle = '#1ed760'
             ctx.fillRect(0, midY - 1, playheadX, 2)
         }
 
@@ -119,14 +119,14 @@ export function WaveformCanvas({
         if (hasSel) {
             const x1 = (inSec / safeDur) * w
             const x2 = (outSec / safeDur) * w
-            ctx.strokeStyle = '#34D399'
+            ctx.strokeStyle = '#1ed760'
             ctx.lineWidth = 2
             ctx.beginPath()
             ctx.moveTo(x1, 0)
             ctx.lineTo(x1, h)
             ctx.stroke()
 
-            ctx.strokeStyle = '#38BDF8'
+            ctx.strokeStyle = '#1db954'
             ctx.beginPath()
             ctx.moveTo(x2, 0)
             ctx.lineTo(x2, h)
@@ -135,7 +135,7 @@ export function WaveformCanvas({
 
         // Playhead line
         if (duration > 0) {
-            ctx.strokeStyle = '#38BDF8'
+            ctx.strokeStyle = '#ffffff'
             ctx.lineWidth = 2
             ctx.beginPath()
             ctx.moveTo(playheadX, 0)
@@ -145,7 +145,7 @@ export function WaveformCanvas({
 
         // Hover guide + floating timestamp pill
         if (hoverX !== null && duration > 0) {
-            ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)'
+            ctx.strokeStyle = 'rgba(30, 215, 96, 0.60)'
             ctx.lineWidth = 1
             ctx.beginPath()
             ctx.moveTo(hoverX, 0)

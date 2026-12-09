@@ -11,7 +11,7 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
             <ToastProvider placement="bottom-right" />
             <main
                 className="w-screen h-screen bg-[#121212] text-foreground tone-wash overflow-hidden"
-                style={{ '--tone': TONE_RGB.blue } as CSSProperties}
+                style={{ '--tone': TONE_RGB.green } as CSSProperties}
             >
                 <App />
             </main>

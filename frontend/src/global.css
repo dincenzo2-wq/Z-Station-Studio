@@ -134,8 +134,8 @@ html {
 
 /* A window's tone (--tone, as RGB channels) washing down from its top left, behind its content. */
 .tone-wash {
-    background-image: radial-gradient(70% 320px at 20% 0%, rgb(var(--tone) / 0.13), transparent);
+    background-image: radial-gradient(70% 320px at 20% 0%, rgb(var(--tone) / 0.10), transparent);
 }
 .dark .tone-wash {
-    background-image: radial-gradient(70% 320px at 20% 0%, rgb(var(--tone) / 0.2), transparent);
+    background-image: radial-gradient(70% 300px at 20% 0%, rgb(var(--tone) / 0.11), transparent);
 }

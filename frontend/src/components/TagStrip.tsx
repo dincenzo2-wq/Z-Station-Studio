@@ -2,7 +2,6 @@ import { Button, cn } from '@heroui/react'
 import { AngleDownSmall as AngleDownSmallIcon, AngleUpSmall as AngleUpSmallIcon, TagSimple as TagSimpleIcon } from '@zappicon/react'
 import { useMemo, useState } from 'react'
 import type { TagSummary } from '../lib/types'
-import { toneButton } from './look/buttons'
 
 export function TagStrip({
     allTags,
@@ -50,10 +49,10 @@ export function TagStrip({
                         variant="flat"
                         onPress={onToggleAll}
                         className={cn(
-                            'h-7 min-w-0 px-3 text-xs font-medium rounded-lg',
+                            'h-7 min-w-0 px-3 text-xs font-semibold rounded-full transition-colors',
                             isAllActive
-                                ? toneButton('blue')
-                                : 'bg-white/[0.05] text-default-500 hover:text-foreground'
+                                ? 'bg-[#1ed760] text-black font-bold'
+                                : 'bg-[#1f1f1f] text-[#b3b3b3] hover:text-white hover:bg-[#282828]'
                         )}
                     >
                         Tất cả
@@ -64,10 +63,10 @@ export function TagStrip({
                         variant="flat"
                         onPress={onToggleUntagged}
                         className={cn(
-                            'h-7 min-w-0 px-2.5 text-xs font-medium rounded-lg',
+                            'h-7 min-w-0 px-3 text-xs font-semibold rounded-full transition-colors',
                             untaggedOnly
-                                ? toneButton('blue')
-                                : 'bg-white/[0.05] text-default-500 hover:text-foreground'
+                                ? 'bg-[#1ed760] text-black font-bold'
+                                : 'bg-[#1f1f1f] text-[#b3b3b3] hover:text-white hover:bg-[#282828]'
                         )}
                     >
                         Chưa tag ({untaggedCount})
@@ -83,10 +82,10 @@ export function TagStrip({
                                 startContent={<TagSimpleIcon className="size-3 shrink-0" />}
                                 onPress={() => onToggleTag(tag.name)}
                                 className={cn(
-                                    'h-7 min-w-0 px-2.5 text-xs font-medium rounded-lg',
+                                    'h-7 min-w-0 px-3 text-xs font-medium rounded-full transition-colors',
                                     active
-                                        ? toneButton('blue')
-                                        : 'bg-white/[0.05] text-default-500 hover:text-foreground'
+                                        ? 'bg-[#1ed760] text-black font-bold'
+                                        : 'bg-[#1f1f1f] text-[#b3b3b3] hover:text-white hover:bg-[#282828]'
                                 )}
                             >
                                 {tag.name}
@@ -100,7 +99,7 @@ export function TagStrip({
                         <Button
                             size="sm"
                             variant="flat"
-                            className="h-7 min-w-0 px-2.5 text-xs bg-white/[0.05] text-default-500"
+                            className="h-7 min-w-0 px-3 text-xs rounded-full bg-[#1f1f1f] text-[#b3b3b3] hover:text-white"
                             endContent={
                                 expanded ? (
                                     <AngleUpSmallIcon className="size-3.5" />
@@ -118,7 +117,10 @@ export function TagStrip({
                         size="sm"
                         variant="flat"
                         color={tagLogicAnd ? 'default' : 'primary'}
-                        className="h-7 min-w-0 px-2.5 text-xs font-medium bg-white/[0.05]"
+                        className={cn(
+                            'h-7 min-w-0 px-3 text-xs font-semibold rounded-full',
+                            tagLogicAnd ? 'bg-[#1f1f1f] text-[#b3b3b3] hover:text-white' : 'font-bold'
+                        )}
                         onPress={onToggleLogic}
                     >
                         {tagLogicAnd ? 'Lọc: VÀ' : 'Lọc: HOẶC'}

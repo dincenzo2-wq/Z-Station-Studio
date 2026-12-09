@@ -93,8 +93,8 @@ function ThumbnailCard({
                 'flex flex-col overflow-hidden transition-all cursor-pointer select-none',
                 SURFACE,
                 SURFACE_HOVER,
-                selected && 'ring-2 ring-sky-400 bg-sky-500/10',
-                !selected && isActive && 'ring-1 ring-sky-400/50'
+                selected && 'ring-2 ring-[#1ed760] bg-[#1ed760]/10',
+                !selected && isActive && 'ring-1 ring-[#1ed760]/60'
             )}
         >
             {/* 16:9 Media Preview Box with Hover Scrubbing */}
@@ -136,7 +136,7 @@ function ThumbnailCard({
                         {item.mediaType === 'video' && <FilmIcon className="size-8 text-sky-400/70" />}
                         {item.mediaType === 'image' && <ImageIcon className="size-8 text-emerald-400/70" />}
                         {item.mediaType === 'design' && <PenNibIcon className="size-8 text-violet-400/70" />}
-                        {item.mediaType === 'audio' && <MusicIcon className="size-8 text-indigo-400/70" />}
+                        {item.mediaType === 'audio' && <MusicIcon className="size-8 text-[#1ed760]/75" />}
                     </div>
                 )}
 
@@ -154,17 +154,17 @@ function ThumbnailCard({
                 {item.mediaType === 'video' && hoverRatio !== null && (
                     <>
                         {item.duration > 0 && (
-                            <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-sky-500/90 text-[10.5px] font-semibold text-white tabular-nums">
+                            <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-[#1ed760] text-[10.5px] font-bold text-black tabular-nums">
                                 {formatScrubTime(hoverRatio * item.duration)}
                             </span>
                         )}
                         <span
-                            className="pointer-events-none absolute inset-y-0 w-0.5 bg-sky-400 shadow-[0_0_8px_#38BDF8]"
+                            className="pointer-events-none absolute inset-y-0 w-0.5 bg-[#1ed760] shadow-[0_0_8px_#1ed760]"
                             style={{ left: `${hoverRatio * 100}%` }}
                         />
                         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-black/50">
                             <div
-                                className="h-full bg-sky-400"
+                                className="h-full bg-[#1ed760]"
                                 style={{ width: `${hoverRatio * 100}%` }}
                             />
                         </div>

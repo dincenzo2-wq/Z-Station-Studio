@@ -47,10 +47,12 @@ namespace ZStationStudio.Services
 
     public class UpdateService
     {
-        public const string DefaultAppVersion = "1.2.3";
+        public const string DefaultAppVersion = "1.4.0";
         public const string DefaultGitRepoUrl = "https://github.com/dincenzo2-wq/Z-Station-Studio.git";
-        public const string DefaultManifestUrl = "https://raw.githubusercontent.com/dincenzo2-wq/Z-Station-Studio/main/version.json";
-        public const string DefaultPackageUrl = "https://github.com/dincenzo2-wq/Z-Station-Studio/raw/main/Z-Station_Studio_Update.zip";
+        public const string DefaultManifestUrl = "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/version.json";
+        public const string DefaultPackageUrl = "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/Z-Station_Studio_Update.zip";
+        private const string LegacyRawManifestUrl = "https://raw.githubusercontent.com/dincenzo2-wq/Z-Station-Studio/main/version.json";
+        private const string LegacyRawPackageUrl = "https://github.com/dincenzo2-wq/Z-Station-Studio/raw/main/Z-Station_Studio_Update.zip";
         public const string ManifestFileName = "version.json";
         public const string PackageFileName = "Z-Station_Studio_Update.zip";
         public const string ConfigFileName = "update_source.json";
@@ -63,7 +65,7 @@ namespace ZStationStudio.Services
 
         static UpdateService()
         {
-            _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("ZStationStudio-Updater/1.0");
+            _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("ZStationStudio-Updater/2.0");
         }
 
         public string BaseDir => AppDomain.CurrentDomain.BaseDirectory;
@@ -90,11 +92,21 @@ namespace ZStationStudio.Services
 
             try
             {
+                var asmVer = Assembly.GetExecutingAssembly().GetName().Version;
+                if (asmVer != null && (asmVer.Major > 0 || asmVer.Minor > 0 || asmVer.Build > 0))
+                {
+                    bestVer = $"{asmVer.Major}.{asmVer.Minor}.{Math.Max(0, asmVer.Build)}";
+                }
+            }
+            catch { }
+
+            try
+            {
                 string localVerFile = Path.Combine(BaseDir, LocalVersionFileName);
                 if (File.Exists(localVerFile))
                 {
                     var doc = JsonSerializer.Deserialize<UpdateManifest>(File.ReadAllText(localVerFile));
-                    if (doc != null && !string.IsNullOrWhiteSpace(doc.Version))
+                    if (doc != null && !string.IsNullOrWhiteSpace(doc.Version) && CompareVersions(doc.Version.Trim(), bestVer) > 0)
                     {
                         bestVer = doc.Version.Trim();
                     }
@@ -190,9 +202,11 @@ namespace ZStationStudio.Services
             }
             catch { }
 
-            if (string.IsNullOrWhiteSpace(config.ManifestUrl))
+            if (string.IsNullOrWhiteSpace(config.ManifestUrl) ||
+                config.ManifestUrl.Equals(LegacyRawManifestUrl, StringComparison.OrdinalIgnoreCase))
                 config.ManifestUrl = DefaultManifestUrl;
-            if (string.IsNullOrWhiteSpace(config.PackageUrl))
+            if (string.IsNullOrWhiteSpace(config.PackageUrl) ||
+                config.PackageUrl.Equals(LegacyRawPackageUrl, StringComparison.OrdinalIgnoreCase))
                 config.PackageUrl = DefaultPackageUrl;
             if (string.IsNullOrWhiteSpace(config.GitRepoUrl))
                 config.GitRepoUrl = DefaultGitRepoUrl;

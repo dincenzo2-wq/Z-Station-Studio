@@ -2,6 +2,7 @@ import type {
     AppState,
     BinNode,
     BreadcrumbSegment,
+    DownloaderState,
     MediaItem,
     PlayerState,
     QueryParams,
@@ -1171,9 +1172,135 @@ async function handleMockInvoke(method: string, params?: Record<string, unknown>
                 success: false,
                 message: 'Chế độ xem trước trình duyệt không hỗ trợ cài đặt OTA.',
             }
+        case 'downloader:getState':
+            return getMockDownloaderState()
+        case 'downloader:saveConfig': {
+            const st = getMockDownloaderState()
+            if (typeof params?.saveDirectory === 'string') st.saveDirectory = params.saveDirectory
+            if (typeof params?.spotdlPath === 'string') st.spotdlPath = params.spotdlPath
+            if (typeof params?.ytDlpPath === 'string') st.ytDlpPath = params.ytDlpPath
+            if (typeof params?.autoImportToBin === 'boolean')
+                st.autoImportToBin = params.autoImportToBin
+            if (typeof params?.format === 'string') st.settings.format = params.format
+            if (typeof params?.bitrate === 'string') st.settings.bitrate = params.bitrate
+            if (typeof params?.overwrite === 'string') st.settings.overwrite = params.overwrite
+            if (typeof params?.lyrics === 'boolean') st.settings.lyrics = params.lyrics
+            if (typeof params?.artlistFormat === 'string')
+                st.settings.artlistFormat = params.artlistFormat
+            if (typeof params?.artlistToken === 'string')
+                st.settings.artlistToken = params.artlistToken
+            if (typeof params?.musicbedToken === 'string')
+                st.settings.musicbedToken = params.musicbedToken
+            return { ...st, settings: { ...st.settings }, toolStatus: { ...st.toolStatus } }
+        }
+        case 'downloader:browseSaveDir':
+            return { cancelled: true, state: getMockDownloaderState() }
+        case 'downloader:browseTool':
+            return { cancelled: true, state: getMockDownloaderState() }
+        case 'downloader:installTools': {
+            const st = getMockDownloaderState()
+            emitMockEvent('downloader:toolsProgress', {
+                percent: 25,
+                message: 'Đang tải yt-dlp.exe...',
+            })
+            emitMockEvent('downloader:log', {
+                message: '[Tools] Đang kiểm tra & tải bộ công cụ vào Tools...',
+                level: 'info',
+            })
+            st.toolStatus.ytDlpOk = true
+            st.toolStatus.spotdlOk = true
+            st.toolStatus.ffmpegOk = true
+            emitMockEvent('downloader:toolsProgress', {
+                percent: 100,
+                message: 'Đã cài đủ yt-dlp, spotdl & ffmpeg!',
+            })
+            emitMockEvent('downloader:log', {
+                message: '[Tools] Hoàn tất cài đặt yt-dlp.exe, spotdl.exe & ffmpeg.exe.',
+                level: 'success',
+            })
+            return {
+                success: true,
+                message: 'Đã cài đặt đầy đủ công cụ.',
+                state: getMockDownloaderState(),
+            }
+        }
+        case 'downloader:start': {
+            const url = String(params?.url ?? '').trim()
+            if (!url) return { success: false, message: 'Vui lòng nhập đường dẫn.' }
+            const st = getMockDownloaderState()
+            st.isDownloading = true
+            emitMockEvent('downloader:log', {
+                message: `[Downloader] Bắt đầu xử lý: ${url}`,
+                level: 'info',
+            })
+            setTimeout(() => {
+                emitMockEvent('downloader:log', {
+                    message: '[yt-dlp] Đang trích xuất luồng âm thanh chất lượng cao (320kbps MP3)...',
+                    level: 'info',
+                })
+            }, 250)
+            setTimeout(() => {
+                st.isDownloading = false
+                emitMockEvent('downloader:log', {
+                    message: '✓ Tải hoàn tất & đã tự động thêm vào thư viện Z-Station Studio!',
+                    level: 'success',
+                })
+                emitMockEvent('downloader:done', { success: true, importedCount: 1 })
+            }, 650)
+            return { success: true }
+        }
+        case 'downloader:cancel': {
+            const st = getMockDownloaderState()
+            st.isDownloading = false
+            emitMockEvent('downloader:log', {
+                message: 'Đã dừng tiến trình tải theo yêu cầu.',
+                level: 'warn',
+            })
+            emitMockEvent('downloader:done', { success: false })
+            return { ok: true }
+        }
+        case 'downloader:openSaveDir':
+            return { ok: true }
         default:
             return { ok: true }
     }
+}
+
+let mockDownloaderStateCache: DownloaderState | null = null
+function getMockDownloaderState(): DownloaderState {
+    if (!mockDownloaderStateCache) {
+        mockDownloaderStateCache = {
+            saveDirectory: 'C:\\Users\\Studio\\Music\\Z-Station Downloads',
+            spotdlPath: 'C:\\Users\\Studio\\AppData\\Local\\Z-Station_Studio\\Tools\\spotdl.exe',
+            ytDlpPath: 'C:\\Users\\Studio\\AppData\\Local\\Z-Station_Studio\\Tools\\yt-dlp.exe',
+            apiToken: 'zst_mock_token_a1b2c3d4',
+            apiPort: 5500,
+            autoImportToBin: true,
+            isDownloading: false,
+            settings: {
+                format: 'mp3',
+                bitrate: '320k',
+                overwrite: 'skip',
+                lyrics: true,
+                restrict: false,
+                artlistFormat: 'aac',
+                artlistToken: '',
+                musicbedToken: '',
+            },
+            toolStatus: {
+                ytDlpOk: true,
+                ytDlpPath:
+                    'C:\\Users\\Studio\\AppData\\Local\\Z-Station_Studio\\Tools\\yt-dlp.exe',
+                spotdlOk: false,
+                spotdlPath: '',
+                ffmpegOk: true,
+                ffmpegPath:
+                    'C:\\Users\\Studio\\AppData\\Local\\Z-Station_Studio\\Tools\\ffmpeg.exe',
+                toolsDir: 'C:\\Users\\Studio\\AppData\\Local\\Z-Station_Studio\\Tools',
+            },
+        }
+    }
+    return mockDownloaderStateCache
 }
 
 export function invoke<T = unknown>(method: string, params?: unknown): Promise<T> {

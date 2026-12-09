@@ -36,6 +36,10 @@ namespace ZStationStudio.WebHost
         private readonly AudioPlayerService _audioPlayer = new();
         private readonly VideoPreviewService _videoPreview = new();
         private readonly UpdateService _updateService = new();
+        private readonly DownloaderConfigService _downloaderConfig = new();
+        private readonly DownloadService _downloadService = new();
+        private DownloaderApiServer? _downloaderApiServer;
+        private CancellationTokenSource? _downloadCts;
 
         private readonly object _indexLock = new();
         private readonly SemaphoreSlim _initGate = new(1, 1);
@@ -109,6 +113,31 @@ namespace ZStationStudio.WebHost
 
                 await _window.Dispatcher.InvokeAsync(SetupDropboxWatcher);
                 _ = CheckForUpdateSilentlyOnStartupAsync();
+
+                _downloaderConfig.Load();
+                _downloaderApiServer = new DownloaderApiServer(_downloaderConfig, _downloadService);
+                _downloaderApiServer.ShowWindowRequested += () =>
+                {
+                    _ = _window.Dispatcher.BeginInvoke(() =>
+                    {
+                        if (_window.WindowState == WindowState.Minimized)
+                            _window.WindowState = WindowState.Normal;
+                        _window.Activate();
+                    });
+                };
+                _downloaderApiServer.ExternalLogReceived += (msg, level) =>
+                {
+                    PushEvent("downloader:log", new { message = msg, level });
+                };
+                _downloaderApiServer.DownloadCompletedAsync += async (startedUtc) =>
+                {
+                    if (_downloaderConfig.Current.AutoImportToBin)
+                    {
+                        await AutoImportDownloadedFilesAsync(startedUtc, null).ConfigureAwait(false);
+                    }
+                    PushEvent("downloader:done", new { success = true });
+                };
+                _downloaderApiServer.Start();
 
                 _initialized = true;
             }
@@ -1284,6 +1313,242 @@ namespace ZStationStudio.WebHost
                     return new { ok = true };
                 }
 
+                case "downloader:getState":
+                {
+                    await EnsureInitializedAsync().ConfigureAwait(false);
+                    return BuildDownloaderStateDto();
+                }
+
+                case "downloader:saveConfig":
+                {
+                    await EnsureInitializedAsync().ConfigureAwait(false);
+                    var cfg = _downloaderConfig.Current;
+
+                    string? saveDir = GetStringParam(paramsEl, "saveDirectory");
+                    if (saveDir != null) cfg.SaveDirectory = saveDir.Trim();
+
+                    string? spotdlPath = GetStringParam(paramsEl, "spotdlPath");
+                    if (spotdlPath != null) cfg.SpotdlPath = spotdlPath.Trim();
+
+                    string? ytDlpPath = GetStringParam(paramsEl, "ytDlpPath");
+                    if (ytDlpPath != null) cfg.YtDlpPath = ytDlpPath.Trim();
+
+                    if (paramsEl.HasValue && paramsEl.Value.TryGetProperty("autoImportToBin", out var aiProp)
+                        && (aiProp.ValueKind == JsonValueKind.True || aiProp.ValueKind == JsonValueKind.False))
+                    {
+                        cfg.AutoImportToBin = aiProp.GetBoolean();
+                    }
+
+                    string? format = GetStringParam(paramsEl, "format");
+                    if (!string.IsNullOrWhiteSpace(format)) cfg.Settings.Format = format.Trim();
+
+                    string? bitrate = GetStringParam(paramsEl, "bitrate");
+                    if (!string.IsNullOrWhiteSpace(bitrate)) cfg.Settings.Bitrate = bitrate.Trim();
+
+                    string? overwrite = GetStringParam(paramsEl, "overwrite");
+                    if (!string.IsNullOrWhiteSpace(overwrite)) cfg.Settings.Overwrite = overwrite.Trim();
+
+                    if (paramsEl.HasValue && paramsEl.Value.TryGetProperty("lyrics", out var lyrProp)
+                        && (lyrProp.ValueKind == JsonValueKind.True || lyrProp.ValueKind == JsonValueKind.False))
+                    {
+                        cfg.Settings.Lyrics = lyrProp.GetBoolean();
+                    }
+
+                    string? artlistFormat = GetStringParam(paramsEl, "artlistFormat");
+                    if (!string.IsNullOrWhiteSpace(artlistFormat)) cfg.Settings.ArtlistFormat = artlistFormat.Trim();
+
+                    string? artlistToken = GetStringParam(paramsEl, "artlistToken");
+                    if (artlistToken != null) cfg.Settings.ArtlistToken = artlistToken.Trim();
+
+                    string? musicbedToken = GetStringParam(paramsEl, "musicbedToken");
+                    if (musicbedToken != null) cfg.Settings.MusicbedToken = musicbedToken.Trim();
+
+                    _downloaderConfig.Save();
+                    return BuildDownloaderStateDto();
+                }
+
+                case "downloader:browseSaveDir":
+                {
+                    string? picked = await _window.Dispatcher.InvokeAsync(() =>
+                    {
+                        var dlg = new Microsoft.Win32.OpenFolderDialog
+                        {
+                            Title = "Chọn thư mục lưu nhạc & video tải về"
+                        };
+                        if (Directory.Exists(_downloaderConfig.Current.SaveDirectory))
+                        {
+                            dlg.InitialDirectory = _downloaderConfig.Current.SaveDirectory;
+                        }
+                        return dlg.ShowDialog(_window) == true ? dlg.FolderName : null;
+                    });
+
+                    if (string.IsNullOrWhiteSpace(picked))
+                    {
+                        return new { cancelled = true, state = BuildDownloaderStateDto() };
+                    }
+
+                    _downloaderConfig.Current.SaveDirectory = picked;
+                    _downloaderConfig.Save();
+                    return new { cancelled = false, state = BuildDownloaderStateDto() };
+                }
+
+                case "downloader:browseTool":
+                {
+                    string tool = GetStringParam(paramsEl, "tool") ?? "ytdlp";
+                    string expectedName = tool == "spotdl" ? "spotdl.exe" : "yt-dlp.exe";
+                    string? picked = await _window.Dispatcher.InvokeAsync(() =>
+                    {
+                        var dlg = new Microsoft.Win32.OpenFileDialog
+                        {
+                            Title = $"Chọn đường dẫn {expectedName}",
+                            Filter = "Executable (*.exe)|*.exe|All files (*.*)|*.*",
+                            FileName = expectedName
+                        };
+                        return dlg.ShowDialog(_window) == true ? dlg.FileName : null;
+                    });
+
+                    if (string.IsNullOrWhiteSpace(picked))
+                    {
+                        return new { cancelled = true, state = BuildDownloaderStateDto() };
+                    }
+
+                    if (tool == "spotdl") _downloaderConfig.Current.SpotdlPath = picked;
+                    else _downloaderConfig.Current.YtDlpPath = picked;
+
+                    _downloaderConfig.Save();
+                    return new { cancelled = false, state = BuildDownloaderStateDto() };
+                }
+
+                case "downloader:installTools":
+                {
+                    await EnsureInitializedAsync().ConfigureAwait(false);
+                    var (ok, msg) = await DownloadService.InstallMissingToolsAsync(
+                        _downloaderConfig,
+                        (logMsg, level) => PushEvent("downloader:log", new { message = logMsg, level }),
+                        (pct, statusMsg) => PushEvent("downloader:toolsProgress", new { percent = pct, message = statusMsg })
+                    ).ConfigureAwait(false);
+
+                    return new
+                    {
+                        success = ok,
+                        message = msg,
+                        state = BuildDownloaderStateDto()
+                    };
+                }
+
+                case "downloader:start":
+                {
+                    await EnsureInitializedAsync().ConfigureAwait(false);
+                    if (_downloadService.IsDownloading)
+                    {
+                        return new { success = false, message = "Đang có tiến trình tải chạy." };
+                    }
+
+                    string url = (GetStringParam(paramsEl, "url") ?? string.Empty).Trim();
+                    if (string.IsNullOrWhiteSpace(url))
+                    {
+                        return new { success = false, message = "Vui lòng nhập đường dẫn (Spotify / YouTube / Artlist / Musicbed)." };
+                    }
+
+                    string sourceParam = (GetStringParam(paramsEl, "source") ?? "auto").ToLowerInvariant();
+                    if (sourceParam == "auto")
+                    {
+                        string low = url.ToLowerInvariant();
+                        if (low.Contains("youtube.com") || low.Contains("youtu.be")) sourceParam = "youtube";
+                        else if (low.Contains("artlist.io")) sourceParam = "artlist";
+                        else if (low.Contains("musicbed.com")) sourceParam = "musicbed";
+                        else sourceParam = "spotify";
+                    }
+
+                    MediaSource source = sourceParam switch
+                    {
+                        "youtube" => MediaSource.YouTube,
+                        "artlist" => MediaSource.Artlist,
+                        "musicbed" => MediaSource.Musicbed,
+                        _ => MediaSource.Spotify
+                    };
+
+                    string ytMode = GetStringParam(paramsEl, "ytMode") ?? "mp3";
+                    string ytQuality = GetStringParam(paramsEl, "ytQuality") ?? "best";
+                    string artlistFormat = GetStringParam(paramsEl, "artlistFormat") ?? _downloaderConfig.Current.Settings.ArtlistFormat;
+                    string? targetBinId = GetStringParam(paramsEl, "targetBinId");
+
+                    _downloadCts?.Dispose();
+                    _downloadCts = new CancellationTokenSource();
+                    var ct = _downloadCts.Token;
+
+                    var req = new DownloadRequest
+                    {
+                        Source = source,
+                        Url = url,
+                        YouTubeMode = ytMode,
+                        YouTubeQuality = ytQuality,
+                        ArtlistFormat = artlistFormat,
+                        ArtlistOverwrite = _downloaderConfig.Current.Settings.Overwrite
+                    };
+
+                    _ = Task.Run(async () =>
+                    {
+                        var startedUtc = DateTime.UtcNow.AddSeconds(-2);
+                        bool ok = false;
+                        int importedCount = 0;
+                        try
+                        {
+                            ok = await _downloadService.RunDownloadAsync(
+                                req,
+                                _downloaderConfig.Current,
+                                _downloaderConfig.ToolsDirectory,
+                                (logMsg, level) => PushEvent("downloader:log", new { message = logMsg, level }),
+                                ct).ConfigureAwait(false);
+
+                            if (ok && _downloaderConfig.Current.AutoImportToBin)
+                            {
+                                importedCount = await AutoImportDownloadedFilesAsync(startedUtc, targetBinId).ConfigureAwait(false);
+                                if (importedCount > 0)
+                                {
+                                    PushEvent("downloader:log", new
+                                    {
+                                        message = $"Đã tự động thêm {importedCount} file mới vào Z-Station Studio!",
+                                        level = "success"
+                                    });
+                                }
+                            }
+                        }
+                        catch (OperationCanceledException)
+                        {
+                            PushEvent("downloader:log", new { message = "Đã hủy tác vụ tải xuống.", level = "system" });
+                        }
+                        catch (Exception ex)
+                        {
+                            PushEvent("downloader:log", new { message = $"Lỗi: {ex.Message}", level = "error" });
+                        }
+                        finally
+                        {
+                            PushEvent("downloader:done", new { success = ok, importedCount });
+                        }
+                    });
+
+                    return new { success = true };
+                }
+
+                case "downloader:cancel":
+                {
+                    _downloadCts?.Cancel();
+                    _downloadService.CancelCurrent();
+                    return new { ok = true };
+                }
+
+                case "downloader:openSaveDir":
+                {
+                    string dir = _downloaderConfig.Current.SaveDirectory;
+                    if (!string.IsNullOrWhiteSpace(dir))
+                    {
+                        Directory.CreateDirectory(dir);
+                        Process.Start(new ProcessStartInfo("explorer.exe", $"\"{dir}\"") { UseShellExecute = true });
+                    }
+                    return new { ok = true };
+                }
+
                 default:
                     return new { ok = true };
             }
@@ -1780,6 +2045,70 @@ namespace ZStationStudio.WebHost
             };
         }
 
+        private object BuildDownloaderStateDto()
+        {
+            var cfg = _downloaderConfig.Current;
+            var tools = DownloadService.GetToolsStatus(cfg, _downloaderConfig.ToolsDirectory);
+            return new
+            {
+                saveDirectory = cfg.SaveDirectory,
+                spotdlPath = cfg.SpotdlPath,
+                ytDlpPath = cfg.YtDlpPath,
+                apiToken = cfg.ApiToken,
+                apiPort = _downloaderApiServer?.Port ?? 5500,
+                autoImportToBin = cfg.AutoImportToBin,
+                isDownloading = _downloadService.IsDownloading,
+                settings = new
+                {
+                    format = cfg.Settings.Format,
+                    bitrate = cfg.Settings.Bitrate,
+                    overwrite = cfg.Settings.Overwrite,
+                    lyrics = cfg.Settings.Lyrics,
+                    restrict = cfg.Settings.Restrict,
+                    artlistFormat = cfg.Settings.ArtlistFormat,
+                    artlistToken = cfg.Settings.ArtlistToken,
+                    musicbedToken = cfg.Settings.MusicbedToken
+                },
+                toolStatus = new
+                {
+                    ytDlpOk = tools.YtDlpOk,
+                    ytDlpPath = tools.YtDlpPath,
+                    spotdlOk = tools.SpotdlOk,
+                    spotdlPath = tools.SpotdlPath,
+                    ffmpegOk = tools.FfmpegOk,
+                    ffmpegPath = tools.FfmpegPath,
+                    toolsDir = tools.ToolsDir
+                }
+            };
+        }
+
+        private async Task<int> AutoImportDownloadedFilesAsync(DateTime startedUtc, string? targetBinId)
+        {
+            string saveDir = _downloaderConfig.Current.SaveDirectory;
+            if (string.IsNullOrWhiteSpace(saveDir) || !Directory.Exists(saveDir)) return 0;
+
+            var mediaExts = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ".mp3", ".wav", ".flac", ".ogg", ".aac", ".m4a", ".opus", ".wma",
+                ".mp4", ".mov", ".mkv", ".webm", ".m4v", ".avi"
+            };
+
+            var recentFiles = Directory.EnumerateFiles(saveDir, "*.*", SearchOption.TopDirectoryOnly)
+                .Where(f => mediaExts.Contains(Path.GetExtension(f)))
+                .Where(f => File.GetLastWriteTimeUtc(f) >= startedUtc)
+                .ToList();
+
+            if (recentFiles.Count == 0) return 0;
+
+            var added = await _dataManager.ImportAudioFilesAsync(recentFiles, _allFiles, targetBinId).ConfigureAwait(false);
+            lock (_indexLock)
+            {
+                RebuildIndexLocked();
+            }
+            PushEvent("library:changed", BuildAppState());
+            return added.Count > 0 ? added.Count : recentFiles.Count;
+        }
+
         private static BinNodeDto MapBinNode(VirtualFolderNode node)
         {
             return new BinNodeDto
@@ -2154,6 +2483,11 @@ namespace ZStationStudio.WebHost
 
             _tagSyncDebounceTimer?.Stop();
             DisposeWatchers();
+
+            _downloadCts?.Cancel();
+            _downloadCts?.Dispose();
+            _downloadService.CancelCurrent();
+            _downloaderApiServer?.Dispose();
 
             _dataManager.Settings.AlwaysOnTop = _window.Topmost;
             _dataManager.Settings.Volume = _audioPlayer.Volume;

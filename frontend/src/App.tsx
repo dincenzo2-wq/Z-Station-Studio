@@ -21,6 +21,7 @@ import { MediaList } from './components/MediaList'
 import { MediaToolbar } from './components/MediaToolbar'
 import { BinLinkModal } from './components/modals/BinLinkModal'
 import { CacheManagerModal } from './components/modals/CacheManagerModal'
+import { DownloaderModal } from './components/modals/DownloaderModal'
 import { MediaPreviewModal } from './components/modals/MediaPreviewModal'
 import { PickBinModal } from './components/modals/PickBinModal'
 import { QuickTagDrawer } from './components/modals/QuickTagDrawer'
@@ -97,6 +98,7 @@ export default function App() {
     const [tagsModalOpen, setTagsModalOpen] = useState(false)
     const [cacheModalOpen, setCacheModalOpen] = useState(false)
     const [updateModalOpen, setUpdateModalOpen] = useState(false)
+    const [downloaderModalOpen, setDownloaderModalOpen] = useState(false)
     const [pickBinModalOpen, setPickBinModalOpen] = useState(false)
     const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false)
     const [binLinkTarget, setBinLinkTarget] = useState<BinNode | null>(null)
@@ -879,6 +881,7 @@ export default function App() {
                         }
                     }}
                     onToggleQuickTag={() => setQuickTagOpen((v) => !v)}
+                    onOpenDownloader={() => setDownloaderModalOpen(true)}
                     onSelectBreadcrumb={(id) => setSelectedBinId(id)}
                 />
 
@@ -1122,6 +1125,24 @@ export default function App() {
             <ShortcutsModal
                 isOpen={shortcutsModalOpen}
                 onClose={() => setShortcutsModalOpen(false)}
+            />
+
+            <DownloaderModal
+                isOpen={downloaderModalOpen}
+                onClose={() => setDownloaderModalOpen(false)}
+                activeBinId={selectedBinId}
+                activeBinName={findBinName(appState.bins, selectedBinId)}
+                onImported={() => {
+                    void invoke<{ appState: AppState; queryResult: QueryResult }>(
+                        'app:refreshView',
+                        { query: currentQuery }
+                    )
+                        .then((r) => {
+                            if (r?.appState) setAppState(r.appState)
+                            if (r?.queryResult) setQueryResult(r.queryResult)
+                        })
+                        .catch(() => {})
+                }}
             />
 
             <MediaPreviewModal

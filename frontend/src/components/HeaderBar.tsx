@@ -1,6 +1,6 @@
 import { Button, Input, Tooltip } from '@heroui/react'
 import { ArrowsRotate as ArrowsRotateIcon, Search as SearchIcon, TagSimple as TagSimpleIcon } from '@zappicon/react'
-import { PanelLeft, Pin } from 'lucide-react'
+import { Download, PanelLeft, Pin } from 'lucide-react'
 import type { RefObject } from 'react'
 import type { BreadcrumbSegment } from '../lib/types'
 import { TIP } from './look/tip'
@@ -19,6 +19,7 @@ export function HeaderBar({
     onTogglePin,
     onRescan,
     onToggleQuickTag,
+    onOpenDownloader,
     onSelectBreadcrumb,
 }: {
     title: string
@@ -34,6 +35,7 @@ export function HeaderBar({
     onTogglePin: () => void
     onRescan: () => void
     onToggleQuickTag: () => void
+    onOpenDownloader: () => void
     onSelectBreadcrumb: (id: string | null) => void
 }) {
     return (
@@ -122,6 +124,19 @@ export function HeaderBar({
                             className="bg-[#1f1f1f] text-white hover:bg-[#282828]"
                         >
                             Quét lại
+                        </Button>
+                    </Tooltip>
+
+                    <Tooltip {...TIP} content="Tải nhạc Spotify / YouTube / Artlist / Musicbed">
+                        <Button
+                            size="sm"
+                            radius="full"
+                            variant="flat"
+                            startContent={<Download className="size-3.5 text-[#1ed760]" />}
+                            onPress={onOpenDownloader}
+                            className="bg-[#1f1f1f] text-white hover:bg-[#282828] font-medium"
+                        >
+                            Tải nhạc
                         </Button>
                     </Tooltip>
 

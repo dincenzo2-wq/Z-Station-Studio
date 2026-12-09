@@ -138,3 +138,34 @@ export interface TagFileStats {
     backupFileCount: number
     backupDirectory: string
 }
+
+export interface DownloaderToolStatus {
+    ytDlpOk: boolean
+    ytDlpPath: string
+    spotdlOk: boolean
+    spotdlPath: string
+    ffmpegOk: boolean
+    ffmpegPath: string
+    toolsDir: string
+}
+
+export interface DownloaderState {
+    saveDirectory: string
+    spotdlPath: string
+    ytDlpPath: string
+    apiToken: string
+    apiPort: number
+    autoImportToBin: boolean
+    isDownloading: boolean
+    settings: {
+        format: string
+        bitrate: string
+        overwrite: string
+        lyrics: boolean
+        restrict: boolean
+        artlistFormat: string
+        artlistToken: string
+        musicbedToken: string
+    }
+    toolStatus: DownloaderToolStatus
+}

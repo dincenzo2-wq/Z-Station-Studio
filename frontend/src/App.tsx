@@ -565,6 +565,39 @@ export default function App() {
         []
     )
 
+    const handleSmartRelinkChildren = useCallback(
+        async (parentBinId: string | null) => {
+            try {
+                const res = await invoke<{
+                    cancelled?: boolean
+                    matchedCount?: number
+                    totalChildren?: number
+                    addedFiles?: number
+                    appState?: AppState
+                }>('bin:smartRelinkChildren', { parentBinId, syncAfter: true })
+                if (res?.cancelled) return
+                if (res?.appState) setAppState(res.appState)
+                void runQuery(currentQuery)
+                const matched = res?.matchedCount ?? 0
+                const total = res?.totalChildren ?? 0
+                const added = res?.addedFiles ?? 0
+                if (matched > 0) {
+                    toastSuccess(
+                        `Đã Relink thông minh ${matched}/${total} thư mục con (+${added} file)`
+                    )
+                } else {
+                    toastError(
+                        'Không khớp được thư mục con nào',
+                        `Đã quét ${total} Bin con nhưng không thấy tên thư mục trùng khớp bên trong thư mục vừa chọn.`
+                    )
+                }
+            } catch (err) {
+                toastError('Relink thông minh thất bại', String(err))
+            }
+        },
+        [currentQuery, runQuery]
+    )
+
     const openBinContextMenu = useCallback(
         (bin: BinNode, x: number, y: number) => {
             setContextMenu({
@@ -596,6 +629,16 @@ export default function App() {
                         icon: <Link2 className="size-3.5 text-[#1ed760]" />,
                         onClick: () => setBinLinkTarget(bin),
                     },
+                    ...(bin.children.length > 0
+                        ? [
+                              {
+                                  id: 'smart-relink-children',
+                                  label: `Relink thông minh ${bin.children.length} Bin con...`,
+                                  icon: <FolderPlus className="size-3.5 text-[#1ed760]" />,
+                                  onClick: () => void handleSmartRelinkChildren(bin.id),
+                              },
+                          ]
+                        : []),
                     {
                         id: 'sync-bin',
                         label: 'Đồng bộ file mới ngay',
@@ -1123,6 +1166,7 @@ export default function App() {
                     toastSuccess(`Đồng bộ xong (+${r.addedFiles}, -${r.removedFiles})`)
                     void runQuery(currentQuery)
                 }}
+                onSmartRelinkChildren={(parentBinId) => handleSmartRelinkChildren(parentBinId)}
             />
 
             <RelinkBinsModal
@@ -1156,6 +1200,7 @@ export default function App() {
                     toastSuccess('Đã hủy liên kết thư mục ổ đĩa')
                 }}
                 onOpenBinLink={(bin) => setBinLinkTarget(bin)}
+                onSmartRelinkAll={() => handleSmartRelinkChildren(null)}
             />
 
             <ShortcutsModal

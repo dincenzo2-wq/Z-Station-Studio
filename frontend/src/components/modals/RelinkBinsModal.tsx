@@ -9,7 +9,7 @@ import {
     Tab,
     Tabs,
 } from '@heroui/react'
-import { AlertTriangle, FolderOpen, Link2, Settings2, Unlink } from 'lucide-react'
+import { AlertTriangle, FolderOpen, Link2, Settings2, Sparkles, Unlink } from 'lucide-react'
 import { invoke } from '../../lib/bridge'
 import type { BinNode } from '../../lib/types'
 import { toastError, toastSuccess } from '../toast'
@@ -39,6 +39,7 @@ interface RelinkBinsModalProps {
     onSyncNow: (id: string) => Promise<void>
     onUnlink: (id: string) => Promise<void>
     onOpenBinLink: (bin: BinNode) => void
+    onSmartRelinkAll?: () => Promise<void>
 }
 
 export function RelinkBinsModal({
@@ -49,9 +50,11 @@ export function RelinkBinsModal({
     onSyncNow,
     onUnlink,
     onOpenBinLink,
+    onSmartRelinkAll,
 }: RelinkBinsModalProps) {
     const [tab, setTab] = useState<'broken' | 'unlinked'>('broken')
     const [busyId, setBusyId] = useState<string | null>(null)
+    const [smartBusy, setSmartBusy] = useState(false)
 
     const { brokenBins, unlinkedBins } = useMemo(() => {
         const all = flattenBins(bins)
@@ -167,6 +170,36 @@ export function RelinkBinsModal({
                 </ModalHeader>
 
                 <ModalBody>
+                    {onSmartRelinkAll && (
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1ed760]/30 bg-[#1ed760]/10 px-4 py-3">
+                            <div className="min-w-0 flex-1">
+                                <div className="text-[12.5px] font-bold text-[#1ed760]">
+                                    Relink thông minh theo thư mục cha
+                                </div>
+                                <div className="text-[11px] text-[#cbcbcb]">
+                                    Chọn 1 thư mục cha trên ổ đĩa — app sẽ tự quét và khớp đúng các Bin đang có (không import thư mục thừa).
+                                </div>
+                            </div>
+                            <Button
+                                size="sm"
+                                radius="full"
+                                isLoading={smartBusy}
+                                onPress={async () => {
+                                    setSmartBusy(true)
+                                    try {
+                                        await onSmartRelinkAll()
+                                    } finally {
+                                        setSmartBusy(false)
+                                    }
+                                }}
+                                startContent={!smartBusy && <Sparkles className="size-3.5" />}
+                                className="bg-[#1ed760] font-bold text-black shrink-0"
+                            >
+                                Quét thư mục cha...
+                            </Button>
+                        </div>
+                    )}
+
                     {activeList.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-10 text-center gap-2 text-[#b3b3b3]">
                             <Link2 className="size-8 text-[#1ed760] opacity-80" />

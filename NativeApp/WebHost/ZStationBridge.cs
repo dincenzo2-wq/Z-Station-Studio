@@ -1045,6 +1045,132 @@ namespace ZStationStudio.WebHost
                     return new { appState = BuildAppState() };
                 }
 
+                case "bin:smartRelinkChildren":
+                {
+                    string? parentBinId = GetStringParam(paramsEl, "parentBinId");
+                    string? parentDiskPath = GetStringParam(paramsEl, "parentDiskPath");
+                    bool syncAfter = GetBoolParam(paramsEl, "syncAfter", true);
+
+                    if (string.IsNullOrWhiteSpace(parentDiskPath))
+                    {
+                        parentDiskPath = await _window.Dispatcher.InvokeAsync(() =>
+                        {
+                            var dlg = new Microsoft.Win32.OpenFolderDialog
+                            {
+                                Title = "Chọn thư mục cha trên ổ đĩa để quét & Relink các Bin con"
+                            };
+                            return dlg.ShowDialog(_window) == true ? dlg.FolderName : null;
+                        });
+                    }
+
+                    if (string.IsNullOrWhiteSpace(parentDiskPath) || !Directory.Exists(parentDiskPath))
+                    {
+                        return new { cancelled = true };
+                    }
+
+                    // Build name -> directory paths index under parentDiskPath (without importing extra folders)
+                    var dirIndex = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+                    try
+                    {
+                        var enumOpts = new EnumerationOptions
+                        {
+                            RecurseSubdirectories = true,
+                            IgnoreInaccessible = true,
+                            AttributesToSkip = FileAttributes.System
+                        };
+                        foreach (string dir in Directory.EnumerateDirectories(parentDiskPath, "*", enumOpts))
+                        {
+                            string folderName = Path.GetFileName(dir);
+                            if (string.IsNullOrWhiteSpace(folderName)) continue;
+                            if (!dirIndex.TryGetValue(folderName, out var list))
+                            {
+                                list = new List<string>();
+                                dirIndex[folderName] = list;
+                            }
+                            list.Add(dir);
+                        }
+                    }
+                    catch { }
+
+                    var allFolders = _dataManager.Settings.VirtualFolders.ToList();
+                    IEnumerable<VirtualFolder> GetChildren(string? pId) =>
+                        string.IsNullOrWhiteSpace(pId)
+                            ? allFolders.Where(f => string.IsNullOrWhiteSpace(f.ParentId))
+                            : allFolders.Where(f => string.Equals(f.ParentId, pId, StringComparison.OrdinalIgnoreCase));
+
+                    var matchedBins = new List<VirtualFolder>();
+                    var matchedNames = new List<string>();
+                    var unmatchedNames = new List<string>();
+                    int totalChildren = 0;
+
+                    async Task WalkAndMatchAsync(IEnumerable<VirtualFolder> nodes, string currentDiskBase)
+                    {
+                        foreach (var child in nodes)
+                        {
+                            totalChildren++;
+                            string? matchedDir = null;
+
+                            // 1. Prefer direct child path under currentDiskBase
+                            string directCandidate = Path.Combine(currentDiskBase, child.Name);
+                            if (Directory.Exists(directCandidate))
+                            {
+                                matchedDir = directCandidate;
+                            }
+                            // 2. Otherwise match by exact folder name anywhere under parentDiskPath
+                            else if (dirIndex.TryGetValue(child.Name, out var candidates) && candidates.Count > 0)
+                            {
+                                matchedDir = candidates[0];
+                            }
+
+                            if (!string.IsNullOrWhiteSpace(matchedDir))
+                            {
+                                await _dataManager.UpdateVirtualFolderLinkAsync(child.Id, child.Name, matchedDir, true).ConfigureAwait(false);
+                                matchedBins.Add(child);
+                                matchedNames.Add(child.Name);
+                            }
+                            else
+                            {
+                                unmatchedNames.Add(child.Name);
+                            }
+
+                            var subChildren = GetChildren(child.Id).ToList();
+                            if (subChildren.Count > 0)
+                            {
+                                await WalkAndMatchAsync(subChildren, matchedDir ?? currentDiskBase).ConfigureAwait(false);
+                            }
+                        }
+                    }
+
+                    await WalkAndMatchAsync(GetChildren(parentBinId).ToList(), parentDiskPath).ConfigureAwait(false);
+
+                    int totalAdded = 0;
+                    if (syncAfter && matchedBins.Count > 0)
+                    {
+                        foreach (var mb in matchedBins)
+                        {
+                            var (added, _, _) = await _dataManager.SyncVirtualFolderAsync(mb.Id, _allFiles).ConfigureAwait(false);
+                            totalAdded += added;
+                        }
+                    }
+
+                    lock (_indexLock)
+                    {
+                        RebuildIndexLocked();
+                    }
+
+                    return new
+                    {
+                        cancelled = false,
+                        parentDiskPath,
+                        matchedCount = matchedBins.Count,
+                        totalChildren,
+                        matchedNames,
+                        unmatchedNames,
+                        addedFiles = totalAdded,
+                        appState = BuildAppState()
+                    };
+                }
+
                 case "bin:pickFolderDialog":
                 {
                     string? initialPath = GetStringParam(paramsEl, "initialPath");

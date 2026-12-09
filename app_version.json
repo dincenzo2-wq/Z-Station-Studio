@@ -1,7 +1,7 @@
 {
-  "Version": "3.2.4",
-  "PublishedAt": "2026-12-09 18:45",
-  "ReleaseNotes": "• Tự động phát hiện và cảnh báo các thư mục/Bin bị mất kết nối ổ đĩa (link lỗi) hoặc chưa liên kết (unlinked) ngay trên Sidebar và danh sách thư mục con.\n• Thêm hộp thoại Kiểm tra & Relink Thư mục (1 bấm chọn lại thư mục mới + tự động đồng bộ, hoặc hủy liên kết).",
+  "Version": "3.2.5",
+  "PublishedAt": "2026-12-09 18:52",
+  "ReleaseNotes": "• Thêm tính năng Relink thông minh các Bin con: chọn 1 thư mục cha trên ổ đĩa, app tự quét và khớp đúng tên các Bin con hiện có (kèm đồng bộ file) mà không import thêm thư mục thừa.\n• Có sẵn trong menu chuột phải của Bin cha, hộp thoại Liên kết Bin và hộp thoại Kiểm tra & Relink Thư mục (v3.2.4).",
   "PackageUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/Z-Station_Studio_Update.zip",
   "ManifestUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/version.json",
   "PackageSizeBytes": 0,

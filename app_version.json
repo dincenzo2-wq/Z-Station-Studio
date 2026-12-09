@@ -1,7 +1,7 @@
 {
-  "Version": "3.1.0",
-  "PublishedAt": "2026-12-09 16:25",
-  "ReleaseNotes": "• Chuyển đổi toàn diện sang phong cách Spotify Dark Studio (#121212 / #181818 / #1f1f1f) kết hợp màu thương hiệu Spotify Green (#1ed760) và hình khối nút/thanh tìm kiếm dạng pill bo tròn.\n• Đổi mới toàn bộ App Icon & Favicon (app.ico / app.png / SVG favicon) sang tông xanh lá Spotify Green (#1ed760).\n• Nút Phát (Space) xanh lá nổi bật, sóng âm Waveform xanh Spotify, tiêu đề bài đang phát nổi bật, giữ nguyên bảng màu phân loại Audio / Video / Ảnh / Design.",
+  "Version": "3.1.1",
+  "PublishedAt": "2026-12-09 16:36",
+  "ReleaseNotes": "• Sửa lỗi tự động khởi động lại sau khi tải bản cập nhật OTA (tự động đóng tiến trình cũ để ghi đè và mở lại bản mới ngay lập tức).\n• Bổ sung thanh tiến trình (%) tải và giải nén bản cập nhật trực quan ngay trong hộp thoại Cập nhật.",
   "PackageUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/Z-Station_Studio_Update.zip",
   "ManifestUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/version.json",
   "PackageSizeBytes": 0,

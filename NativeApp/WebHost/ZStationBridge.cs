@@ -773,7 +773,23 @@ namespace ZStationStudio.WebHost
                     {
                         return new { success = false, message = "Hiện tại đã là phiên bản mới nhất." };
                     }
-                    var (success, message) = await _updateService.DownloadAndApplyUpdateAsync(_lastUpdateCheck).ConfigureAwait(false);
+                    var (success, message) = await _updateService.DownloadAndApplyUpdateAsync(
+                        _lastUpdateCheck,
+                        (pct, msg) => PushEvent("update:progress", new { percent = pct, message = msg })
+                    ).ConfigureAwait(false);
+
+                    if (success)
+                    {
+                        _ = Task.Run(async () =>
+                        {
+                            await Task.Delay(400).ConfigureAwait(false);
+                            _ = _window.Dispatcher.BeginInvoke(() =>
+                            {
+                                Application.Current?.Shutdown();
+                            });
+                        });
+                    }
+
                     return new { success, message };
                 }
 

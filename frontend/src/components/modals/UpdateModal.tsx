@@ -9,7 +9,7 @@ import {
 import { ArrowsRotate as RefreshIcon, DownloadBracket as DownloadIcon } from '@zappicon/react'
 import { CheckCircle2, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { invoke } from '../../lib/bridge'
+import { invoke, onBridgeEvent } from '../../lib/bridge'
 import type { UpdateCheckDto } from '../../lib/types'
 import { toneButton } from '../look/buttons'
 import { IconTile } from '../look/IconTile'
@@ -29,6 +29,7 @@ export function UpdateModal({
 }) {
     const [checking, setChecking] = useState(false)
     const [installing, setInstalling] = useState(false)
+    const [progress, setProgress] = useState<{ percent: number; message: string } | null>(null)
     const [result, setResult] = useState<UpdateCheckDto | null>(null)
 
     const checkNow = async () => {
@@ -55,13 +56,21 @@ export function UpdateModal({
         if (isOpen) void checkNow()
     }, [isOpen])
 
+    useEffect(() => {
+        return onBridgeEvent<{ percent: number; message: string }>('update:progress', (p) => {
+            setProgress(p)
+        })
+    }, [])
+
     const handleInstall = async () => {
         setInstalling(true)
+        setProgress({ percent: 5, message: 'Đang kết nối máy chủ tải bản cập nhật...' })
         try {
             const res = await invoke<{ success: boolean; message: string }>('update:apply')
             if (res.success) {
-                toastSuccess('Đang cài đặt bản cập nhật...', res.message)
+                toastSuccess('Đang khởi động lại Z-Station Studio...', res.message)
             } else {
+                setProgress(null)
                 toastError('Cập nhật thất bại', res.message)
             }
         } finally {
@@ -115,6 +124,23 @@ export function UpdateModal({
                             </div>
                         </div>
                     </div>
+
+                    {progress && (
+                        <div className="p-3.5 rounded-xl bg-[#1ed760]/10 border border-[#1ed760]/30 flex flex-col gap-2">
+                            <div className="flex items-center justify-between text-xs">
+                                <span className="font-medium text-white">{progress.message}</span>
+                                <span className="font-mono font-bold text-[#1ed760] tabular-nums">
+                                    {progress.percent}%
+                                </span>
+                            </div>
+                            <div className="h-2 w-full rounded-full bg-black/40 overflow-hidden">
+                                <div
+                                    className="h-full bg-[#1ed760] transition-all duration-200 rounded-full"
+                                    style={{ width: `${Math.min(100, Math.max(0, progress.percent))}%` }}
+                                />
+                            </div>
+                        </div>
+                    )}
 
                     {result && !checking && (
                         <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06] flex flex-col gap-2">

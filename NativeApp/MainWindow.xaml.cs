@@ -2256,7 +2256,7 @@ namespace ZStationStudio
                 ApplyFilter();
 
                 // Focus inline edit immediately
-                Dispatcher.BeginInvoke(new Action(() =>
+                _ = Dispatcher.BeginInvoke(new Action(() =>
                 {
                     StartInlineEdit(newNode);
                 }), System.Windows.Threading.DispatcherPriority.Background);
@@ -2311,7 +2311,7 @@ namespace ZStationStudio
                 UpdateActiveFolderUI();
                 ApplyFilter();
 
-                Dispatcher.BeginInvoke(new Action(() =>
+                _ = Dispatcher.BeginInvoke(new Action(() =>
                 {
                     StartInlineEdit(newNode);
                 }), System.Windows.Threading.DispatcherPriority.Background);
@@ -6165,7 +6165,7 @@ namespace ZStationStudio
                 if (res.IsSuccess)
                 {
                     _lastUpdateCheckResult = res;
-                    Dispatcher.BeginInvoke(new Action(RefreshHeaderUpdateButtonUI));
+                    _ = Dispatcher.BeginInvoke(new Action(RefreshHeaderUpdateButtonUI));
                 }
             }
             catch { }

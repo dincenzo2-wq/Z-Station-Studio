@@ -164,4 +164,20 @@ namespace ZStationStudio.WebHost
         public long TotalBytes { get; set; }
         public string TotalSizeText { get; set; } = "0 KB";
     }
+
+    public sealed class TagFileStatsDto
+    {
+        public string FilePath { get; set; } = string.Empty;
+        public bool Exists { get; set; }
+        public long FileSizeBytes { get; set; }
+        public string FileSizeText { get; set; } = "0 KB";
+        public string LastModifiedText { get; set; } = "--";
+        public int UniqueTagCount { get; set; }
+        public int TaggedFileCount { get; set; }
+        public int TotalImportedFiles { get; set; }
+        public int UntaggedFileCount { get; set; }
+        public int BinCount { get; set; }
+        public int BackupFileCount { get; set; }
+        public string BackupDirectory { get; set; } = string.Empty;
+    }
 }

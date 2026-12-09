@@ -123,3 +123,18 @@ export interface CacheStats {
     totalBytes: number
     totalSizeText: string
 }
+
+export interface TagFileStats {
+    filePath: string
+    exists: boolean
+    fileSizeBytes: number
+    fileSizeText: string
+    lastModifiedText: string
+    uniqueTagCount: number
+    taggedFileCount: number
+    totalImportedFiles: number
+    untaggedFileCount: number
+    binCount: number
+    backupFileCount: number
+    backupDirectory: string
+}

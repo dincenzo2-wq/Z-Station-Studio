@@ -1,7 +1,7 @@
 {
-  "Version": "3.0.0",
-  "PublishedAt": "2026-12-09 12:00",
-  "ReleaseNotes": "• Đại tu toàn diện sang kiến trúc Hybrid WebView2 + React 19 / Tailwind CSS v4 / HeroUI chuẩn 100% Design System của Rclone-Sync (Obsidian #121212, ambient Sky/Blue tone-wash, glossy IconTile, Panel rounded-2xl).\n• Hoàn thiện toàn bộ bộ Modal & Drawer HeroUI: Quản lý Tag, Ngăn kéo Tag Nhanh (Ctrl+T), Quản lý Cache trực quan, Cập nhật OTA 1-click, Chọn Bin, Liên kết thư mục Bin & Auto-Sync, Xem trước Media/Video kích thước lớn, Bảng phím tắt (F1) và Menu chuột phải đầy đủ.\n• Giữ nguyên 100% tốc độ backend .NET 8 (NAudio, FFmpeg Hover Scrub 16-frame, kéo thả WAV/Trim sang DaVinci Resolve & Premiere, đồng bộ Dropbox).",
+  "Version": "3.0.1",
+  "PublishedAt": "2026-12-09 16:05",
+  "ReleaseNotes": "• Bổ sung tab Quản lý File Tag & Đồng bộ (sfx-settings-sync.json) ngay trong hộp thoại Quản lý Tag: chọn/liên kết file Tag, đồng bộ Dropbox tức thì, sao lưu nhanh, xuất JSON, tối ưu hóa chỉ mục và mở thư mục Backup.\n• Tinh chỉnh tỷ lệ cỡ chữ toàn ứng dụng (14px root scale) gọn gàng, sắc nét hơn trên màn hình Windows.\n• Chuyển Tooltip sang giao diện tối obsidian đồng bộ với nền Studio.",
   "PackageUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/Z-Station_Studio_Update.zip",
   "ManifestUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/version.json",
   "PackageSizeBytes": 0,

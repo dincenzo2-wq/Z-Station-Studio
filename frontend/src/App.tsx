@@ -1043,6 +1043,10 @@ export default function App() {
                     toastSuccess(`Đã xóa tag "${name}"`)
                     void runQuery(currentQuery)
                 }}
+                onLibraryReloaded={(nextState) => {
+                    setAppState(nextState)
+                    void runQuery(currentQuery)
+                }}
             />
 
             <CacheManagerModal

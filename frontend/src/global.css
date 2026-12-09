@@ -52,6 +52,10 @@
 
 /* Tailwind CSS v4 makes `currentcolor` the default border color. Keep the v3 gray-200 default. */
 @layer base {
+    html {
+        font-size: 14px;
+    }
+
     *,
     ::after,
     ::before,

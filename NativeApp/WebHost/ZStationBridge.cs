@@ -1123,6 +1123,151 @@ namespace ZStationStudio.WebHost
                     return new { ok = true };
                 }
 
+                case "tagfile:stats":
+                {
+                    return BuildTagFileStatsDto();
+                }
+
+                case "tagfile:link":
+                {
+                    string? pickedFile = await _window.Dispatcher.InvokeAsync(() =>
+                    {
+                        var dlg = new Microsoft.Win32.OpenFileDialog
+                        {
+                            Title = "Chọn File Tag đồng bộ (sfx-settings-sync.json)",
+                            Filter = "JSON File (*.json)|*.json|Tất cả file (*.*)|*.*",
+                            CheckFileExists = true
+                        };
+                        string? curDir = Path.GetDirectoryName(DataManager.DropboxSyncFile);
+                        if (!string.IsNullOrWhiteSpace(curDir) && Directory.Exists(curDir))
+                        {
+                            dlg.InitialDirectory = curDir;
+                        }
+                        return dlg.ShowDialog(_window) == true ? dlg.FileName : null;
+                    });
+
+                    if (string.IsNullOrWhiteSpace(pickedFile))
+                    {
+                        return new { cancelled = true, success = false, message = "Đã hủy chọn file." };
+                    }
+
+                    var (ok, msg) = await _dataManager.LoadAndLinkTagSyncFileAsync(pickedFile, _allFiles).ConfigureAwait(false);
+                    if (ok)
+                    {
+                        lock (_indexLock)
+                        {
+                            RebuildIndexLocked();
+                        }
+                        await _window.Dispatcher.InvokeAsync(SetupDropboxWatcher);
+                    }
+
+                    return new
+                    {
+                        cancelled = false,
+                        success = ok,
+                        message = msg,
+                        appState = BuildAppState(),
+                        stats = BuildTagFileStatsDto()
+                    };
+                }
+
+                case "tagfile:backup":
+                {
+                    bool saveAs = GetBoolParam(paramsEl, "saveAs");
+                    string? customTarget = null;
+                    if (saveAs)
+                    {
+                        customTarget = await _window.Dispatcher.InvokeAsync(() =>
+                        {
+                            var dlg = new Microsoft.Win32.SaveFileDialog
+                            {
+                                Title = "Xuất bản sao lưu File Tag & Bin",
+                                Filter = "JSON File (*.json)|*.json",
+                                FileName = $"sfx-settings-backup-{DateTime.Now:yyyyMMdd-HHmmss}.json"
+                            };
+                            return dlg.ShowDialog(_window) == true ? dlg.FileName : null;
+                        });
+                        if (string.IsNullOrWhiteSpace(customTarget))
+                        {
+                            return new { cancelled = true, success = false, message = "Đã hủy sao lưu." };
+                        }
+                    }
+
+                    var (ok, msg, backupPath) = await _dataManager.CreateAutoBackupSnapshotAsync(customTarget).ConfigureAwait(false);
+                    return new
+                    {
+                        cancelled = false,
+                        success = ok,
+                        message = msg,
+                        backupPath,
+                        stats = BuildTagFileStatsDto()
+                    };
+                }
+
+                case "tagfile:optimize":
+                {
+                    var (ok, msg) = await _dataManager.OptimizeTagFileAndIndexAsync(_allFiles).ConfigureAwait(false);
+                    lock (_indexLock)
+                    {
+                        RebuildIndexLocked();
+                    }
+                    return new
+                    {
+                        success = ok,
+                        message = msg,
+                        appState = BuildAppState(),
+                        stats = BuildTagFileStatsDto()
+                    };
+                }
+
+                case "tagfile:syncNow":
+                {
+                    bool ok = await _dataManager.SyncWithDropboxMasterAsync(_allFiles).ConfigureAwait(false);
+                    if (ok)
+                    {
+                        lock (_indexLock)
+                        {
+                            RebuildIndexLocked();
+                        }
+                    }
+                    return new
+                    {
+                        success = ok,
+                        message = ok
+                            ? "Đã đồng bộ dữ liệu Tag & Bin mới nhất từ File Tag."
+                            : "Không tìm thấy hoặc không thể đọc File Tag đồng bộ.",
+                        appState = BuildAppState(),
+                        stats = BuildTagFileStatsDto()
+                    };
+                }
+
+                case "tagfile:openLocation":
+                {
+                    string path = DataManager.DropboxSyncFile;
+                    if (File.Exists(path))
+                    {
+                        Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true });
+                    }
+                    else
+                    {
+                        string? dir = Path.GetDirectoryName(path);
+                        if (!string.IsNullOrWhiteSpace(dir))
+                        {
+                            Directory.CreateDirectory(dir);
+                            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{dir}\"") { UseShellExecute = true });
+                        }
+                    }
+                    return new { ok = true };
+                }
+
+                case "tagfile:openBackupsDir":
+                {
+                    string dir = _dataManager.GetTagBackupsDir();
+                    Directory.CreateDirectory(dir);
+                    Process.Start(new ProcessStartInfo("explorer.exe", $"\"{dir}\"") { UseShellExecute = true });
+                    return new { ok = true };
+                }
+
                 default:
                     return new { ok = true };
             }
@@ -1589,6 +1734,33 @@ namespace ZStationStudio.WebHost
                 IndexSizeText = FormatCacheBytes(stats.IndexBytes),
                 TotalBytes = stats.TotalBytes,
                 TotalSizeText = FormatCacheBytes(stats.TotalBytes)
+            };
+        }
+
+        private TagFileStatsDto BuildTagFileStatsDto()
+        {
+            List<SfxItem> snapshot;
+            lock (_indexLock)
+            {
+                snapshot = _allFiles.ToList();
+            }
+            var info = _dataManager.GetTagFileStats(snapshot);
+            return new TagFileStatsDto
+            {
+                FilePath = info.FilePath,
+                Exists = info.Exists,
+                FileSizeBytes = info.FileSizeBytes,
+                FileSizeText = FormatCacheBytes(info.FileSizeBytes),
+                LastModifiedText = info.Exists && info.LastModified != DateTime.MinValue
+                    ? info.LastModified.ToString("dd/MM/yyyy HH:mm")
+                    : "--",
+                UniqueTagCount = info.UniqueTagCount,
+                TaggedFileCount = info.TaggedFileCount,
+                TotalImportedFiles = info.TotalImportedFiles,
+                UntaggedFileCount = info.UntaggedFileCount,
+                BinCount = info.BinCount,
+                BackupFileCount = info.BackupFileCount,
+                BackupDirectory = _dataManager.GetTagBackupsDir()
             };
         }
 

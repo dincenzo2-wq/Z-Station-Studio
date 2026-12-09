@@ -928,7 +928,90 @@ async function handleMockInvoke(method: string, params?: Record<string, unknown>
         case 'media:requestThumb':
         case 'media:requestStrip':
         case 'cache:openDir':
+        case 'tagfile:openLocation':
+        case 'tagfile:openBackupsDir':
             return { ok: true }
+        case 'tagfile:stats':
+            return {
+                filePath: 'F:\\Business Dropbox\\Z-Station_Studio\\sfx-settings-sync.json',
+                exists: true,
+                fileSizeBytes: 184_320,
+                fileSizeText: '180.0 KB',
+                lastModifiedText: '09/12/2026 08:00',
+                uniqueTagCount: buildMockAppState().allTags.length,
+                taggedFileCount: mockItems.filter((i) => i.tags.length > 0).length,
+                totalImportedFiles: mockItems.length,
+                untaggedFileCount: mockItems.filter((i) => i.tags.length === 0).length,
+                binCount: mockBins.length,
+                backupFileCount: 6,
+                backupDirectory: 'C:\\Users\\Studio\\AppData\\Roaming\\Z-station\\TagBackups',
+            }
+        case 'tagfile:link':
+            return {
+                cancelled: false,
+                success: true,
+                message: 'Đã liên kết và nạp File Tag thành công.',
+                appState: buildMockAppState(),
+                stats: {
+                    filePath: 'F:\\Business Dropbox\\Z-Station_Studio\\sfx-settings-sync.json',
+                    exists: true,
+                    fileSizeBytes: 184_320,
+                    fileSizeText: '180.0 KB',
+                    lastModifiedText: '09/12/2026 08:05',
+                    uniqueTagCount: buildMockAppState().allTags.length,
+                    taggedFileCount: mockItems.filter((i) => i.tags.length > 0).length,
+                    totalImportedFiles: mockItems.length,
+                    untaggedFileCount: mockItems.filter((i) => i.tags.length === 0).length,
+                    binCount: mockBins.length,
+                    backupFileCount: 7,
+                    backupDirectory: 'C:\\Users\\Studio\\AppData\\Roaming\\Z-station\\TagBackups',
+                },
+            }
+        case 'tagfile:backup':
+            return {
+                cancelled: false,
+                success: true,
+                message: 'Đã sao lưu dữ liệu Tag & Bin an toàn.',
+                backupPath: 'C:\\Users\\Studio\\AppData\\Roaming\\Z-station\\TagBackups\\sfx-settings-backup.json',
+                stats: {
+                    filePath: 'F:\\Business Dropbox\\Z-Station_Studio\\sfx-settings-sync.json',
+                    exists: true,
+                    fileSizeBytes: 184_320,
+                    fileSizeText: '180.0 KB',
+                    lastModifiedText: '09/12/2026 08:05',
+                    uniqueTagCount: buildMockAppState().allTags.length,
+                    taggedFileCount: mockItems.filter((i) => i.tags.length > 0).length,
+                    totalImportedFiles: mockItems.length,
+                    untaggedFileCount: mockItems.filter((i) => i.tags.length === 0).length,
+                    binCount: mockBins.length,
+                    backupFileCount: 7,
+                    backupDirectory: 'C:\\Users\\Studio\\AppData\\Roaming\\Z-station\\TagBackups',
+                },
+            }
+        case 'tagfile:optimize':
+        case 'tagfile:syncNow':
+            return {
+                success: true,
+                message:
+                    method === 'tagfile:optimize'
+                        ? 'Đã tối ưu hóa File Tag và Chỉ mục thành công!'
+                        : 'Đã đồng bộ dữ liệu Tag & Bin mới nhất từ File Tag.',
+                appState: buildMockAppState(),
+                stats: {
+                    filePath: 'F:\\Business Dropbox\\Z-Station_Studio\\sfx-settings-sync.json',
+                    exists: true,
+                    fileSizeBytes: 184_320,
+                    fileSizeText: '180.0 KB',
+                    lastModifiedText: '09/12/2026 08:05',
+                    uniqueTagCount: buildMockAppState().allTags.length,
+                    taggedFileCount: mockItems.filter((i) => i.tags.length > 0).length,
+                    totalImportedFiles: mockItems.length,
+                    untaggedFileCount: mockItems.filter((i) => i.tags.length === 0).length,
+                    binCount: mockBins.length,
+                    backupFileCount: 7,
+                    backupDirectory: 'C:\\Users\\Studio\\AppData\\Roaming\\Z-station\\TagBackups',
+                },
+            }
         case 'tags:assign': {
             const fps = new Set((params?.filePaths as string[]) ?? [])
             const tag = String(params?.tag ?? '').trim()

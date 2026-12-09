@@ -33,6 +33,7 @@ export interface BinNode {
     name: string
     parentId?: string | null
     linkedPath?: string | null
+    isLinkValid?: boolean
     autoSync: boolean
     isOpen: boolean
     directCount: number

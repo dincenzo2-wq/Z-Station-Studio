@@ -2111,12 +2111,15 @@ namespace ZStationStudio.WebHost
 
         private static BinNodeDto MapBinNode(VirtualFolderNode node)
         {
+            bool isLinkValid = string.IsNullOrWhiteSpace(node.LinkedPath)
+                || Directory.Exists(node.LinkedPath);
             return new BinNodeDto
             {
                 Id = node.Id,
                 Name = node.Name,
                 ParentId = node.ParentId,
                 LinkedPath = node.LinkedPath,
+                IsLinkValid = isLinkValid,
                 AutoSync = node.AutoSync,
                 IsOpen = node.IsExpanded,
                 DirectCount = node.DirectCount,

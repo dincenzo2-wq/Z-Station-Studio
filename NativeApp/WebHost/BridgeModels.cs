@@ -66,6 +66,7 @@ namespace ZStationStudio.WebHost
         public string Name { get; set; } = string.Empty;
         public string? ParentId { get; set; }
         public string? LinkedPath { get; set; }
+        public bool IsLinkValid { get; set; } = true;
         public bool AutoSync { get; set; }
         public bool IsOpen { get; set; }
         public int DirectCount { get; set; }

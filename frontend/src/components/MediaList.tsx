@@ -141,8 +141,21 @@ export function MediaList({
                                 <span className="flex items-center gap-2.5 min-w-0 pr-3">
                                     <FolderIcon className="size-4 text-[#1ed760] shrink-0" />
                                     <span className="text-small font-medium truncate">{sf.name}</span>
-                                    {sf.linkedPath && (
-                                        <LinkSimpleIcon className="size-3 text-default-400 shrink-0" />
+                                    {sf.linkedPath ? (
+                                        sf.isLinkValid === false ? (
+                                            <span
+                                                title={`Không tìm thấy: ${sf.linkedPath}`}
+                                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#ffa42b]/15 text-[#ffa42b] border border-[#ffa42b]/30 shrink-0"
+                                            >
+                                                Mất link
+                                            </span>
+                                        ) : (
+                                            <LinkSimpleIcon className="size-3 text-[#1ed760] shrink-0" />
+                                        )
+                                    ) : (
+                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-white/[0.06] text-[#8e8e8e] shrink-0">
+                                            Chưa link
+                                        </span>
                                     )}
                                 </span>
                                 <span className="text-xs text-default-500 tabular-nums">

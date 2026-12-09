@@ -1,7 +1,7 @@
 {
-  "Version": "3.2.3",
-  "PublishedAt": "2026-12-09 17:38",
-  "ReleaseNotes": "• Sửa nút Lưu cài đặt trong Trình tải nhạc hiển thị thông báo & trạng thái Đã lưu rõ ràng, đồng thời bổ sung tuỳ chọn Bitrate Auto/Disable.\n• Bao gồm toàn bộ nâng cấp độ tương phản Tag & đồng nhất màu xanh Spotify (#1ed760) từ v3.2.1 – v3.2.2.",
+  "Version": "3.2.4",
+  "PublishedAt": "2026-12-09 18:45",
+  "ReleaseNotes": "• Tự động phát hiện và cảnh báo các thư mục/Bin bị mất kết nối ổ đĩa (link lỗi) hoặc chưa liên kết (unlinked) ngay trên Sidebar và danh sách thư mục con.\n• Thêm hộp thoại Kiểm tra & Relink Thư mục (1 bấm chọn lại thư mục mới + tự động đồng bộ, hoặc hủy liên kết).",
   "PackageUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/Z-Station_Studio_Update.zip",
   "ManifestUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/version.json",
   "PackageSizeBytes": 0,

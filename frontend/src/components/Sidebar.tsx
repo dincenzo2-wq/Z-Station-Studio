@@ -13,14 +13,31 @@ import {
     LinkSimple as LinkSimpleIcon,
     TagSimple as TagSimpleIcon,
 } from '@zappicon/react'
-import { Keyboard as KeyboardIcon } from 'lucide-react'
-import { type DragEvent, useEffect, useRef, useState } from 'react'
+import { AlertTriangle, Keyboard as KeyboardIcon } from 'lucide-react'
+import { type DragEvent, useEffect, useMemo, useRef, useState } from 'react'
 import appIconUrl from '../assets/app-icon.png'
 import { postExternalDrop } from '../lib/bridge'
 import type { AppState, BinDropPosition, BinNode } from '../lib/types'
 import { IconTile } from './look/IconTile'
 import { StatusDot } from './look/Status'
 import { TIP } from './look/tip'
+
+function countLinkIssues(nodes: BinNode[]): { broken: number; unlinked: number } {
+    let broken = 0
+    let unlinked = 0
+    const walk = (list: BinNode[]) => {
+        for (const n of list) {
+            if (n.linkedPath) {
+                if (n.isLinkValid === false) broken++
+            } else {
+                unlinked++
+            }
+            if (n.children?.length) walk(n.children)
+        }
+    }
+    walk(nodes)
+    return { broken, unlinked }
+}
 
 function isDescendant(nodes: BinNode[], parentId: string, candidateChildId: string): boolean {
     const findNode = (list: BinNode[], id: string): BinNode | null => {
@@ -249,8 +266,10 @@ function BinTreeRow({
                             {...TIP}
                             content={
                                 node.linkedPath
-                                    ? `Đã liên kết: ${node.linkedPath} (Bấm để chỉnh sửa)`
-                                    : 'Liên kết thư mục ổ đĩa'
+                                    ? node.isLinkValid === false
+                                        ? `⚠ Không tìm thấy thư mục: ${node.linkedPath} (Bấm để Relink)`
+                                        : `Đã liên kết: ${node.linkedPath} (Bấm để chỉnh sửa)`
+                                    : 'Chưa liên kết thư mục ổ đĩa (Bấm để liên kết)'
                             }
                         >
                             <button
@@ -265,10 +284,18 @@ function BinTreeRow({
                                 aria-label="Cài đặt liên kết thư mục"
                                 className={cn(
                                     'p-1 rounded-md hover:bg-white/15 transition-colors cursor-pointer',
-                                    node.linkedPath ? 'text-[#1ed760]' : 'text-[#b3b3b3] hover:text-[#1ed760]'
+                                    node.linkedPath
+                                        ? node.isLinkValid === false
+                                            ? 'text-[#ffa42b]'
+                                            : 'text-[#1ed760]'
+                                        : 'text-[#b3b3b3] hover:text-[#1ed760]'
                                 )}
                             >
-                                <LinkSimpleIcon className="size-3.5" />
+                                {node.linkedPath && node.isLinkValid === false ? (
+                                    <AlertTriangle className="size-3.5" />
+                                ) : (
+                                    <LinkSimpleIcon className="size-3.5" />
+                                )}
                             </button>
                         </Tooltip>
                         {node.linkedPath && (
@@ -350,6 +377,7 @@ export function Sidebar({
     onOpenUpdateModal,
     onOpenShortcutsModal,
     onQuickInstallUpdate,
+    onOpenRelinkModal,
 }: {
     appState: AppState
     selectedBinId: string | null
@@ -373,9 +401,11 @@ export function Sidebar({
     onOpenUpdateModal: () => void
     onOpenShortcutsModal: () => void
     onQuickInstallUpdate: () => void
+    onOpenRelinkModal: () => void
 }) {
     const [draggedBinId, setDraggedBinId] = useState<string | null>(null)
     const [rootDropActive, setRootDropActive] = useState(false)
+    const linkIssues = useMemo(() => countLinkIssues(appState.bins), [appState.bins])
 
     const handleExternalDrop = (files: FileList, targetBinId: string | null) => {
         postExternalDrop(files, targetBinId)
@@ -503,8 +533,32 @@ export function Sidebar({
                         </span>
                     </button>
 
-                    <div className="px-2 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-default-400">
-                        Thư mục &amp; Bin
+                    <div className="px-2 pt-2 pb-1 flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#b3b3b3]">
+                            Thư mục &amp; Bin
+                        </span>
+                        {(linkIssues.broken > 0 || linkIssues.unlinked > 0) && (
+                            <button
+                                type="button"
+                                onClick={onOpenRelinkModal}
+                                title="Kiểm tra & Relink thư mục lỗi / chưa liên kết"
+                                className={cn(
+                                    'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold transition-colors cursor-pointer',
+                                    linkIssues.broken > 0
+                                        ? 'bg-[#ffa42b]/20 text-[#ffa42b] border border-[#ffa42b]/40 hover:bg-[#ffa42b]/30'
+                                        : 'bg-white/[0.08] text-[#cbcbcb] hover:bg-white/[0.15] hover:text-white'
+                                )}
+                            >
+                                {linkIssues.broken > 0 ? (
+                                    <>
+                                        <AlertTriangle className="size-3 shrink-0" />
+                                        <span>{linkIssues.broken} lỗi link</span>
+                                    </>
+                                ) : (
+                                    <span>{linkIssues.unlinked} chưa link</span>
+                                )}
+                            </button>
+                        )}
                     </div>
 
                     <div className="flex flex-col gap-0.5">

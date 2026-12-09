@@ -9,7 +9,7 @@ import {
     Switch,
 } from '@heroui/react'
 import { ArrowsRotate as RefreshIcon, Folder as FolderIcon } from '@zappicon/react'
-import { FolderOpen, Unlink } from 'lucide-react'
+import { AlertTriangle, FolderOpen, Unlink } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { invoke } from '../../lib/bridge'
 import type { BinNode } from '../../lib/types'
@@ -92,6 +92,20 @@ export function BinLinkModal({
                 </ModalHeader>
 
                 <ModalBody className="py-4 flex flex-col gap-4">
+                    {bin?.linkedPath && bin.isLinkValid === false && (
+                        <div className="flex items-start gap-2.5 rounded-xl border border-[#ffa42b]/35 bg-[#ffa42b]/12 px-3.5 py-2.5 text-[12px] text-[#ffa42b]">
+                            <AlertTriangle className="size-4 shrink-0 mt-0.5" />
+                            <div>
+                                <div className="font-semibold">
+                                    Không tìm thấy thư mục liên kết trên ổ đĩa
+                                </div>
+                                <div className="text-[11px] opacity-90 mt-0.5">
+                                    Thư mục có thể đã bị đổi tên, di chuyển hoặc ổ đĩa chưa được kết nối. Hãy bấm <strong>Chọn...</strong> để Relink lại đường dẫn mới.
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
                     <Input
                         label="Tên hiển thị của Bin"
                         labelPlacement="outside"

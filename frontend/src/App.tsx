@@ -25,6 +25,7 @@ import { DownloaderModal } from './components/modals/DownloaderModal'
 import { MediaPreviewModal } from './components/modals/MediaPreviewModal'
 import { PickBinModal } from './components/modals/PickBinModal'
 import { QuickTagDrawer } from './components/modals/QuickTagDrawer'
+import { RelinkBinsModal } from './components/modals/RelinkBinsModal'
 import { ShortcutsModal } from './components/modals/ShortcutsModal'
 import { TagManagerModal } from './components/modals/TagManagerModal'
 import { UpdateModal } from './components/modals/UpdateModal'
@@ -99,6 +100,7 @@ export default function App() {
     const [cacheModalOpen, setCacheModalOpen] = useState(false)
     const [updateModalOpen, setUpdateModalOpen] = useState(false)
     const [downloaderModalOpen, setDownloaderModalOpen] = useState(false)
+    const [relinkModalOpen, setRelinkModalOpen] = useState(false)
     const [pickBinModalOpen, setPickBinModalOpen] = useState(false)
     const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false)
     const [binLinkTarget, setBinLinkTarget] = useState<BinNode | null>(null)
@@ -844,6 +846,7 @@ export default function App() {
                         const res = await invoke<{ success: boolean; message: string }>('update:apply')
                         if (!res.success) toastError('Cập nhật thất bại', res.message)
                     }}
+                    onOpenRelinkModal={() => setRelinkModalOpen(true)}
                 />
             )}
 
@@ -1120,6 +1123,39 @@ export default function App() {
                     toastSuccess(`Đồng bộ xong (+${r.addedFiles}, -${r.removedFiles})`)
                     void runQuery(currentQuery)
                 }}
+            />
+
+            <RelinkBinsModal
+                isOpen={relinkModalOpen}
+                onClose={() => setRelinkModalOpen(false)}
+                bins={appState.bins}
+                onRelinkSave={async (id, name, linkedPath, autoSync) => {
+                    const r = await invoke<{ appState: AppState }>('bin:updateLink', {
+                        id,
+                        name,
+                        linkedPath,
+                        autoSync,
+                    })
+                    setAppState(r.appState)
+                }}
+                onSyncNow={async (id) => {
+                    const r = await invoke<{
+                        appState: AppState
+                        addedFiles: number
+                        removedFiles: number
+                    }>('bin:sync', { id })
+                    setAppState(r.appState)
+                    void runQuery(currentQuery)
+                }}
+                onUnlink={async (id) => {
+                    const r = await invoke<{ appState: AppState }>('bin:unlink', {
+                        id,
+                        includeDescendants: true,
+                    })
+                    setAppState(r.appState)
+                    toastSuccess('Đã hủy liên kết thư mục ổ đĩa')
+                }}
+                onOpenBinLink={(bin) => setBinLinkTarget(bin)}
             />
 
             <ShortcutsModal

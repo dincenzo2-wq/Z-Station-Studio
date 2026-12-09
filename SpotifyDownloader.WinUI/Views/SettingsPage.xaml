@@ -1,0 +1,174 @@
+<Page
+    x:Class="SpotifyDownloader.WinUI.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="16" MaxWidth="920" HorizontalAlignment="Stretch" Padding="0,0,6,16">
+            <TextBlock Text="Cài đặt Hệ thống &amp; Đường dẫn" Style="{StaticResource SubtitleTextBlockStyle}" />
+
+            <!-- Storage Directory Card -->
+            <Border
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="16">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Thư mục lưu nhạc tải về" FontWeight="SemiBold" />
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBox
+                            x:Name="SaveDirBox"
+                            Grid.Column="0"
+                            FontFamily="Cascadia Mono, Consolas"
+                            FontSize="12"
+                            PlaceholderText="Ví dụ: F:\Music"
+                            LostFocus="OnPathLostFocus" />
+
+                        <Button Grid.Column="1" Content="Duyệt..." Click="OnBrowseSaveDirClick" />
+                        <Button Grid.Column="2" ToolTipService.ToolTip="Mở thư mục lưu nhạc" Click="OnOpenSaveDirClick">
+                            <FontIcon Glyph="&#xE8B7;" FontSize="14" />
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Tool Executables Card -->
+            <Border
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="16">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Đường dẫn công cụ tải (Có thể gõ/dán trực tiếp hoặc bấm Duyệt)" FontWeight="SemiBold" />
+
+                    <!-- spotdl.exe -->
+                    <StackPanel Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="SPOTDL.EXE (Spotify)" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock x:Name="SpotdlStatusText" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox
+                                x:Name="SpotdlPathBox"
+                                Grid.Column="0"
+                                FontFamily="Cascadia Mono, Consolas"
+                                FontSize="12"
+                                PlaceholderText="Ví dụ: F:\Workspace\spotdl.exe"
+                                LostFocus="OnPathLostFocus" />
+                            <Button Grid.Column="1" Content="Duyệt..." Click="OnBrowseSpotdlClick" />
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- yt-dlp.exe -->
+                    <StackPanel Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="YT-DLP.EXE (YouTube)" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock x:Name="YtdlpStatusText" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox
+                                x:Name="YtdlpPathBox"
+                                Grid.Column="0"
+                                FontFamily="Cascadia Mono, Consolas"
+                                FontSize="12"
+                                PlaceholderText="Ví dụ: F:\Workspace\yt-dlp.exe"
+                                LostFocus="OnPathLostFocus" />
+                            <Button Grid.Column="1" Content="Duyệt..." Click="OnBrowseYtdlpClick" />
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Tokens & Extension Card -->
+            <Border
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="16">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Mã bảo mật &amp; Xác thực nền tảng" FontWeight="SemiBold" />
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Mã bảo mật API (Browser Extension)" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox
+                                x:Name="ApiTokenBox"
+                                Grid.Column="0"
+                                IsReadOnly="True"
+                                FontFamily="Cascadia Mono, Consolas"
+                                FontSize="12" />
+                            <Button x:Name="CopyTokenButton" Grid.Column="1" Content="Sao chép" Click="OnCopyApiTokenClick" />
+                        </Grid>
+                    </StackPanel>
+
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <PasswordBox
+                            x:Name="ArtlistTokenBox"
+                            Grid.Column="0"
+                            Header="Artlist Token (Bearer eyJ...)"
+                            PlaceholderText="Dán token để tải bản Full"
+                            LostFocus="OnTokenLostFocus" />
+
+                        <PasswordBox
+                            x:Name="MusicbedTokenBox"
+                            Grid.Column="1"
+                            Header="Musicbed Token / Cookie"
+                            PlaceholderText="Dán token hoặc cookie Musicbed"
+                            LostFocus="OnTokenLostFocus" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- General System Card -->
+            <Border
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="16">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="Khởi động cùng Windows" FontWeight="SemiBold" />
+                        <TextBlock
+                            Text="Tự động chạy ẩn dưới khay hệ thống khi mở máy"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+
+                    <ToggleSwitch x:Name="StartupToggle" Grid.Column="1" Toggled="OnStartupToggled" />
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

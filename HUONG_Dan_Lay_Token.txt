@@ -1,0 +1,62 @@
+================================================================================
+  HƯỚNG DẪN LẤY MÃ XÁC THỰC (TOKEN / COOKIE) CHO ARTLIST & MUSICBED
+  Dành cho ứng dụng: Spotify & Media Downloader Studio
+================================================================================
+
+LƯU Ý QUAN TRỌNG:
+- Với Spotify & YouTube: Bạn KHÔNG CẦN token nào, mở app là tải được ngay 100%!
+- Với Artlist & Musicbed: Cần mã xác thực nếu bạn muốn tải các bản nghe thử
+  đầy đủ (Full Length) phục vụ dựng phim.
+
+--------------------------------------------------------------------------------
+1. HƯỚNG DẪN LẤY ARTLIST TOKEN (BẮT ĐẦU BẰNG eyJhbGciOi...)
+--------------------------------------------------------------------------------
+Bước 1: Mở trình duyệt Google Chrome hoặc Microsoft Edge.
+Bước 2: Truy cập vào trang web https://artlist.io và đăng nhập vào tài khoản của bạn
+        (Tài khoản miễn phí - Free Account hoặc tài khoản trả phí đều được).
+Bước 3: Nhấn phím F12 trên bàn phím (hoặc click chuột phải chọn "Kiểm tra" / Inspect).
+Bước 4: Chọn tab "Network" (Mạng) ở thanh phía trên của bảng F12.
+Bước 5: Nhấn phím F5 trên bàn phím để tải lại trang Artlist.
+Bước 6: Trong ô tìm kiếm / bộ lọc (Filter) của tab Network, gõ chữ: graphql
+Bước 7: Bấm vào một dòng kết quả bất kỳ hiện ra bên dưới.
+Bước 8: Nhìn sang bảng chi tiết bên phải, kéo xuống mục "Request Headers".
+Bước 9: Tìm dòng có tên là "Authorization".
+        Giá trị của nó sẽ có dạng: Bearer eyJhbGciOi...
+Bước 10: Sao chép (Copy) toàn bộ chuỗi đó và dán vào ô:
+        "MÃ XÁC THỰC ARTLIST TOKEN" trong ứng dụng tải nhạc.
+
+--------------------------------------------------------------------------------
+2. HƯỚNG DẪN LẤY MUSICBED TOKEN / COOKIE (BẢN FULL KHÔNG GIỚI HẠN 30S)
+--------------------------------------------------------------------------------
+Có 2 cách lấy, bạn chọn 1 trong 2 cách sau:
+
+CÁCH A: LẤY COOKIE PHIÊN (ĐƠN GIẢN VÀ DỄ NHẤT - KHUYÊN DÙNG)
+Bước 1: Mở Google Chrome hoặc Edge, vào https://www.musicbed.com và đăng nhập.
+Bước 2: Nhấn phím F12 để mở bảng kiểm tra.
+Bước 3: Chọn tab "Application" (Ứng dụng) ở thanh trên cùng.
+Bước 4: Nhìn cột bên trái, tìm mục "Cookies" -> Click vào "https://www.musicbed.com".
+Bước 5: Ở bảng danh sách cookie bên phải, tìm dòng có cột Name là:
+        musicbed_session_n
+Bước 6: Nhấp đúp chuột vào ô giá trị ở cột "Value" tương ứng của dòng đó
+        (chuỗi dài bắt đầu bằng: eyJpdiI6...)
+Bước 7: Sao chép toàn bộ chuỗi ký tự đó và dán vào ô:
+        "MÃ XÁC THỰC MUSICBED TOKEN" trong ứng dụng.
+
+CÁCH B: LẤY TOKEN BEARER
+Bước 1: Mở https://www.musicbed.com đã đăng nhập.
+Bước 2: Nhấn F12, chuyển sang tab "Network" (Mạng).
+Bước 3: Gõ chữ "novus" vào ô Filter (Bộ lọc).
+Bước 4: Nhấn nút Play một bài hát bất kỳ trên trang web để bài hát phát âm thanh.
+Bước 5: Click vào một yêu cầu mạng vừa xuất hiện trong danh sách.
+Bước 6: Tìm mục "Request Headers" -> Tìm dòng "Authorization".
+Bước 7: Copy toàn bộ giá trị (dạng: Bearer eyJhbGciOi...) và dán vào ô Musicbed Token.
+
+--------------------------------------------------------------------------------
+3. MÃ BẢO MẬT API LÀ GÌ?
+--------------------------------------------------------------------------------
+- Mã bảo mật API là mã nội bộ của máy tính bạn.
+- Bạn KHÔNG CẦN điền hay chỉnh sửa ô này khi dùng ứng dụng bình thường.
+- Mã này chỉ dùng khi bạn kết nối ứng dụng với Tiện ích mở rộng trên trình duyệt.
+
+Chúc bạn có những bản dựng phim tuyệt vời!
+================================================================================

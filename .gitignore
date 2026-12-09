@@ -1,0 +1,11 @@
+# Build outputs & binaries
+bin/
+obj/
+*.exe
+*.dll
+*.pdb
+
+# Local runtime & secrets
+config.json
+app.port
+*.lnk

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify & YouTube Downloader Companion</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="popup-container">
+        <!-- HEADER -->
+        <header class="popup-header">
+            <div class="brand">
+                <img src="icon.png" class="brand-logo" alt="Logo">
+                <div class="brand-text">
+                    <h2>Companion</h2>
+                    <span id="header-status">1-Click Downloader</span>
+                </div>
+            </div>
+            <!-- Connection Status Dot -->
+            <div class="status-indicator" id="status-container">
+                <span class="status-dot" id="status-dot"></span>
+                <span id="status-text">Đang tìm ứng dụng...</span>
+            </div>
+        </header>
+
+        <!-- SECURITY AUTH CARD (Shown when unauthorized or not configured) -->
+        <div class="glass-card auth-card" id="auth-card">
+            <div class="auth-header">
+                <span class="lock-icon">🔒</span>
+                <h3 data-key="auth-title">Bảo mật API Token</h3>
+                <p data-key="auth-desc">Vui lòng nhập mã bảo mật lấy từ giao diện ứng dụng SpotifyDownloader trên máy tính để kết nối.</p>
+            </div>
+            <div class="auth-input-group">
+                <input type="text" id="token-input" placeholder="Dán mã bảo mật API tại đây...">
+                <button class="btn btn-primary" id="btn-save-token">Lưu & Kết Nối</button>
+            </div>
+        </div>
+
+        <!-- MAIN INTERACTIVE WORKSPACE (Hidden by default until authorized) -->
+        <main class="popup-main hidden" id="main-workspace">
+            <!-- DETECTED PAGE CARD -->
+            <div class="glass-card active-card" id="url-card">
+                <div class="card-header">
+                    <span class="source-badge badge-offline" id="source-badge">Chưa nhận diện</span>
+                    <span class="tab-title-text" id="tab-title">Chưa mở trang nhạc...</span>
+                </div>
+                <!-- Selection Mode Switch for Spotify (Hidden by default) -->
+                <div class="spotify-mode-toggle hidden" id="spotify-mode-toggle">
+                    <button class="toggle-mode-btn active" id="btn-mode-tab" data-mode="tab">
+                        📋 Tải Playlist/Album
+                    </button>
+                    <button class="toggle-mode-btn" id="btn-mode-playing" data-mode="playing">
+                        🎵 Tải bài đang phát
+                    </button>
+                </div>
+                <div class="url-display-box">
+                    <input type="text" id="active-url" placeholder="Hãy mở Spotify hoặc YouTube để tải nhạc..." readonly>
+                </div>
+            </div>
+
+            <!-- COMPANION CONFIGS (Quick adjustments) -->
+            <div class="glass-card settings-card hidden" id="quick-settings">
+                <!-- Spotify Quick Selector -->
+                <div class="settings-row" id="spotify-row">
+                    <div class="setting-item">
+                        <label for="format">Định dạng</label>
+                        <select id="format">
+                            <option value="mp3">MP3</option>
+                            <option value="flac">FLAC (Lossless)</option>
+                            <option value="m4a">M4A</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label for="bitrate">Chất lượng</label>
+                        <select id="bitrate">
+                            <option value="auto">Auto</option>
+                            <option value="320k">320kbps</option>
+                            <option value="256k">256kbps</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- YouTube Quick Selector (Hidden by default) -->
+                <div class="settings-row hidden" id="youtube-row">
+                    <div class="setting-item">
+                        <label for="yt-mode">Định dạng</label>
+                        <select id="yt-mode">
+                            <option value="mp3">Âm thanh (MP3)</option>
+                            <option value="mp4">Video (MP4)</option>
+                        </select>
+                    </div>
+                    <div class="setting-item" id="yt-quality-item">
+                        <label for="yt-quality">Độ phân giải</label>
+                        <select id="yt-quality">
+                            <option value="best">Tốt nhất (Best)</option>
+                            <option value="1080p">Full HD (1080p)</option>
+                            <option value="720p">HD (720p)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TERMINAL LOG DISPLAY (Shows local app downloads log snippet) -->
+            <div class="terminal-card hidden" id="mini-terminal-card">
+                <div class="terminal-header">
+                    <span>Terminal Stream</span>
+                </div>
+                <div class="terminal-body" id="mini-terminal">
+                    <!-- Logs stream inside popup -->
+                </div>
+            </div>
+
+            <!-- ACTION ACTION TRIGGER -->
+            <button class="btn btn-primary" id="btn-download" disabled>
+                <span class="spinner" id="download-spinner"></span>
+                <span id="btn-text">Tải Nhạc Ngay</span>
+            </button>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="popup-footer">
+            <span id="footer-credits">Spotify & YouTube Downloader App v1.2</span>
+            <!-- Disconnect button for security resets -->
+            <button class="btn-disconnect hidden" id="btn-disconnect" title="Đăng xuất Token">🔓 Key</button>
+        </footer>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

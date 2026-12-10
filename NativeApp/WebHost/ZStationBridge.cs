@@ -2257,8 +2257,6 @@ namespace ZStationStudio.WebHost
                 .Select(kv => new TagSummaryDto { Name = kv.Key, Count = kv.Value })
                 .ToList();
 
-            var stats = _dataManager.GetCacheStats(itemsSnapshot.Count);
-
             return new AppStateDto
             {
                 Version = _updateService.GetCurrentVersion(),
@@ -2267,7 +2265,7 @@ namespace ZStationStudio.WebHost
                 Volume = _audioPlayer.Volume,
                 IsMuted = _audioPlayer.IsMuted,
                 IsLooping = _audioPlayer.IsLooping,
-                CacheSizeText = FormatCacheBytes(stats.TotalBytes),
+                CacheSizeText = GetCachedCacheSizeText(itemsSnapshot.Count),
                 HasUpdateAvailable = _lastUpdateCheck?.IsUpdateAvailable == true,
                 LatestVersion = _lastUpdateCheck?.LatestManifest?.Version,
                 ReleaseNotes = _lastUpdateCheck?.LatestManifest?.ReleaseNotes,
@@ -2276,6 +2274,33 @@ namespace ZStationStudio.WebHost
                 AllTags = tagList,
                 Bins = rootsSnapshot.Select(MapBinNode).ToList()
             };
+        }
+
+        private string _cachedCacheSizeText = "0 KB";
+        private DateTime _cacheSizeLastUtc = DateTime.MinValue;
+        private int _cacheSizeRefreshing = 0;
+
+        private string GetCachedCacheSizeText(int itemCount)
+        {
+            if ((DateTime.UtcNow - _cacheSizeLastUtc).TotalSeconds >= 60
+                && Interlocked.CompareExchange(ref _cacheSizeRefreshing, 1, 0) == 0)
+            {
+                _ = Task.Run(() =>
+                {
+                    try
+                    {
+                        var stats = _dataManager.GetCacheStats(itemCount);
+                        _cachedCacheSizeText = FormatCacheBytes(stats.TotalBytes);
+                        _cacheSizeLastUtc = DateTime.UtcNow;
+                    }
+                    catch { }
+                    finally
+                    {
+                        Interlocked.Exchange(ref _cacheSizeRefreshing, 0);
+                    }
+                });
+            }
+            return _cachedCacheSizeText;
         }
 
         private QueryResultDto RunQuery(QueryParamsDto q)
@@ -2608,10 +2633,46 @@ namespace ZStationStudio.WebHost
             return added.Count > 0 ? added.Count : recentFiles.Count;
         }
 
+        private static readonly ConcurrentDictionary<string, (bool Exists, DateTime CheckedUtc)> _linkValidityCache
+            = new(StringComparer.OrdinalIgnoreCase);
+
+        private static bool CheckLinkValidNonBlocking(string? linkedPath)
+        {
+            if (string.IsNullOrWhiteSpace(linkedPath)) return true;
+
+            if (_linkValidityCache.TryGetValue(linkedPath, out var entry))
+            {
+                if ((DateTime.UtcNow - entry.CheckedUtc).TotalSeconds < 60)
+                {
+                    return entry.Exists;
+                }
+                // Refresh expired entry asynchronously without blocking UI thread
+                _linkValidityCache[linkedPath] = (entry.Exists, DateTime.UtcNow);
+                string pathCopy = linkedPath;
+                _ = Task.Run(() =>
+                {
+                    bool ok = false;
+                    try { ok = Directory.Exists(pathCopy); } catch { }
+                    _linkValidityCache[pathCopy] = (ok, DateTime.UtcNow);
+                });
+                return entry.Exists;
+            }
+
+            // First time seen: assume true immediately and verify in background so UI never freezes on cloud drives
+            _linkValidityCache[linkedPath] = (true, DateTime.UtcNow);
+            string firstPath = linkedPath;
+            _ = Task.Run(() =>
+            {
+                bool ok = false;
+                try { ok = Directory.Exists(firstPath); } catch { }
+                _linkValidityCache[firstPath] = (ok, DateTime.UtcNow);
+            });
+            return true;
+        }
+
         private static BinNodeDto MapBinNode(VirtualFolderNode node)
         {
-            bool isLinkValid = string.IsNullOrWhiteSpace(node.LinkedPath)
-                || Directory.Exists(node.LinkedPath);
+            bool isLinkValid = CheckLinkValidNonBlocking(node.LinkedPath);
             return new BinNodeDto
             {
                 Id = node.Id,

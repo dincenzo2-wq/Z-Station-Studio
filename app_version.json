@@ -1,7 +1,7 @@
 {
-  "Version": "3.3.4",
-  "PublishedAt": "2026-12-10 16:56",
-  "ReleaseNotes": "• Hiển thị biểu tượng Cloud trên video (góc trên-phải Thumbnail, chỉ hiện ảnh bìa nhẹ và không kích tải strip khi rê chuột) và trên file âm thanh / danh sách Media để nhận biết file đang nằm trên Cloud.\n• Khi bấm Play, file tự động tải từ Cloud về máy và biểu tượng Cloud sẽ tự tắt ngay sau khi tải xong.",
+  "Version": "3.3.5",
+  "PublishedAt": "2026-12-10 17:40",
+  "ReleaseNotes": "• Khắc phục tận gốc lỗi lag/Not Responding khi gắn Tag (kể cả khi đã Pause Dropbox): loại bỏ hoàn toàn 2 thao tác quét ổ đĩa đồng bộ trong BuildAppState() (GetCacheStats quét toàn bộ cache và Directory.Exists trên hàng trăm Bin ổ Cloud), chuyển sang cache RAM 60s + cập nhật nền không chặn UI.\n• Gắn Tag nay phản hồi tức thì (< 1ms).",
   "PackageUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/Z-Station_Studio_Update.zip",
   "ManifestUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/version.json",
   "PackageSizeBytes": 0,

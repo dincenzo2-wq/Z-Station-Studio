@@ -1189,10 +1189,10 @@ export default function App() {
                 onUnlink={async (id) => {
                     const r = await invoke<{ appState: AppState }>('bin:unlink', {
                         id,
-                        includeDescendants: true,
+                        includeDescendants: false,
                     })
                     setAppState(r.appState)
-                    toastSuccess('Đã hủy liên kết thư mục ổ đĩa')
+                    toastSuccess('Đã hủy liên kết Bin (giữ nguyên link các Bin con)')
                 }}
                 onSyncNow={async (id) => {
                     const r = await invoke<{
@@ -1210,31 +1210,14 @@ export default function App() {
                 isOpen={relinkModalOpen}
                 onClose={() => setRelinkModalOpen(false)}
                 bins={appState.bins}
-                onRelinkSave={async (id, name, linkedPath, autoSync) => {
-                    const r = await invoke<{ appState: AppState }>('bin:updateLink', {
-                        id,
-                        name,
-                        linkedPath,
-                        autoSync,
-                    })
-                    setAppState(r.appState)
-                }}
-                onSyncNow={async (id) => {
-                    const r = await invoke<{
-                        appState: AppState
-                        addedFiles: number
-                        removedFiles: number
-                    }>('bin:sync', { id })
-                    setAppState(r.appState)
-                    void runQuery(currentQuery)
-                }}
+                onRelinkBin={(binId) => handleSmartRelinkChildren(binId)}
                 onUnlink={async (id) => {
                     const r = await invoke<{ appState: AppState }>('bin:unlink', {
                         id,
-                        includeDescendants: true,
+                        includeDescendants: false,
                     })
                     setAppState(r.appState)
-                    toastSuccess('Đã hủy liên kết thư mục ổ đĩa')
+                    toastSuccess('Đã hủy liên kết Bin (giữ nguyên link các Bin con)')
                 }}
                 onSmartRelinkAll={() => handleSmartRelinkChildren(null)}
             />

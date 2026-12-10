@@ -2392,7 +2392,7 @@ namespace ZStationStudio.Services
             return count;
         }
 
-        public async Task<int> UnlinkVirtualFolderAsync(string folderId, bool includeDescendants = true)
+        public async Task<int> UnlinkVirtualFolderAsync(string folderId, bool includeDescendants = false)
         {
             int unlinkedCount = 0;
             foreach (var vf in Settings.VirtualFolders)

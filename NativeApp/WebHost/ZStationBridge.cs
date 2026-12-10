@@ -1045,7 +1045,7 @@ namespace ZStationStudio.WebHost
                 case "bin:unlink":
                 {
                     string id = GetStringParam(paramsEl, "id") ?? string.Empty;
-                    bool includeDescendants = GetBoolParam(paramsEl, "includeDescendants", true);
+                    bool includeDescendants = GetBoolParam(paramsEl, "includeDescendants", false);
                     if (!string.IsNullOrWhiteSpace(id))
                     {
                         await _dataManager.UnlinkVirtualFolderAsync(id, includeDescendants).ConfigureAwait(false);
@@ -1069,7 +1069,7 @@ namespace ZStationStudio.WebHost
                         {
                             var dlg = new Microsoft.Win32.OpenFolderDialog
                             {
-                                Title = "Chọn thư mục cha trên ổ đĩa để quét & Relink các Bin con"
+                                Title = "Chọn thư mục gốc trên ổ đĩa để quét & Relink (kiểu DaVinci)"
                             };
                             return dlg.ShowDialog(_window) == true ? dlg.FolderName : null;
                         });
@@ -1088,123 +1088,211 @@ namespace ZStationStudio.WebHost
                                 ? allFolders.Where(f => string.IsNullOrWhiteSpace(f.ParentId))
                                 : allFolders.Where(f => string.Equals(f.ParentId, pId, StringComparison.OrdinalIgnoreCase));
 
-                        // Cache immediate 1-level subdirectories per folder (fast, no deep recursion across cloud drives)
-                        var level1Cache = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
-                        Dictionary<string, string> GetLevel1Dirs(string dirPath)
+                        void CollectSubtree(string rootId, List<VirtualFolder> acc)
                         {
-                            if (level1Cache.TryGetValue(dirPath, out var cached)) return cached;
-                            var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                            try
+                            foreach (var ch in GetChildren(rootId))
                             {
-                                foreach (string sub in Directory.EnumerateDirectories(dirPath, "*", SearchOption.TopDirectoryOnly))
-                                {
-                                    string name = Path.GetFileName(sub);
-                                    if (!string.IsNullOrWhiteSpace(name) && !map.ContainsKey(name))
-                                    {
-                                        map[name] = sub;
-                                    }
-                                }
-                            }
-                            catch { }
-                            level1Cache[dirPath] = map;
-                            return map;
-                        }
-
-                        var matchedBins = new List<VirtualFolder>();
-                        var matchedNames = new List<string>();
-                        var unmatchedNames = new List<string>();
-                        int totalChildren = 0;
-
-                        async Task WalkAndMatchAsync(IEnumerable<VirtualFolder> nodes, string currentDiskBase)
-                        {
-                            var level1 = GetLevel1Dirs(currentDiskBase);
-                            var stillUnmatched = new List<VirtualFolder>();
-
-                            foreach (var child in nodes)
-                            {
-                                totalChildren++;
-                                string? matchedDir = null;
-
-                                string directCandidate = Path.Combine(currentDiskBase, child.Name);
-                                if (Directory.Exists(directCandidate))
-                                {
-                                    matchedDir = directCandidate;
-                                }
-                                else if (level1.TryGetValue(child.Name, out var found))
-                                {
-                                    matchedDir = found;
-                                }
-
-                                if (!string.IsNullOrWhiteSpace(matchedDir))
-                                {
-                                    await _dataManager.UpdateVirtualFolderLinkAsync(child.Id, child.Name, matchedDir, true).ConfigureAwait(false);
-                                    matchedBins.Add(child);
-                                    matchedNames.Add(child.Name);
-
-                                    var subChildren = GetChildren(child.Id).ToList();
-                                    if (subChildren.Count > 0)
-                                    {
-                                        await WalkAndMatchAsync(subChildren, matchedDir).ConfigureAwait(false);
-                                    }
-                                }
-                                else
-                                {
-                                    stillUnmatched.Add(child);
-                                }
-                            }
-
-                            // Only if some children were not found at depth 1, check 1 level deeper (depth 2) — never unbounded recursion
-                            if (stillUnmatched.Count > 0)
-                            {
-                                foreach (var child in stillUnmatched)
-                                {
-                                    string? depth2Match = null;
-                                    foreach (var subDir in level1.Values)
-                                    {
-                                        var l2 = GetLevel1Dirs(subDir);
-                                        if (l2.TryGetValue(child.Name, out var found2))
-                                        {
-                                            depth2Match = found2;
-                                            break;
-                                        }
-                                    }
-
-                                    if (!string.IsNullOrWhiteSpace(depth2Match))
-                                    {
-                                        await _dataManager.UpdateVirtualFolderLinkAsync(child.Id, child.Name, depth2Match, true).ConfigureAwait(false);
-                                        matchedBins.Add(child);
-                                        matchedNames.Add(child.Name);
-                                    }
-                                    else
-                                    {
-                                        unmatchedNames.Add(child.Name);
-                                    }
-
-                                    var subChildren = GetChildren(child.Id).ToList();
-                                    if (subChildren.Count > 0)
-                                    {
-                                        await WalkAndMatchAsync(subChildren, depth2Match ?? currentDiskBase).ConfigureAwait(false);
-                                    }
-                                }
+                                acc.Add(ch);
+                                CollectSubtree(ch.Id, acc);
                             }
                         }
 
-                        var initialTargets = GetChildren(parentBinId).ToList();
-                        if (!string.IsNullOrWhiteSpace(parentBinId) && initialTargets.Count == 0)
+                        var targets = new List<VirtualFolder>();
+                        bool isLeafDirect = false;
+                        if (string.IsNullOrWhiteSpace(parentBinId))
                         {
-                            var selfNode = allFolders.FirstOrDefault(f =>
-                                string.Equals(f.Id, parentBinId, StringComparison.OrdinalIgnoreCase));
-                            if (selfNode != null)
-                            {
-                                totalChildren = 1;
-                                await _dataManager.UpdateVirtualFolderLinkAsync(selfNode.Id, selfNode.Name, parentDiskPath, true).ConfigureAwait(false);
-                                matchedBins.Add(selfNode);
-                                matchedNames.Add(selfNode.Name);
-                            }
+                            // Global Relink: only touch Bins that are broken or unlinked (never overwrite valid links)
+                            targets = allFolders
+                                .Where(f => string.IsNullOrWhiteSpace(f.LinkedPath) || !Directory.Exists(f.LinkedPath))
+                                .ToList();
                         }
                         else
                         {
-                            await WalkAndMatchAsync(initialTargets, parentDiskPath).ConfigureAwait(false);
+                            CollectSubtree(parentBinId, targets);
+                            if (targets.Count == 0)
+                            {
+                                var selfNode = allFolders.FirstOrDefault(f =>
+                                    string.Equals(f.Id, parentBinId, StringComparison.OrdinalIgnoreCase));
+                                if (selfNode != null)
+                                {
+                                    targets.Add(selfNode);
+                                    isLeafDirect = true;
+                                }
+                            }
+                        }
+
+                        int totalChildren = targets.Count;
+                        var matchedBins = new List<VirtualFolder>();
+                        var matchedNames = new List<string>();
+                        var unmatchedNames = new List<string>();
+
+                        void MigrateTagsForPath(string? oldDir, string newDir)
+                        {
+                            if (string.IsNullOrWhiteSpace(oldDir) ||
+                                string.Equals(oldDir, newDir, StringComparison.OrdinalIgnoreCase))
+                            {
+                                return;
+                            }
+                            string normOld = DataManager.NormalizePath(oldDir).TrimEnd('\\') + "\\";
+                            var toMigrate = _dataManager.Settings.Tags
+                                .Where(kv => DataManager.NormalizePath(kv.Key).StartsWith(normOld, StringComparison.OrdinalIgnoreCase))
+                                .ToList();
+                            foreach (var kv in toMigrate)
+                            {
+                                string rel = kv.Key.Substring(oldDir.TrimEnd('\\').Length).TrimStart('\\');
+                                string nextKey = Path.Combine(newDir, rel);
+                                if (!_dataManager.Settings.Tags.ContainsKey(nextKey))
+                                {
+                                    _dataManager.Settings.Tags[nextKey] = kv.Value.ToList();
+                                }
+                            }
+                        }
+
+                        void ApplyLinkInMemory(VirtualFolder vf, string matchedDir)
+                        {
+                            string? oldPath = vf.LinkedPath;
+                            vf.LinkedPath = matchedDir.Trim();
+                            vf.AutoSync = true;
+                            string normLinked = DataManager.NormalizePath(vf.LinkedPath);
+                            _dataManager.Settings.DeletedFolderPaths?.RemoveAll(dp =>
+                                DataManager.NormalizePath(dp).Equals(normLinked, StringComparison.OrdinalIgnoreCase));
+                            MigrateTagsForPath(oldPath, vf.LinkedPath);
+                            matchedBins.Add(vf);
+                            matchedNames.Add(vf.Name);
+                        }
+
+                        if (isLeafDirect && targets.Count == 1)
+                        {
+                            var self = targets[0];
+                            // If user picked a parent folder containing a subfolder with the same name, use that subfolder; otherwise use the picked folder itself
+                            string directSub = Path.Combine(parentDiskPath, self.Name);
+                            string chosen = Directory.Exists(directSub) ? directSub : parentDiskPath;
+                            ApplyLinkInMemory(self, chosen);
+                        }
+                        else if (targets.Count > 0)
+                        {
+                            // BFS scan up to depth 5 on background thread, stopping early once all targets match by folder name
+                            var pendingByName = new Dictionary<string, List<VirtualFolder>>(StringComparer.OrdinalIgnoreCase);
+                            foreach (var t in targets)
+                            {
+                                if (!pendingByName.TryGetValue(t.Name, out var list))
+                                {
+                                    list = new List<VirtualFolder>();
+                                    pendingByName[t.Name] = list;
+                                }
+                                list.Add(t);
+                            }
+
+                            var matchedIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                            var scannedDirs = new List<string> { parentDiskPath };
+                            var queue = new Queue<(string Dir, int Depth)>();
+                            queue.Enqueue((parentDiskPath, 0));
+
+                            // Check root folder name itself too
+                            string rootName = Path.GetFileName(parentDiskPath.TrimEnd('\\', '/'));
+                            if (!string.IsNullOrWhiteSpace(rootName) && pendingByName.TryGetValue(rootName, out var rootHits))
+                            {
+                                foreach (var hit in rootHits)
+                                {
+                                    ApplyLinkInMemory(hit, parentDiskPath);
+                                    matchedIds.Add(hit.Id);
+                                }
+                                pendingByName.Remove(rootName);
+                            }
+
+                            const int MaxDepth = 5;
+                            const int MaxDirs = 6000;
+                            while (queue.Count > 0 && pendingByName.Count > 0 && scannedDirs.Count < MaxDirs)
+                            {
+                                var (dir, depth) = queue.Dequeue();
+                                if (depth >= MaxDepth) continue;
+
+                                IEnumerable<string> subs;
+                                try
+                                {
+                                    subs = Directory.EnumerateDirectories(dir, "*", SearchOption.TopDirectoryOnly);
+                                }
+                                catch
+                                {
+                                    continue;
+                                }
+
+                                foreach (string sub in subs)
+                                {
+                                    if (scannedDirs.Count >= MaxDirs) break;
+                                    scannedDirs.Add(sub);
+                                    string name = Path.GetFileName(sub);
+                                    if (!string.IsNullOrWhiteSpace(name) && pendingByName.TryGetValue(name, out var hits))
+                                    {
+                                        foreach (var hit in hits)
+                                        {
+                                            ApplyLinkInMemory(hit, sub);
+                                            matchedIds.Add(hit.Id);
+                                        }
+                                        pendingByName.Remove(name);
+                                        if (pendingByName.Count == 0) break;
+                                    }
+                                    if (depth + 1 < MaxDepth)
+                                    {
+                                        queue.Enqueue((sub, depth + 1));
+                                    }
+                                }
+                            }
+
+                            // DaVinci-style fallback: for any remaining Bin that has known filenames, search scannedDirs for matching filenames
+                            var remainingWithFiles = targets
+                                .Where(t => !matchedIds.Contains(t.Id) && t.Files.Count > 0)
+                                .ToList();
+
+                            if (remainingWithFiles.Count > 0)
+                            {
+                                var wantedFileNames = new Dictionary<string, List<VirtualFolder>>(StringComparer.OrdinalIgnoreCase);
+                                foreach (var vf in remainingWithFiles)
+                                {
+                                    foreach (string fp in vf.Files.Take(5))
+                                    {
+                                        string fn = Path.GetFileName(fp);
+                                        if (string.IsNullOrWhiteSpace(fn)) continue;
+                                        if (!wantedFileNames.TryGetValue(fn, out var list))
+                                        {
+                                            list = new List<VirtualFolder>();
+                                            wantedFileNames[fn] = list;
+                                        }
+                                        if (!list.Contains(vf)) list.Add(vf);
+                                    }
+                                }
+
+                                foreach (string dir in scannedDirs)
+                                {
+                                    if (remainingWithFiles.All(v => matchedIds.Contains(v.Id))) break;
+                                    try
+                                    {
+                                        foreach (string f in Directory.EnumerateFiles(dir, "*", SearchOption.TopDirectoryOnly))
+                                        {
+                                            string fn = Path.GetFileName(f);
+                                            if (wantedFileNames.TryGetValue(fn, out var vfs))
+                                            {
+                                                foreach (var vf in vfs)
+                                                {
+                                                    if (matchedIds.Add(vf.Id))
+                                                    {
+                                                        ApplyLinkInMemory(vf, dir);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    catch { }
+                                }
+                            }
+
+                            foreach (var t in targets)
+                            {
+                                if (!matchedIds.Contains(t.Id))
+                                {
+                                    unmatchedNames.Add(t.Name);
+                                }
+                            }
                         }
 
                         int totalAdded = 0;
@@ -1215,6 +1303,12 @@ namespace ZStationStudio.WebHost
                                 var (added, _, _) = await _dataManager.SyncVirtualFolderAsync(mb.Id, _allFiles).ConfigureAwait(false);
                                 totalAdded += added;
                             }
+                        }
+
+                        if (matchedBins.Count > 0)
+                        {
+                            _dataManager.RebuildFastTagIndex();
+                            await _dataManager.SaveSettingsAsync().ConfigureAwait(false);
                         }
 
                         lock (_indexLock)

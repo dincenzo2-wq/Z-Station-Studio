@@ -7,9 +7,8 @@ import {
     ModalHeader,
 } from '@heroui/react'
 import { FolderOpen, Link2, Sparkles, Unlink } from 'lucide-react'
-import { invoke } from '../../lib/bridge'
 import type { BinNode } from '../../lib/types'
-import { toastError, toastSuccess } from '../toast'
+import { toastError } from '../toast'
 
 interface FlatBinEntry {
     bin: BinNode
@@ -37,8 +36,7 @@ interface RelinkBinsModalProps {
     isOpen: boolean
     onClose: () => void
     bins: BinNode[]
-    onRelinkSave: (id: string, name: string, linkedPath: string, autoSync: boolean) => Promise<void>
-    onSyncNow: (id: string) => Promise<void>
+    onRelinkBin: (binId: string) => Promise<void>
     onUnlink: (id: string) => Promise<void>
     onSmartRelinkAll?: () => Promise<void>
 }
@@ -47,8 +45,7 @@ export function RelinkBinsModal({
     isOpen,
     onClose,
     bins,
-    onRelinkSave,
-    onSyncNow,
+    onRelinkBin,
     onUnlink,
     onSmartRelinkAll,
 }: RelinkBinsModalProps) {
@@ -60,27 +57,7 @@ export function RelinkBinsModal({
     const handleQuickRelink = async (bin: BinNode) => {
         setBusyId(bin.id)
         try {
-            if (bin.children?.length) {
-                const res = await invoke<{
-                    cancelled?: boolean
-                    matchedCount?: number
-                    totalChildren?: number
-                    addedFiles?: number
-                }>('bin:smartRelinkChildren', { parentBinId: bin.id, syncAfter: true })
-                if (res?.cancelled) return
-                toastSuccess(
-                    `Đã Relink ${res?.matchedCount ?? 0}/${res?.totalChildren ?? 0} thư mục con (+${res?.addedFiles ?? 0} file)`
-                )
-                return
-            }
-
-            const picked = await invoke<{ path: string | null }>('dialog:pickFolder', {
-                title: `Chọn thư mục cho "${bin.name}"`,
-            })
-            if (!picked?.path) return
-            await onRelinkSave(bin.id, bin.name, picked.path, true)
-            await onSyncNow(bin.id)
-            toastSuccess(`Đã Relink "${bin.name}"`)
+            await onRelinkBin(bin.id)
         } catch (err) {
             toastError('Relink thất bại', String(err))
         } finally {

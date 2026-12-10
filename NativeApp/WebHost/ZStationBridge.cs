@@ -1177,7 +1177,23 @@ namespace ZStationStudio.WebHost
                             }
                         }
 
-                        await WalkAndMatchAsync(GetChildren(parentBinId).ToList(), parentDiskPath).ConfigureAwait(false);
+                        var initialTargets = GetChildren(parentBinId).ToList();
+                        if (!string.IsNullOrWhiteSpace(parentBinId) && initialTargets.Count == 0)
+                        {
+                            var selfNode = allFolders.FirstOrDefault(f =>
+                                string.Equals(f.Id, parentBinId, StringComparison.OrdinalIgnoreCase));
+                            if (selfNode != null)
+                            {
+                                totalChildren = 1;
+                                await _dataManager.UpdateVirtualFolderLinkAsync(selfNode.Id, selfNode.Name, parentDiskPath, true).ConfigureAwait(false);
+                                matchedBins.Add(selfNode);
+                                matchedNames.Add(selfNode.Name);
+                            }
+                        }
+                        else
+                        {
+                            await WalkAndMatchAsync(initialTargets, parentDiskPath).ConfigureAwait(false);
+                        }
 
                         int totalAdded = 0;
                         if (syncAfter && matchedBins.Count > 0)

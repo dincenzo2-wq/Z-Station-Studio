@@ -9,7 +9,7 @@ import {
     Switch,
 } from '@heroui/react'
 import { ArrowsRotate as RefreshIcon, Folder as FolderIcon } from '@zappicon/react'
-import { AlertTriangle, FolderOpen, Sparkles, Unlink } from 'lucide-react'
+import { AlertTriangle, FolderOpen, Unlink } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { invoke } from '../../lib/bridge'
 import type { BinNode } from '../../lib/types'
@@ -22,14 +22,12 @@ export function BinLinkModal({
     onSave,
     onUnlink,
     onSyncNow,
-    onSmartRelinkChildren,
 }: {
     bin: BinNode | null
     onClose: () => void
     onSave: (id: string, name: string, linkedPath: string | null, autoSync: boolean) => Promise<void>
     onUnlink: (id: string) => Promise<void>
     onSyncNow: (id: string) => Promise<void>
-    onSmartRelinkChildren?: (parentBinId: string) => Promise<void>
 }) {
     const [name, setName] = useState('')
     const [linkedPath, setLinkedPath] = useState('')
@@ -157,37 +155,6 @@ export function BinLinkModal({
                         </div>
                         <Switch size="sm" isSelected={autoSync} onValueChange={setAutoSync} />
                     </div>
-
-                    {bin && bin.children.length > 0 && onSmartRelinkChildren && (
-                        <div className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl bg-[#1ed760]/10 border border-[#1ed760]/30">
-                            <div className="min-w-0">
-                                <div className="text-xs font-semibold text-[#1ed760]">
-                                    Relink thông minh {bin.children.length} Bin con
-                                </div>
-                                <div className="text-[11px] text-[#cbcbcb]">
-                                    Chọn thư mục cha trên ổ đĩa để tự khớp &amp; đồng bộ đúng các Bin con hiện có (bỏ qua thư mục thừa).
-                                </div>
-                            </div>
-                            <Button
-                                size="sm"
-                                radius="full"
-                                isDisabled={busy}
-                                startContent={<Sparkles className="size-3.5" />}
-                                className="bg-[#1ed760] font-bold text-black shrink-0"
-                                onPress={async () => {
-                                    setBusy(true)
-                                    try {
-                                        await onSmartRelinkChildren(bin.id)
-                                        onClose()
-                                    } finally {
-                                        setBusy(false)
-                                    }
-                                }}
-                            >
-                                Quét &amp; Relink...
-                            </Button>
-                        </div>
-                    )}
                 </ModalBody>
 
                 <ModalFooter className="flex items-center justify-between">

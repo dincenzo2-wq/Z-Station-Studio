@@ -1,7 +1,7 @@
 {
-  "Version": "3.2.6",
-  "PublishedAt": "2026-12-09 19:05",
-  "ReleaseNotes": "• Khắc phục triệt để tình trạng treo (Not Responding) khi dùng Relink thông minh: chạy hoàn toàn trên luồng nền và dò khớp theo tên từng cấp (O(1)) thay vì quét đệ quy toàn bộ ổ đĩa cloud.\n• Bao gồm toàn bộ tính năng phát hiện link lỗi & Relink thông minh (v3.2.4 – v3.2.5).",
+  "Version": "3.2.7",
+  "PublishedAt": "2026-12-10 15:15",
+  "ReleaseNotes": "• Tinh gọn toàn bộ quy trình Relink theo phong cách DaVinci Resolve: chỉ 1 nút 'Relink thư mục...' (hoặc 'Relink từ thư mục...') để tự quét và khớp cả Bin đơn lẫn Bin con bên trong.\n• Gộp bảng Relink thành 1 danh sách duy nhất gọn gàng (bỏ chia 2 tab phức tạp).",
   "PackageUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/Z-Station_Studio_Update.zip",
   "ManifestUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/version.json",
   "PackageSizeBytes": 0,

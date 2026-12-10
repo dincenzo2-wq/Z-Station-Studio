@@ -624,21 +624,20 @@ export default function App() {
                         onClick: () => setEditingBinId(bin.id),
                     },
                     {
+                        id: 'relink-bin',
+                        label:
+                            bin.children.length > 0
+                                ? `Relink thư mục (${bin.children.length} Bin con)...`
+                                : 'Relink thư mục...',
+                        icon: <FolderPlus className="size-3.5 text-[#1ed760]" />,
+                        onClick: () => void handleSmartRelinkChildren(bin.id),
+                    },
+                    {
                         id: 'link-bin',
-                        label: bin.linkedPath ? 'Cài đặt liên kết ổ đĩa...' : 'Liên kết thư mục ổ đĩa...',
-                        icon: <Link2 className="size-3.5 text-[#1ed760]" />,
+                        label: 'Cài đặt liên kết...',
+                        icon: <Link2 className="size-3.5 text-[#b3b3b3]" />,
                         onClick: () => setBinLinkTarget(bin),
                     },
-                    ...(bin.children.length > 0
-                        ? [
-                              {
-                                  id: 'smart-relink-children',
-                                  label: `Relink thông minh ${bin.children.length} Bin con...`,
-                                  icon: <FolderPlus className="size-3.5 text-[#1ed760]" />,
-                                  onClick: () => void handleSmartRelinkChildren(bin.id),
-                              },
-                          ]
-                        : []),
                     {
                         id: 'sync-bin',
                         label: 'Đồng bộ file mới ngay',
@@ -1166,7 +1165,6 @@ export default function App() {
                     toastSuccess(`Đồng bộ xong (+${r.addedFiles}, -${r.removedFiles})`)
                     void runQuery(currentQuery)
                 }}
-                onSmartRelinkChildren={(parentBinId) => handleSmartRelinkChildren(parentBinId)}
             />
 
             <RelinkBinsModal
@@ -1199,7 +1197,6 @@ export default function App() {
                     setAppState(r.appState)
                     toastSuccess('Đã hủy liên kết thư mục ổ đĩa')
                 }}
-                onOpenBinLink={(bin) => setBinLinkTarget(bin)}
                 onSmartRelinkAll={() => handleSmartRelinkChildren(null)}
             />
 

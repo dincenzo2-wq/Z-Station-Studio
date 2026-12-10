@@ -116,6 +116,8 @@ export default function App() {
     const [thumbSize, setThumbSize] = useState(230)
     const [editingBinId, setEditingBinId] = useState<string | null>(null)
     const [externalDropHover, setExternalDropHover] = useState(false)
+    const isDraggingOutRef = useRef(false)
+    const dragHoverTimerRef = useRef<number | null>(null)
 
     // Query filters
     const [selectedBinId, setSelectedBinId] = useState<string | null>(null)
@@ -369,9 +371,16 @@ export default function App() {
                         ? [activeItemPath]
                         : []
             if (paths.length === 0) return
+            isDraggingOutRef.current = true
+            setExternalDropHover(false)
             void invoke('drag:startFiles', {
                 filePaths: paths,
                 useTrim: paths.length === 1 && playerState.outSec > playerState.inSec,
+            }).finally(() => {
+                setTimeout(() => {
+                    isDraggingOutRef.current = false
+                    setExternalDropHover(false)
+                }, 150)
             })
         },
         [selectedPaths, activeItemPath, playerState.inSec, playerState.outSec]
@@ -784,15 +793,32 @@ export default function App() {
 
     const pageTitle = findBinName(appState.bins, selectedBinId) ?? 'Thư viện Media'
 
+    const clearExternalDropHover = () => {
+        if (dragHoverTimerRef.current !== null) {
+            window.clearTimeout(dragHoverTimerRef.current)
+            dragHoverTimerRef.current = null
+        }
+        setExternalDropHover(false)
+    }
+
     const handleWindowDragOver = (e: DragEvent<HTMLDivElement>) => {
+        if (isDraggingOutRef.current) return
         if (e.dataTransfer.types.includes('Files')) {
             e.preventDefault()
             setExternalDropHover(true)
+            if (dragHoverTimerRef.current !== null) {
+                window.clearTimeout(dragHoverTimerRef.current)
+            }
+            dragHoverTimerRef.current = window.setTimeout(() => {
+                dragHoverTimerRef.current = null
+                setExternalDropHover(false)
+            }, 250)
         }
     }
 
     const handleWindowDrop = (e: DragEvent<HTMLDivElement>) => {
-        setExternalDropHover(false)
+        clearExternalDropHover()
+        if (isDraggingOutRef.current) return
         if (e.dataTransfer.files?.length) {
             e.preventDefault()
             postExternalDrop(e.dataTransfer.files, selectedBinId)
@@ -804,8 +830,17 @@ export default function App() {
             className="relative flex w-screen h-screen text-foreground overflow-hidden"
             onDragOver={handleWindowDragOver}
             onDragLeave={(e) => {
-                if (e.currentTarget === e.target) setExternalDropHover(false)
+                if (
+                    e.currentTarget === e.target ||
+                    e.clientX <= 0 ||
+                    e.clientY <= 0 ||
+                    e.clientX >= window.innerWidth ||
+                    e.clientY >= window.innerHeight
+                ) {
+                    clearExternalDropHover()
+                }
             }}
+            onDragEnd={clearExternalDropHover}
             onDrop={handleWindowDrop}
         >
             {sidebarOpen && (

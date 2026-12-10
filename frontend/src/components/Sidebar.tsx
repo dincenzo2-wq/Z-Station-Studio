@@ -2,7 +2,6 @@ import { Button, cn, Switch, Tooltip } from '@heroui/react'
 import {
     AngleDownSmall as AngleDownSmallIcon,
     AngleRightSmall as AngleRightSmallIcon,
-    ArrowsRotate as ArrowsRotateIcon,
     DownloadBracket as DownloadBracketIcon,
     FileSimplePlus as FileSimplePlusIcon,
     Folder as FolderIcon,
@@ -10,7 +9,6 @@ import {
     Gear as GearIcon,
     HardDrive as HardDriveIcon,
     LayerGroup as LayerGroupIcon,
-    LinkSimple as LinkSimpleIcon,
     TagSimple as TagSimpleIcon,
 } from '@zappicon/react'
 import { AlertTriangle, Keyboard as KeyboardIcon } from 'lucide-react'
@@ -251,72 +249,6 @@ function BinTreeRow({
                     />
                 ) : (
                     <span className="flex-1 min-w-0 truncate">{node.name}</span>
-                )}
-
-                {!isEditing && (
-                    <span
-                        className={cn(
-                            'flex items-center gap-0.5 shrink-0 transition-opacity',
-                            node.linkedPath
-                                ? 'opacity-80 group-hover:opacity-100'
-                                : 'opacity-0 group-hover:opacity-75 hover:!opacity-100'
-                        )}
-                    >
-                        <Tooltip
-                            {...TIP}
-                            content={
-                                node.linkedPath
-                                    ? node.isLinkValid === false
-                                        ? `⚠ Không tìm thấy thư mục: ${node.linkedPath} (Bấm để Relink)`
-                                        : `Đã liên kết: ${node.linkedPath} (Bấm để chỉnh sửa)`
-                                    : 'Chưa liên kết thư mục ổ đĩa (Bấm để liên kết)'
-                            }
-                        >
-                            <button
-                                type="button"
-                                draggable={false}
-                                onPointerDown={(e) => e.stopPropagation()}
-                                onMouseDown={(e) => e.stopPropagation()}
-                                onClick={(e) => {
-                                    e.stopPropagation()
-                                    onOpenBinLink(node)
-                                }}
-                                aria-label="Cài đặt liên kết thư mục"
-                                className={cn(
-                                    'p-1 rounded-md hover:bg-white/15 transition-colors cursor-pointer',
-                                    node.linkedPath
-                                        ? node.isLinkValid === false
-                                            ? 'text-[#ffa42b]'
-                                            : 'text-[#1ed760]'
-                                        : 'text-[#b3b3b3] hover:text-[#1ed760]'
-                                )}
-                            >
-                                {node.linkedPath && node.isLinkValid === false ? (
-                                    <AlertTriangle className="size-3.5" />
-                                ) : (
-                                    <LinkSimpleIcon className="size-3.5" />
-                                )}
-                            </button>
-                        </Tooltip>
-                        {node.linkedPath && (
-                            <Tooltip {...TIP} content="Đồng bộ file mới từ ổ đĩa ngay">
-                                <button
-                                    type="button"
-                                    draggable={false}
-                                    onPointerDown={(e) => e.stopPropagation()}
-                                    onMouseDown={(e) => e.stopPropagation()}
-                                    onClick={(e) => {
-                                        e.stopPropagation()
-                                        onSyncBin(node.id)
-                                    }}
-                                    aria-label="Đồng bộ Bin ngay"
-                                    className="p-1 rounded-md hover:bg-white/15 text-[#1ed760] transition-colors cursor-pointer"
-                                >
-                                    <ArrowsRotateIcon className="size-3.5" />
-                                </button>
-                            </Tooltip>
-                        )}
-                    </span>
                 )}
 
                 <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-default-200/70 dark:bg-white/[0.08] text-[#cbcbcb] tabular-nums shrink-0">

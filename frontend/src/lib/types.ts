@@ -170,3 +170,42 @@ export interface DownloaderState {
     }
     toolStatus: DownloaderToolStatus
 }
+
+export interface RelinkCandidate {
+    path: string
+    sizeBytes: number
+    sizeText: string
+    modifiedText: string
+    similarityScore: number
+    isCloudOnly: boolean
+}
+
+export interface RelinkFileEntry {
+    oldPath: string
+    fileName: string
+    oldSizeBytes: number
+    status: 'matched' | 'ambiguous' | 'unmatched'
+    matchMethod: string
+    selectedNewPath?: string | null
+    candidates: RelinkCandidate[]
+}
+
+export interface RelinkBinEntry {
+    binId: string
+    binName: string
+    oldPath?: string | null
+    newPath: string
+    matchMethod: string
+}
+
+export interface SmartRelinkScanResult {
+    cancelled: boolean
+    targetDiskPath: string
+    indexedFileCount: number
+    indexedDirCount: number
+    elapsedMs: number
+    matchedFiles: RelinkFileEntry[]
+    ambiguousFiles: RelinkFileEntry[]
+    unmatchedFiles: RelinkFileEntry[]
+    matchedBins: RelinkBinEntry[]
+}

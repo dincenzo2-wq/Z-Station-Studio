@@ -1,7 +1,7 @@
 {
-  "Version": "3.2.10",
-  "PublishedAt": "2026-12-10 15:58",
-  "ReleaseNotes": "• Sửa lỗi hủy liên kết Bin cha làm mất luôn liên kết của các Bin con bên trong (nay chỉ hủy đúng Bin đang chọn).\n• Nâng cấp Relink chuẩn DaVinci Resolve: quét BFS toàn bộ thư mục con đến 5 cấp + khớp dự phòng theo tên file media + tự giữ nguyên Tag khi đổi ổ đĩa/đường dẫn + chỉ ghi file JSON 1 lần duy nhất.\n• Sửa lỗi bấm Relink từng dòng trong hộp thoại Relink Thư mục không mở chọn thư mục.",
+  "Version": "3.3.0",
+  "PublishedAt": "2026-12-10 16:05",
+  "ReleaseNotes": "• Ra mắt Smart Relink Engine 4 bước chuẩn DaVinci Resolve:\n  - Quét 1 lượt (Single-Pass Indexing) trên RAM, bỏ qua thư mục/file rác hệ điều hành và an toàn tuyệt đối cho ổ đĩa Cloud Online-Only.\n  - Lọc phễu 4 vòng: Tên+Dung lượng → Trùng lặp (Partial Hash 64KB + ưu tiên cấu trúc cha) → Cứu file đổi tên → Khớp mờ đổi đuôi.\n  - Cơ chế Loang vết dầu (Neighbor Propagation) tự nối hàng loạt file cùng thư mục cha trong tích tắc.\n  - Giao diện xem trước 3 nhóm (Khớp tự động / Cần xác nhận / Không tìm thấy + Force Link) và tự động giữ nguyên 100% Tag.",
   "PackageUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/Z-Station_Studio_Update.zip",
   "ManifestUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/version.json",
   "PackageSizeBytes": 0,

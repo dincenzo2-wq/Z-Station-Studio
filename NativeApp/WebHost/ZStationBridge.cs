@@ -1330,6 +1330,215 @@ namespace ZStationStudio.WebHost
                     }).ConfigureAwait(false);
                 }
 
+                case "relink:scan":
+                {
+                    await EnsureInitializedAsync().ConfigureAwait(false);
+                    string? parentBinId = GetStringParam(paramsEl, "parentBinId");
+                    string? targetDiskPath = GetStringParam(paramsEl, "targetDiskPath");
+
+                    if (string.IsNullOrWhiteSpace(targetDiskPath))
+                    {
+                        targetDiskPath = await _window.Dispatcher.InvokeAsync(() =>
+                        {
+                            var dlg = new Microsoft.Win32.OpenFolderDialog
+                            {
+                                Title = "Smart Relink Engine — Chọn thư mục đích để quét 1 lượt"
+                            };
+                            return dlg.ShowDialog(_window) == true ? dlg.FolderName : null;
+                        });
+                    }
+
+                    if (string.IsNullOrWhiteSpace(targetDiskPath) || !Directory.Exists(targetDiskPath))
+                    {
+                        return new SmartRelinkScanResultDto { Cancelled = true };
+                    }
+
+                    List<SfxItem> snapshot;
+                    lock (_indexLock)
+                    {
+                        snapshot = _allFiles.ToList();
+                    }
+
+                    var engine = new SmartRelinkService();
+                    return await engine.ScanAsync(targetDiskPath, parentBinId, _dataManager, snapshot).ConfigureAwait(false);
+                }
+
+                case "relink:apply":
+                {
+                    await EnsureInitializedAsync().ConfigureAwait(false);
+                    var fileLinks = new List<(string OldPath, string NewPath)>();
+                    var binLinks = new List<(string BinId, string NewPath)>();
+
+                    if (paramsEl.HasValue && paramsEl.Value.TryGetProperty("fileLinks", out var flEl) && flEl.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var item in flEl.EnumerateArray())
+                        {
+                            string oldP = item.TryGetProperty("oldPath", out var op) ? (op.GetString() ?? string.Empty).Trim() : string.Empty;
+                            string newP = item.TryGetProperty("newPath", out var np) ? (np.GetString() ?? string.Empty).Trim() : string.Empty;
+                            if (!string.IsNullOrWhiteSpace(oldP) && !string.IsNullOrWhiteSpace(newP) && File.Exists(newP))
+                            {
+                                fileLinks.Add((oldP, newP));
+                            }
+                        }
+                    }
+
+                    if (paramsEl.HasValue && paramsEl.Value.TryGetProperty("binLinks", out var blEl) && blEl.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var item in blEl.EnumerateArray())
+                        {
+                            string bId = item.TryGetProperty("binId", out var bi) ? (bi.GetString() ?? string.Empty).Trim() : string.Empty;
+                            string newP = item.TryGetProperty("newPath", out var np) ? (np.GetString() ?? string.Empty).Trim() : string.Empty;
+                            if (!string.IsNullOrWhiteSpace(bId) && !string.IsNullOrWhiteSpace(newP) && Directory.Exists(newP))
+                            {
+                                binLinks.Add((bId, newP));
+                            }
+                        }
+                    }
+
+                    int appliedFiles = 0;
+                    int appliedBins = 0;
+                    int addedFromSync = 0;
+
+                    await Task.Run(async () =>
+                    {
+                        // 1. Apply File-level Relinks + Migrate Tags
+                        if (fileLinks.Count > 0)
+                        {
+                            var remapByNorm = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                            foreach (var (oldP, newP) in fileLinks)
+                            {
+                                remapByNorm[DataManager.NormalizePath(oldP)] = newP;
+
+                                // Migrate tags from oldPath -> newPath
+                                string normOld = DataManager.NormalizePath(oldP);
+                                var tagKeys = _dataManager.Settings.Tags.Keys
+                                    .Where(k => DataManager.NormalizePath(k).Equals(normOld, StringComparison.OrdinalIgnoreCase))
+                                    .ToList();
+                                foreach (string tk in tagKeys)
+                                {
+                                    if (_dataManager.Settings.Tags.TryGetValue(tk, out var tagList) && tagList.Count > 0)
+                                    {
+                                        if (!_dataManager.Settings.Tags.ContainsKey(newP))
+                                        {
+                                            _dataManager.Settings.Tags[newP] = tagList.ToList();
+                                        }
+                                    }
+                                }
+                            }
+
+                            foreach (var vf in _dataManager.Settings.VirtualFolders)
+                            {
+                                bool changed = false;
+                                for (int i = 0; i < vf.Files.Count; i++)
+                                {
+                                    string norm = DataManager.NormalizePath(vf.Files[i]);
+                                    if (remapByNorm.TryGetValue(norm, out string? nextPath))
+                                    {
+                                        vf.Files[i] = nextPath;
+                                        changed = true;
+                                        appliedFiles++;
+                                    }
+                                }
+                                if (changed)
+                                {
+                                    vf.Files = vf.Files.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                                }
+                            }
+
+                            lock (_indexLock)
+                            {
+                                foreach (var item in _allFiles)
+                                {
+                                    string norm = DataManager.NormalizePath(item.FilePath);
+                                    if (remapByNorm.TryGetValue(norm, out string? nextPath))
+                                    {
+                                        item.FilePath = nextPath;
+                                        item.FileName = Path.GetFileName(nextPath);
+                                        item.FolderName = Path.GetFileName(Path.GetDirectoryName(nextPath) ?? string.Empty) ?? string.Empty;
+                                    }
+                                }
+                            }
+                        }
+
+                        // 2. Apply Bin-level Relinks + Migrate Tags + Sync
+                        var syncedBinIds = new List<string>();
+                        foreach (var (binId, newPath) in binLinks)
+                        {
+                            var vf = _dataManager.Settings.VirtualFolders.FirstOrDefault(f =>
+                                string.Equals(f.Id, binId, StringComparison.OrdinalIgnoreCase));
+                            if (vf == null) continue;
+
+                            string? oldDir = vf.LinkedPath;
+                            vf.LinkedPath = newPath;
+                            vf.AutoSync = true;
+                            appliedBins++;
+                            syncedBinIds.Add(vf.Id);
+
+                            string normLinked = DataManager.NormalizePath(newPath);
+                            _dataManager.Settings.DeletedFolderPaths?.RemoveAll(dp =>
+                                DataManager.NormalizePath(dp).Equals(normLinked, StringComparison.OrdinalIgnoreCase));
+
+                            if (!string.IsNullOrWhiteSpace(oldDir)
+                                && !string.Equals(oldDir, newPath, StringComparison.OrdinalIgnoreCase))
+                            {
+                                string normOld = DataManager.NormalizePath(oldDir).TrimEnd('\\') + "\\";
+                                var toMigrate = _dataManager.Settings.Tags
+                                    .Where(kv => DataManager.NormalizePath(kv.Key).StartsWith(normOld, StringComparison.OrdinalIgnoreCase))
+                                    .ToList();
+                                foreach (var kv in toMigrate)
+                                {
+                                    string rel = kv.Key.Substring(oldDir.TrimEnd('\\').Length).TrimStart('\\');
+                                    string nextKey = Path.Combine(newPath, rel);
+                                    if (!_dataManager.Settings.Tags.ContainsKey(nextKey))
+                                    {
+                                        _dataManager.Settings.Tags[nextKey] = kv.Value.ToList();
+                                    }
+                                }
+                            }
+                        }
+
+                        foreach (string bid in syncedBinIds)
+                        {
+                            var (added, _, _) = await _dataManager.SyncVirtualFolderAsync(bid, _allFiles).ConfigureAwait(false);
+                            addedFromSync += added;
+                        }
+
+                        if (appliedFiles > 0 || appliedBins > 0)
+                        {
+                            _dataManager.RebuildFastTagIndex();
+                            await _dataManager.SaveSettingsAsync().ConfigureAwait(false);
+                        }
+
+                        lock (_indexLock)
+                        {
+                            RebuildIndexLocked();
+                        }
+                    }).ConfigureAwait(false);
+
+                    return new
+                    {
+                        appliedFiles,
+                        appliedBins,
+                        addedFromSync,
+                        appState = BuildAppState()
+                    };
+                }
+
+                case "relink:pickFile":
+                {
+                    string title = GetStringParam(paramsEl, "title") ?? "Force Link — Chọn file thay thế";
+                    string? picked = await _window.Dispatcher.InvokeAsync(() =>
+                    {
+                        var dlg = new Microsoft.Win32.OpenFileDialog
+                        {
+                            Title = title,
+                            Filter = "Tất cả file (*.*)|*.*"
+                        };
+                        return dlg.ShowDialog(_window) == true ? dlg.FileName : null;
+                    });
+                    return new { path = picked };
+                }
+
                 case "bin:pickFolderDialog":
                 {
                     string? initialPath = GetStringParam(paramsEl, "initialPath");

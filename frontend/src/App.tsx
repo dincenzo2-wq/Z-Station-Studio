@@ -1210,7 +1210,6 @@ export default function App() {
                 isOpen={relinkModalOpen}
                 onClose={() => setRelinkModalOpen(false)}
                 bins={appState.bins}
-                onRelinkBin={(binId) => handleSmartRelinkChildren(binId)}
                 onUnlink={async (id) => {
                     const r = await invoke<{ appState: AppState }>('bin:unlink', {
                         id,
@@ -1219,7 +1218,10 @@ export default function App() {
                     setAppState(r.appState)
                     toastSuccess('Đã hủy liên kết Bin (giữ nguyên link các Bin con)')
                 }}
-                onSmartRelinkAll={() => handleSmartRelinkChildren(null)}
+                onApplied={(nextState) => {
+                    setAppState(nextState)
+                    void runQuery(currentQuery)
+                }}
             />
 
             <ShortcutsModal

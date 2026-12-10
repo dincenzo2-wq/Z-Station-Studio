@@ -184,7 +184,7 @@ export function MediaList({
             {items.length > 0 && (
                 <>
                     {/* Column Headers */}
-                    <div className="grid grid-cols-[36px_minmax(220px,1fr)_150px_130px_76px_74px_76px] items-center gap-2 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-[#b3b3b3] border-b border-white/[0.06] shrink-0">
+                    <div className="grid grid-cols-[36px_minmax(220px,1.2fr)_120px_minmax(180px,0.9fr)_122px_72px_68px_72px] items-center gap-2 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-[#b3b3b3] border-b border-white/[0.06] shrink-0">
                         <span />
                         <button
                             type="button"
@@ -202,6 +202,7 @@ export function MediaList({
                             <span>Thư mục</span>
                             <SortIndicator field="folder" />
                         </button>
+                        <span className="truncate">File Path</span>
                         <button
                             type="button"
                             onClick={() => onSort('created')}
@@ -275,7 +276,7 @@ export function MediaList({
                                         }}
                                         onDoubleClick={() => onItemDoubleClick(item)}
                                         className={cn(
-                                            'grid grid-cols-[36px_minmax(220px,1fr)_150px_130px_76px_74px_76px] items-center gap-2 px-2.5 rounded-xl border transition-colors cursor-pointer select-none',
+                                            'grid grid-cols-[36px_minmax(220px,1.2fr)_120px_minmax(180px,0.9fr)_122px_72px_68px_72px] items-center gap-2 px-2.5 rounded-xl border transition-colors cursor-pointer select-none',
                                             selected
                                                 ? 'bg-[#1ed760]/12 border-[#1ed760]/40 text-white'
                                                 : isActivePlaying
@@ -317,6 +318,13 @@ export function MediaList({
 
                                         <span className="text-xs text-[#b3b3b3] truncate">
                                             {item.folderName}
+                                        </span>
+
+                                        <span
+                                            title={item.filePath}
+                                            className="font-mono text-[11px] text-[#9e9e9e] truncate"
+                                        >
+                                            {item.filePath}
                                         </span>
 
                                         <span className="text-xs text-[#b3b3b3] tabular-nums truncate">

@@ -121,11 +121,18 @@ export function MediaList({
 
     return (
         <div className="flex flex-col flex-1 min-h-0">
-            {/* Subfolders List Section (when viewing a folder/root with child bins & no items or subfolders present) */}
-            {subfolders.length > 0 && items.length === 0 && (
-                <div className="flex-1 min-h-0 overflow-y-auto show-scrollbar p-4">
+            {/* Subfolders List Section (always shown when parent folder has child bins) */}
+            {subfolders.length > 0 && (
+                <div
+                    className={cn(
+                        'overflow-y-auto show-scrollbar p-4',
+                        items.length === 0
+                            ? 'flex-1 min-h-0'
+                            : 'shrink-0 max-h-[45%] border-b border-white/[0.08]'
+                    )}
+                >
                     <div className="grid grid-cols-[minmax(200px,1fr)_140px_100px_48px] items-center px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-[#b3b3b3] border-b border-white/[0.06]">
-                        <span>Tên thư mục</span>
+                        <span>Tên thư mục ({subfolders.length})</span>
                         <span>Thư mục con</span>
                         <span>Số file</span>
                         <span className="text-right">Mở</span>
@@ -136,11 +143,11 @@ export function MediaList({
                                 key={sf.id}
                                 type="button"
                                 onClick={() => onSelectSubfolder(sf.id)}
-                                className="grid grid-cols-[minmax(200px,1fr)_140px_100px_48px] items-center px-3 py-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-transparent hover:border-white/[0.08] transition-colors cursor-pointer text-left"
+                                className="grid grid-cols-[minmax(200px,1fr)_140px_100px_48px] items-center px-3 py-2 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-transparent hover:border-white/[0.08] transition-colors cursor-pointer text-left"
                             >
                                 <span className="flex items-center gap-2.5 min-w-0 pr-3">
                                     <FolderIcon className="size-4 text-[#1ed760] shrink-0" />
-                                    <span className="text-small font-medium truncate">{sf.name}</span>
+                                    <span className="text-small font-medium truncate text-white">{sf.name}</span>
                                     {sf.linkedPath ? (
                                         sf.isLinkValid === false ? (
                                             <span
@@ -158,13 +165,13 @@ export function MediaList({
                                         </span>
                                     )}
                                 </span>
-                                <span className="text-xs text-default-500 tabular-nums">
+                                <span className="text-xs text-[#b3b3b3] tabular-nums">
                                     {sf.children.length} thư mục con
                                 </span>
-                                <span className="text-xs text-default-500 tabular-nums">
+                                <span className="text-xs text-[#b3b3b3] tabular-nums">
                                     {sf.totalCount} media
                                 </span>
-                                <span className="flex justify-end text-default-400">
+                                <span className="flex justify-end text-[#b3b3b3]">
                                     <AngleRightSmallIcon className="size-4" />
                                 </span>
                             </button>

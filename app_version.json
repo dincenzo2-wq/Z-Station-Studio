@@ -1,7 +1,7 @@
 {
-  "Version": "3.2.8",
-  "PublishedAt": "2026-12-10 15:35",
-  "ReleaseNotes": "• Tăng tốc gắn Tag tức thì (0ms trên giao diện): cập nhật Optimistic UI + gom nhóm ghi file JSON/Dropbox chạy nền sau 800ms (ScheduleSaveSettings) thay vì ghi đè đồng bộ sau mỗi lần click.\n• Tối ưu tra cứu đường dẫn O(1) khi gắn Tag hàng loạt.",
+  "Version": "3.2.9",
+  "PublishedAt": "2026-12-10 15:45",
+  "ReleaseNotes": "• Sửa lỗi thư mục cha không hiển thị danh sách thư mục con bên trong khi thư mục cha có chứa sẵn file media lẻ.\n• Bao gồm toàn bộ tối ưu gắn Tag tức thì (0ms) + gom nhóm ghi file JSON/Dropbox từ v3.2.8.",
   "PackageUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/Z-Station_Studio_Update.zip",
   "ManifestUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/version.json",
   "PackageSizeBytes": 0,

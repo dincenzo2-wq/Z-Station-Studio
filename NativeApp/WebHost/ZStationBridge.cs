@@ -705,6 +705,11 @@ namespace ZStationStudio.WebHost
                     _audioPlayer.OutPosition = 0;
 
                     await _audioPlayer.LoadFileAsync(filePath, autoPlay, item?.Duration ?? 0).ConfigureAwait(false);
+                    if (item != null && item.IsCloudOnly && !VideoPreviewService.IsCloudPlaceholder(item.FilePath))
+                    {
+                        item.IsCloudOnly = false;
+                        PushEvent("media:cloudStatus", new { filePath = item.FilePath, isCloudOnly = false });
+                    }
                     return BuildPlayerStateDto(item);
                 }
 

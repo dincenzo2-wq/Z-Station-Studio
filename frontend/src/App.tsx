@@ -244,6 +244,14 @@ export default function App() {
                     }))
                 }
             ),
+            onBridgeEvent<{ filePath: string; isCloudOnly: boolean }>('media:cloudStatus', (p) => {
+                setQueryResult((prev) => ({
+                    ...prev,
+                    items: prev.items.map((it) =>
+                        it.filePath === p.filePath ? { ...it, isCloudOnly: p.isCloudOnly } : it
+                    ),
+                }))
+            }),
             onBridgeEvent<{ filePath: string; stripUrl: string }>('media:stripReady', (p) => {
                 setQueryResult((prev) => ({
                     ...prev,

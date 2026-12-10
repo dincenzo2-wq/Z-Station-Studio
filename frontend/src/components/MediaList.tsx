@@ -13,6 +13,7 @@ import {
     Play as PlayIcon,
     Film as FilmIcon,
 } from '@zappicon/react'
+import { Cloud } from 'lucide-react'
 import { type MouseEvent, type PointerEvent, useRef } from 'react'
 import type { BinNode, MediaItem, SortField } from '../lib/types'
 import { IconTile } from './look/IconTile'
@@ -299,6 +300,14 @@ export function MediaList({
                                             <span className="text-small font-medium truncate">
                                                 {item.fileName}
                                             </span>
+                                            {item.isCloudOnly && (
+                                                <span
+                                                    title="File đang trên Cloud — bấm để tự động tải về và phát"
+                                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-white/[0.07] border border-white/10 text-[10px] font-medium text-[#cbcbcb] shrink-0"
+                                                >
+                                                    <Cloud className="size-3 text-[#1ed760]" />
+                                                </span>
+                                            )}
                                             {item.tags.slice(0, 2).map((tag) => (
                                                 <Chip
                                                     key={tag}

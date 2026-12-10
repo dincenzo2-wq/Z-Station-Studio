@@ -1,7 +1,7 @@
 {
-  "Version": "3.3.3",
-  "PublishedAt": "2026-12-10 16:48",
-  "ReleaseNotes": "• Bổ sung cột 'File Path' (đường dẫn thực tế trên ổ đĩa, rê chuột hiện đầy đủ) vào danh sách Media giống DaVinci Resolve.\n• Bao gồm Sidebar gọn gàng ẩn icon Link/Đồng bộ (v3.3.2) và Smart Relink Engine 4 bước (v3.3.0).",
+  "Version": "3.3.4",
+  "PublishedAt": "2026-12-10 16:56",
+  "ReleaseNotes": "• Hiển thị biểu tượng Cloud trên video (góc trên-phải Thumbnail, chỉ hiện ảnh bìa nhẹ và không kích tải strip khi rê chuột) và trên file âm thanh / danh sách Media để nhận biết file đang nằm trên Cloud.\n• Khi bấm Play, file tự động tải từ Cloud về máy và biểu tượng Cloud sẽ tự tắt ngay sau khi tải xong.",
   "PackageUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/Z-Station_Studio_Update.zip",
   "ManifestUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/version.json",
   "PackageSizeBytes": 0,

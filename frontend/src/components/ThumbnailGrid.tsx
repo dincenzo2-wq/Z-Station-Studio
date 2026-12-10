@@ -6,6 +6,7 @@ import {
     Music as MusicIcon,
     PenNib as PenNibIcon,
 } from '@zappicon/react'
+import { Cloud } from 'lucide-react'
 import { type MouseEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from 'react'
 import type { MediaItem } from '../lib/types'
 import { SURFACE, SURFACE_HOVER } from './look/Panel'
@@ -101,12 +102,12 @@ function ThumbnailCard({
             <div
                 style={{ height: `${thumbHeight}px` }}
                 onMouseEnter={() => {
-                    if (item.mediaType === 'video' && !item.hasStrip) {
+                    if (item.mediaType === 'video' && !item.hasStrip && !item.isCloudOnly) {
                         onRequestStrip(item.filePath)
                     }
                 }}
                 onMouseMove={(e) => {
-                    if (item.mediaType !== 'video') return
+                    if (item.mediaType !== 'video' || item.isCloudOnly) return
                     const rect = e.currentTarget.getBoundingClientRect()
                     if (rect.width <= 0) return
                     const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width))
@@ -115,7 +116,11 @@ function ThumbnailCard({
                 onMouseLeave={() => setHoverRatio(null)}
                 className="relative w-full bg-[#121214] overflow-hidden"
             >
-                {item.mediaType === 'video' && item.hasStrip && item.stripUrl && hoverRatio !== null ? (
+                {item.mediaType === 'video' &&
+                !item.isCloudOnly &&
+                item.hasStrip &&
+                item.stripUrl &&
+                hoverRatio !== null ? (
                     <div
                         className="w-full h-full bg-no-repeat"
                         style={{
@@ -145,13 +150,24 @@ function ThumbnailCard({
                     {item.resolutionBadge || item.extension}
                 </span>
 
+                {/* Top-Right Cloud-Only Indicator */}
+                {item.isCloudOnly && (
+                    <span
+                        title="File đang trên Cloud — bấm để tự động tải về và phát"
+                        className="absolute top-2 right-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/75 border border-white/15 text-[10px] font-semibold text-[#e5e5e5] backdrop-blur-xs"
+                    >
+                        <Cloud className="size-3 text-[#1ed760]" />
+                        <span>Cloud</span>
+                    </span>
+                )}
+
                 {/* Bottom-Right Duration / Size Badge */}
                 <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-md bg-black/75 text-[10.5px] font-medium text-white/85 tabular-nums">
                     {item.duration > 0 ? item.durationText : item.fileSizeText}
                 </span>
 
-                {/* Video Hover Scrub Playhead + Progress */}
-                {item.mediaType === 'video' && hoverRatio !== null && (
+                {/* Video Hover Scrub Playhead + Progress (local files only) */}
+                {item.mediaType === 'video' && !item.isCloudOnly && hoverRatio !== null && (
                     <>
                         {item.duration > 0 && (
                             <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-[#1ed760] text-[10.5px] font-bold text-black tabular-nums">

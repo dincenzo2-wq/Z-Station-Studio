@@ -850,9 +850,22 @@ namespace ZStationStudio.WebHost
                             }
                         }
 
-                        var updatedItems = new List<object>();
+                        var updatedItems = new List<object>(filePaths.Count);
                         lock (_indexLock)
                         {
+                            // Build normalized-key -> existing keys map once for O(1) lookup
+                            var normKeyMap = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+                            foreach (string k in _dataManager.Settings.Tags.Keys)
+                            {
+                                string nk = DataManager.NormalizePath(k);
+                                if (!normKeyMap.TryGetValue(nk, out var list))
+                                {
+                                    list = new List<string>(1);
+                                    normKeyMap[nk] = list;
+                                }
+                                list.Add(k);
+                            }
+
                             foreach (string fp in filePaths)
                             {
                                 string normPath = DataManager.NormalizePath(fp);
@@ -874,13 +887,12 @@ namespace ZStationStudio.WebHost
                                 item.Tags = nextTags;
                                 item.SearchNormalized = SearchNormalizer.Normalize($"{item.FileName} {item.FolderName} {item.TagsDisplay}");
 
-                                // Sync into Settings.Tags dictionary (normalize matching keys)
-                                var matchingKeys = _dataManager.Settings.Tags.Keys
-                                    .Where(k => DataManager.NormalizePath(k) == normPath)
-                                    .ToList();
-                                foreach (string mk in matchingKeys)
+                                if (normKeyMap.TryGetValue(normPath, out var matchingKeys))
                                 {
-                                    _dataManager.Settings.Tags.Remove(mk);
+                                    foreach (string mk in matchingKeys)
+                                    {
+                                        _dataManager.Settings.Tags.Remove(mk);
+                                    }
                                 }
                                 if (nextTags.Count > 0)
                                 {
@@ -892,7 +904,7 @@ namespace ZStationStudio.WebHost
                         }
 
                         _dataManager.RebuildFastTagIndex();
-                        await _dataManager.SaveSettingsAsync().ConfigureAwait(false);
+                        _dataManager.ScheduleSaveSettings(800);
                         return new { appState = BuildAppState(), updatedItems };
                     }
 

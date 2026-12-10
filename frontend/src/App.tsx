@@ -543,6 +543,22 @@ export default function App() {
 
     const handleAssignTag = useCallback(
         async (filePaths: string[], tag: string, add: boolean) => {
+            const targetSet = new Set(filePaths)
+            const trimmed = tag.trim()
+            if (trimmed && targetSet.size > 0) {
+                setQueryResult((prev) => ({
+                    ...prev,
+                    items: prev.items.map((it) => {
+                        if (!targetSet.has(it.filePath)) return it
+                        const next = add
+                            ? it.tags.some((t) => t.toLowerCase() === trimmed.toLowerCase())
+                                ? it.tags
+                                : [...it.tags, trimmed]
+                            : it.tags.filter((t) => t.toLowerCase() !== trimmed.toLowerCase())
+                        return { ...it, tags: next }
+                    }),
+                }))
+            }
             try {
                 const res = await invoke<{
                     appState: AppState

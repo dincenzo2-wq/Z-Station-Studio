@@ -1492,8 +1492,50 @@ namespace ZStationStudio.Services
             }
         }
 
+        private readonly object _debounceSaveLock = new();
+        private CancellationTokenSource? _debounceSaveCts;
+
+        /// <summary>
+        /// Coalesces rapid tag/setting edits into a single background JSON + Dropbox write
+        /// so the UI responds instantaneously without Dropbox file-lock contention.
+        /// </summary>
+        public void ScheduleSaveSettings(int delayMs = 800)
+        {
+            CancellationToken token;
+            lock (_debounceSaveLock)
+            {
+                _debounceSaveCts?.Cancel();
+                _debounceSaveCts?.Dispose();
+                _debounceSaveCts = new CancellationTokenSource();
+                token = _debounceSaveCts.Token;
+            }
+
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await Task.Delay(delayMs, token).ConfigureAwait(false);
+                    if (!token.IsCancellationRequested)
+                    {
+                        await SaveSettingsAsync().ConfigureAwait(false);
+                    }
+                }
+                catch (OperationCanceledException) { }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Debounced save error: {ex.Message}");
+                }
+            }, token);
+        }
+
         public void SaveSettingsNow()
         {
+            lock (_debounceSaveLock)
+            {
+                _debounceSaveCts?.Cancel();
+                _debounceSaveCts?.Dispose();
+                _debounceSaveCts = null;
+            }
             RebuildFastTagIndex();
             LastLocalSaveUtc = DateTime.UtcNow;
 

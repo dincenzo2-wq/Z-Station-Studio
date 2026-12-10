@@ -1,7 +1,7 @@
 {
-  "Version": "3.2.7",
-  "PublishedAt": "2026-12-10 15:15",
-  "ReleaseNotes": "• Tinh gọn toàn bộ quy trình Relink theo phong cách DaVinci Resolve: chỉ 1 nút 'Relink thư mục...' (hoặc 'Relink từ thư mục...') để tự quét và khớp cả Bin đơn lẫn Bin con bên trong.\n• Gộp bảng Relink thành 1 danh sách duy nhất gọn gàng (bỏ chia 2 tab phức tạp).",
+  "Version": "3.2.8",
+  "PublishedAt": "2026-12-10 15:35",
+  "ReleaseNotes": "• Tăng tốc gắn Tag tức thì (0ms trên giao diện): cập nhật Optimistic UI + gom nhóm ghi file JSON/Dropbox chạy nền sau 800ms (ScheduleSaveSettings) thay vì ghi đè đồng bộ sau mỗi lần click.\n• Tối ưu tra cứu đường dẫn O(1) khi gắn Tag hàng loạt.",
   "PackageUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/Z-Station_Studio_Update.zip",
   "ManifestUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/version.json",
   "PackageSizeBytes": 0,

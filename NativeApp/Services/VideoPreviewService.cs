@@ -105,16 +105,23 @@ namespace ZStationStudio.Services
             return null;
         }
 
+        public static bool IsCloudPlaceholderAttributes(FileAttributes attr)
+        {
+            // FILE_ATTRIBUTE_OFFLINE = 0x1000, FILE_ATTRIBUTE_RECALL_ON_OPEN = 0x00040000,
+            // FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS = 0x00400000
+            // Note: Do NOT include FILE_ATTRIBUTE_UNPINNED (0x00100000) because already-downloaded
+            // ("Available on this device") Dropbox/OneDrive files retain UNPINNED even when hydrated locally.
+            const int CloudDehydratedMask = 0x1000 | 0x00040000 | 0x00400000;
+            return (((int)attr) & CloudDehydratedMask) != 0;
+        }
+
         public static bool IsCloudPlaceholder(string filePath)
         {
             try
             {
-                if (!File.Exists(filePath)) return false;
+                if (string.IsNullOrWhiteSpace(filePath)) return false;
                 var attr = File.GetAttributes(filePath);
-                // FILE_ATTRIBUTE_OFFLINE = 0x1000, FILE_ATTRIBUTE_RECALL_ON_OPEN = 0x00040000,
-                // FILE_ATTRIBUTE_UNPINNED = 0x00100000, FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS = 0x00400000
-                const int CloudMask = 0x1000 | 0x00040000 | 0x00100000 | 0x00400000;
-                return (((int)attr) & CloudMask) != 0;
+                return IsCloudPlaceholderAttributes(attr);
             }
             catch
             {
@@ -270,13 +277,7 @@ namespace ZStationStudio.Services
 
                     if (isCloud && !allowCloudHydrate)
                     {
-                        // Try Windows Shell cached thumbnail (does not hydrate Dropbox file when INCACHEONLY is used)
-                        var shellBmp = TryGetShellThumbnail(item.FilePath, inCacheOnly: true);
-                        if (shellBmp != null)
-                        {
-                            _memoryThumbs[key] = shellBmp;
-                            Application.Current?.Dispatcher.InvokeAsync(() => item.ThumbnailSource = shellBmp);
-                        }
+                        // Strictly keep file on cloud without touching Shell handlers or file data
                         return;
                     }
 
@@ -521,7 +522,7 @@ namespace ZStationStudio.Services
             }
         }
 
-        private static async Task HydrateCloudFileAsync(string filePath)
+        public static async Task HydrateCloudFileAsync(string filePath)
         {
             await Task.Run(() =>
             {

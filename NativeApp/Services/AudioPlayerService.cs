@@ -113,7 +113,7 @@ namespace ZStationStudio.Services
             }
         }
 
-        public async Task LoadFileAsync(string filePath, bool autoPlay = false, double fallbackDuration = 0)
+        public async Task LoadFileAsync(string filePath, bool autoPlay = false, double fallbackDuration = 0, bool allowCloudHydrate = false)
         {
             if (!File.Exists(filePath)) return;
 
@@ -127,7 +127,7 @@ namespace ZStationStudio.Services
             OutPosition = 0;
 
             bool isVideo = DataManager.VideoExtensions.Contains(Path.GetExtension(filePath));
-            bool isCloudPlaceholder = isVideo && VideoPreviewService.IsCloudPlaceholder(filePath);
+            bool isCloudPlaceholder = !allowCloudHydrate && isVideo && VideoPreviewService.IsCloudPlaceholder(filePath);
 
             try
             {

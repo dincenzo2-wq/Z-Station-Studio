@@ -48,10 +48,10 @@ function ThumbnailCard({
     const thumbHeight = Math.round((cardWidth * 9) / 16)
 
     useEffect(() => {
-        if (item.mediaType !== 'audio' && !item.hasThumb) {
+        if (item.mediaType !== 'audio' && !item.hasThumb && !item.isCloudOnly) {
             onRequestThumb(item.filePath)
         }
-    }, [item.filePath, item.mediaType, item.hasThumb, onRequestThumb])
+    }, [item.filePath, item.mediaType, item.hasThumb, item.isCloudOnly, onRequestThumb])
 
     const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
         if (e.button !== 0) return

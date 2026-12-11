@@ -332,7 +332,7 @@ namespace ZStationStudio.Services
             return Path.Combine(DataDir, "TagBackups");
         }
 
-        public static SfxItem CreateSfxItemFast(string path, List<string> tags, double duration = 0, long knownSize = 0, string? relativePath = null, DateTime? knownCreatedDate = null)
+        public static SfxItem CreateSfxItemFast(string path, List<string> tags, double duration = 0, long knownSize = 0, string? relativePath = null, DateTime? knownCreatedDate = null, bool? knownIsCloudOnly = null)
         {
             string fn = Path.GetFileName(path);
             string folderName = Path.GetFileName(Path.GetDirectoryName(path) ?? "") ?? "";
@@ -347,7 +347,7 @@ namespace ZStationStudio.Services
             DateTime createdDate = (knownCreatedDate.HasValue && knownCreatedDate.Value != DateTime.MinValue && knownCreatedDate.Value.Year > 1980)
                 ? knownCreatedDate.Value
                 : DateTime.MinValue;
-            bool isCloud = false;
+            bool isCloud = knownIsCloudOnly ?? false;
 
             // Only touch the disk if knownSize <= 0 or createdDate is not determined
             if (size <= 0 || createdDate == DateTime.MinValue)
@@ -364,14 +364,13 @@ namespace ZStationStudio.Services
                             createdDate = fi.CreationTime;
                             if (createdDate.Year < 1980) createdDate = fi.LastWriteTime;
                         }
+                        if (!knownIsCloudOnly.HasValue)
+                        {
+                            isCloud = VideoPreviewService.IsCloudPlaceholderAttributes(fi.Attributes);
+                        }
                     }
                 }
                 catch { }
-
-                if (isVid && size <= 0)
-                {
-                    isCloud = VideoPreviewService.IsCloudPlaceholder(path);
-                }
             }
 
             var item = new SfxItem
@@ -536,15 +535,32 @@ namespace ZStationStudio.Services
                     .ToList();
 
                 var deadPathBag = new System.Collections.Concurrent.ConcurrentBag<string>();
+                var cloudPathBag = new System.Collections.Concurrent.ConcurrentBag<string>();
                 Parallel.ForEach(allVfPaths, new ParallelOptions { MaxDegreeOfParallelism = 32 }, fPath =>
                 {
                     try
                     {
                         string? root = Path.GetPathRoot(fPath);
-                        // If drive is accessible, check if file exists on disk
+                        // If drive is accessible, check if file exists on disk & detect cloud placeholder in one call
                         if (!string.IsNullOrEmpty(root) && Directory.Exists(root))
                         {
-                            if (!File.Exists(fPath))
+                            try
+                            {
+                                var attrs = File.GetAttributes(fPath);
+                                if ((attrs & FileAttributes.Directory) != 0)
+                                {
+                                    deadPathBag.Add(fPath);
+                                }
+                                else if (VideoPreviewService.IsCloudPlaceholderAttributes(attrs))
+                                {
+                                    cloudPathBag.Add(fPath);
+                                }
+                            }
+                            catch (FileNotFoundException)
+                            {
+                                deadPathBag.Add(fPath);
+                            }
+                            catch (DirectoryNotFoundException)
                             {
                                 deadPathBag.Add(fPath);
                             }
@@ -554,6 +570,7 @@ namespace ZStationStudio.Services
                 });
 
                 var deadPathSet = new HashSet<string>(deadPathBag, StringComparer.OrdinalIgnoreCase);
+                var cloudPathSet = new HashSet<string>(cloudPathBag, StringComparer.OrdinalIgnoreCase);
                 bool hasPrunedDeadFiles = false;
 
                 foreach (var vf in Settings.VirtualFolders)
@@ -576,10 +593,11 @@ namespace ZStationStudio.Services
                         {
                             try
                             {
+                                bool isCloud = cloudPathSet.Contains(fPath);
                                 if (cachedMeta.TryGetValue(norm, out var meta) && meta.Size > 0)
                                 {
                                     var tags = GetTagsForFile(fPath, Path.GetFileName(fPath));
-                                    var item = CreateSfxItemFast(fPath, tags, meta.Duration, meta.Size, meta.RelPath, meta.CreatedDate);
+                                    var item = CreateSfxItemFast(fPath, tags, meta.Duration, meta.Size, meta.RelPath, meta.CreatedDate, isCloud);
                                     items.Add(item);
                                     itemsMap[norm] = item;
                                 }
@@ -589,7 +607,7 @@ namespace ZStationStudio.Services
                                     double dur = cachedMeta.TryGetValue(norm, out var m2) ? m2.Duration : 0;
                                     string? rel = cachedMeta.TryGetValue(norm, out var m3) ? m3.RelPath : null;
                                     DateTime? cDate = cachedMeta.TryGetValue(norm, out var m4) ? m4.CreatedDate : null;
-                                    var item = CreateSfxItemFast(fPath, tags, dur, 0, rel, cDate);
+                                    var item = CreateSfxItemFast(fPath, tags, dur, 0, rel, cDate, isCloud);
                                     items.Add(item);
                                     itemsMap[norm] = item;
                                 }
@@ -2175,9 +2193,8 @@ namespace ZStationStudio.Services
                         try
                         {
                             var fi = new FileInfo(path);
-                            bool isVid = IsVideoFile(ext);
                             bool isAud = IsAudioFile(ext);
-                            bool isCloud = VideoPreviewService.IsCloudPlaceholder(path);
+                            bool isCloud = VideoPreviewService.IsCloudPlaceholderAttributes(fi.Attributes);
                             double dur = 0;
 
                             if (isAud && !isCloud)
@@ -2191,7 +2208,7 @@ namespace ZStationStudio.Services
                             }
 
                             var tags = GetTagsForFile(path, fi.Name);
-                            item = CreateSfxItemFast(path, tags, dur, fi.Length, null, fi.CreationTime);
+                            item = CreateSfxItemFast(path, tags, dur, fi.Length, null, fi.CreationTime, knownIsCloudOnly: isCloud);
 
                             allFiles.Add(item);
                             addedItems.Add(item);

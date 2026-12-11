@@ -306,8 +306,11 @@ export default function App() {
                     inSec: 0,
                     outSec: 0,
                 })
-                if (!item.hasThumb) {
-                    void invoke('media:requestThumb', { filePath: item.filePath })
+                if (!item.hasThumb || item.isCloudOnly) {
+                    void invoke('media:requestThumb', {
+                        filePath: item.filePath,
+                        allowCloudHydrate: true,
+                    })
                 }
             }
         },
@@ -345,8 +348,11 @@ export default function App() {
         (item: MediaItem) => {
             if (item.mediaType !== 'audio') {
                 setPreviewItem(item)
-                if (!item.hasThumb) {
-                    void invoke('media:requestThumb', { filePath: item.filePath })
+                if (!item.hasThumb || item.isCloudOnly) {
+                    void invoke('media:requestThumb', {
+                        filePath: item.filePath,
+                        allowCloudHydrate: true,
+                    })
                 }
                 return
             }

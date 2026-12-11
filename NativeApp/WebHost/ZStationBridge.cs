@@ -181,8 +181,9 @@ namespace ZStationStudio.WebHost
                 var uri = new Uri(e.Request.Uri);
                 string route = uri.AbsolutePath.Trim('/').ToLowerInvariant();
                 string? rawPath = ExtractQueryParam(uri.Query, "p");
+                var knownItem = string.IsNullOrWhiteSpace(rawPath) ? null : FindKnownItem(rawPath);
 
-                if (string.IsNullOrWhiteSpace(rawPath) || FindKnownItem(rawPath) == null)
+                if (string.IsNullOrWhiteSpace(rawPath) || knownItem == null)
                 {
                     e.Response = CreateNotFoundResponse();
                     return;
@@ -191,6 +192,7 @@ namespace ZStationStudio.WebHost
                 string? resolvedPath = null;
                 string contentType = "image/jpeg";
                 bool isVideoStream = false;
+                bool allowHydrate = string.Equals(ExtractQueryParam(uri.Query, "hydrate"), "1", StringComparison.Ordinal);
 
                 switch (route)
                 {
@@ -203,6 +205,12 @@ namespace ZStationStudio.WebHost
                         contentType = "image/jpeg";
                         break;
                     case "file":
+                        // Defense-in-depth: never open/hydrate a cloud-only file unless explicitly requested
+                        if (!allowHydrate && VideoPreviewService.IsCloudPlaceholder(rawPath))
+                        {
+                            e.Response = CreateNotFoundResponse();
+                            return;
+                        }
                         string ext = Path.GetExtension(rawPath);
                         if (WebImageExtensions.Contains(ext))
                         {
@@ -260,6 +268,12 @@ namespace ZStationStudio.WebHost
                             chunkLen = readTotal;
                         }
 
+                        if (knownItem.IsCloudOnly && !VideoPreviewService.IsCloudPlaceholder(knownItem.FilePath))
+                        {
+                            knownItem.IsCloudOnly = false;
+                            PushEvent("media:cloudStatus", new { filePath = knownItem.FilePath, isCloudOnly = false });
+                        }
+
                         var msRange = new MemoryStream(buf, 0, (int)chunkLen, writable: false);
                         e.Response = _webView.Environment.CreateWebResourceResponse(
                             msRange,
@@ -270,6 +284,11 @@ namespace ZStationStudio.WebHost
                     }
 
                     var fsFull = new FileStream(resolvedPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                    if (knownItem.IsCloudOnly && !VideoPreviewService.IsCloudPlaceholder(knownItem.FilePath))
+                    {
+                        knownItem.IsCloudOnly = false;
+                        PushEvent("media:cloudStatus", new { filePath = knownItem.FilePath, isCloudOnly = false });
+                    }
                     e.Response = _webView.Environment.CreateWebResourceResponse(
                         fsFull,
                         200,
@@ -279,6 +298,11 @@ namespace ZStationStudio.WebHost
                 }
 
                 byte[] bytes = File.ReadAllBytes(resolvedPath);
+                if (route == "file" && knownItem.IsCloudOnly && !VideoPreviewService.IsCloudPlaceholder(knownItem.FilePath))
+                {
+                    knownItem.IsCloudOnly = false;
+                    PushEvent("media:cloudStatus", new { filePath = knownItem.FilePath, isCloudOnly = false });
+                }
                 var ms = new MemoryStream(bytes, writable: false);
                 e.Response = _webView.Environment.CreateWebResourceResponse(
                     ms,
@@ -663,10 +687,11 @@ namespace ZStationStudio.WebHost
                 case "media:requestThumb":
                 {
                     string? filePath = GetStringParam(paramsEl, "filePath");
+                    bool allowCloudHydrate = GetBoolParam(paramsEl, "allowCloudHydrate");
                     var item = FindKnownItem(filePath);
                     if (item != null)
                     {
-                        _ = GenerateThumbAndNotifyAsync(item);
+                        _ = GenerateThumbAndNotifyAsync(item, allowCloudHydrate);
                     }
                     return new { ok = true };
                 }
@@ -674,10 +699,11 @@ namespace ZStationStudio.WebHost
                 case "media:requestStrip":
                 {
                     string? filePath = GetStringParam(paramsEl, "filePath");
+                    bool allowCloudHydrate = GetBoolParam(paramsEl, "allowCloudHydrate");
                     var item = FindKnownItem(filePath);
                     if (item != null)
                     {
-                        _ = GenerateStripAndNotifyAsync(item);
+                        _ = GenerateStripAndNotifyAsync(item, allowCloudHydrate);
                     }
                     return new { ok = true };
                 }
@@ -700,15 +726,37 @@ namespace ZStationStudio.WebHost
                     string filePath = GetStringParam(paramsEl, "filePath") ?? string.Empty;
                     bool autoPlay = GetBoolParam(paramsEl, "autoPlay");
                     var item = FindKnownItem(filePath);
+                    bool wasCloud = (item?.IsCloudOnly ?? false) || VideoPreviewService.IsCloudPlaceholder(filePath);
 
                     _audioPlayer.InPosition = 0;
                     _audioPlayer.OutPosition = 0;
 
-                    await _audioPlayer.LoadFileAsync(filePath, autoPlay, item?.Duration ?? 0).ConfigureAwait(false);
-                    if (item != null && item.IsCloudOnly && !VideoPreviewService.IsCloudPlaceholder(item.FilePath))
+                    if (wasCloud && File.Exists(filePath))
                     {
-                        item.IsCloudOnly = false;
-                        PushEvent("media:cloudStatus", new { filePath = item.FilePath, isCloudOnly = false });
+                        await VideoPreviewService.HydrateCloudFileAsync(filePath).ConfigureAwait(false);
+                    }
+
+                    await _audioPlayer.LoadFileAsync(filePath, autoPlay, item?.Duration ?? 0, allowCloudHydrate: true).ConfigureAwait(false);
+
+                    if (item != null)
+                    {
+                        if (item.Duration <= 0 && _audioPlayer.TotalDuration > 0)
+                        {
+                            item.Duration = _audioPlayer.TotalDuration;
+                        }
+
+                        bool isNowCloud = VideoPreviewService.IsCloudPlaceholder(item.FilePath);
+                        if (item.IsCloudOnly != isNowCloud)
+                        {
+                            item.IsCloudOnly = isNowCloud;
+                            PushEvent("media:cloudStatus", new { filePath = item.FilePath, isCloudOnly = isNowCloud });
+                        }
+
+                        if (wasCloud && item.IsVideo && !isNowCloud)
+                        {
+                            _ = GenerateThumbAndNotifyAsync(item, allowCloudHydrate: true);
+                            _ = GenerateStripAndNotifyAsync(item, allowCloudHydrate: true);
+                        }
                     }
                     return BuildPlayerStateDto(item);
                 }
@@ -2120,12 +2168,20 @@ namespace ZStationStudio.WebHost
             }
         }
 
-        private async Task GenerateThumbAndNotifyAsync(SfxItem item)
+        private async Task GenerateThumbAndNotifyAsync(SfxItem item, bool allowCloudHydrate = false)
         {
             try
             {
-                await _videoPreview.EnsureThumbnailAsync(item, allowCloudHydrate: false).ConfigureAwait(false);
+                bool wasCloud = item.IsCloudOnly;
+                await _videoPreview.EnsureThumbnailAsync(item, allowCloudHydrate).ConfigureAwait(false);
                 if (_disposed) return;
+
+                bool isNowCloud = VideoPreviewService.IsCloudPlaceholder(item.FilePath);
+                if (item.IsCloudOnly != isNowCloud || wasCloud != isNowCloud)
+                {
+                    item.IsCloudOnly = isNowCloud;
+                    PushEvent("media:cloudStatus", new { filePath = item.FilePath, isCloudOnly = isNowCloud });
+                }
 
                 await _window.Dispatcher.InvokeAsync(() =>
                 {
@@ -2137,7 +2193,7 @@ namespace ZStationStudio.WebHost
                     {
                         thumbUrl = BuildMediaUrl("thumb", item.FilePath, v);
                     }
-                    else if (item.IsImage && WebImageExtensions.Contains(item.Extension) && File.Exists(item.FilePath))
+                    else if (!isNowCloud && item.IsImage && WebImageExtensions.Contains(item.Extension) && File.Exists(item.FilePath))
                     {
                         thumbUrl = BuildMediaUrl("file", item.FilePath, v);
                     }
@@ -2160,11 +2216,11 @@ namespace ZStationStudio.WebHost
             }
         }
 
-        private async Task GenerateStripAndNotifyAsync(SfxItem item)
+        private async Task GenerateStripAndNotifyAsync(SfxItem item, bool allowCloudHydrate = false)
         {
             try
             {
-                await _videoPreview.EnsureScrubStripAsync(item, allowCloudHydrate: false).ConfigureAwait(false);
+                await _videoPreview.EnsureScrubStripAsync(item, allowCloudHydrate).ConfigureAwait(false);
                 if (_disposed) return;
 
                 string stripPath = _videoPreview.GetScrubStripFilePath(item.FilePath);
@@ -2481,12 +2537,12 @@ namespace ZStationStudio.WebHost
                     }
                     if (WebVideoExtensions.Contains(Path.GetExtension(item.FilePath)))
                     {
-                        previewUrl = BuildMediaUrl("file", item.FilePath);
+                        previewUrl = BuildMediaUrl("file", item.FilePath, allowHydrate: true);
                     }
                 }
                 else if (item.IsImage && WebImageExtensions.Contains(Path.GetExtension(item.FilePath)))
                 {
-                    previewUrl = BuildMediaUrl("file", item.FilePath);
+                    previewUrl = BuildMediaUrl("file", item.FilePath, allowHydrate: true);
                 }
             }
 
@@ -2917,9 +2973,10 @@ namespace ZStationStudio.WebHost
             return null;
         }
 
-        private static string BuildMediaUrl(string kind, string filePath, long? cacheBust = null)
+        private static string BuildMediaUrl(string kind, string filePath, long? cacheBust = null, bool allowHydrate = false)
         {
             string url = $"{MediaHostPrefix}{kind}?p={Uri.EscapeDataString(filePath)}";
+            if (allowHydrate) url += "&hydrate=1";
             return cacheBust.HasValue ? $"{url}&v={cacheBust.Value}" : url;
         }
 

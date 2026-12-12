@@ -1653,10 +1653,11 @@ namespace ZStationStudio.WebHost
                     bool clearVideo = GetBoolParam(paramsEl, "clearVideo");
                     bool clearIndex = GetBoolParam(paramsEl, "clearIndex");
                     await _dataManager.ClearCacheAsync(clearWaveform, clearVideo, clearIndex).ConfigureAwait(false);
+                    var nextStats = BuildCacheStatsDto();
                     return new
                     {
                         appState = BuildAppState(),
-                        stats = BuildCacheStatsDto()
+                        stats = nextStats
                     };
                 }
 
@@ -2346,8 +2347,14 @@ namespace ZStationStudio.WebHost
                     try
                     {
                         var stats = _dataManager.GetCacheStats(itemCount);
-                        _cachedCacheSizeText = FormatCacheBytes(stats.TotalBytes);
+                        string nextText = FormatCacheBytes(stats.TotalBytes);
+                        bool changed = !string.Equals(_cachedCacheSizeText, nextText, StringComparison.Ordinal);
+                        _cachedCacheSizeText = nextText;
                         _cacheSizeLastUtc = DateTime.UtcNow;
+                        if (changed)
+                        {
+                            PushEvent("cache:sizeUpdated", new { cacheSizeText = nextText });
+                        }
                     }
                     catch { }
                     finally
@@ -2580,6 +2587,10 @@ namespace ZStationStudio.WebHost
                 count = _allFiles.Count;
             }
             var stats = _dataManager.GetCacheStats(count);
+            string totalText = FormatCacheBytes(stats.TotalBytes);
+            _cachedCacheSizeText = totalText;
+            _cacheSizeLastUtc = DateTime.UtcNow;
+            PushEvent("cache:sizeUpdated", new { cacheSizeText = totalText });
             return new CacheStatsDto
             {
                 ActiveCacheDirectory = stats.ActiveCacheDirectory,
@@ -2594,7 +2605,7 @@ namespace ZStationStudio.WebHost
                 IndexBytes = stats.IndexBytes,
                 IndexSizeText = FormatCacheBytes(stats.IndexBytes),
                 TotalBytes = stats.TotalBytes,
-                TotalSizeText = FormatCacheBytes(stats.TotalBytes)
+                TotalSizeText = totalText
             };
         }
 

@@ -1,7 +1,7 @@
 {
-  "Version": "3.3.5",
-  "PublishedAt": "2026-12-10 17:40",
-  "ReleaseNotes": "• Khắc phục tận gốc lỗi lag/Not Responding khi gắn Tag (kể cả khi đã Pause Dropbox): loại bỏ hoàn toàn 2 thao tác quét ổ đĩa đồng bộ trong BuildAppState() (GetCacheStats quét toàn bộ cache và Directory.Exists trên hàng trăm Bin ổ Cloud), chuyển sang cache RAM 60s + cập nhật nền không chặn UI.\n• Gắn Tag nay phản hồi tức thì (< 1ms).",
+  "Version": "3.3.7",
+  "PublishedAt": "2026-12-12 06:25",
+  "ReleaseNotes": "• Sửa lỗi nhãn dung lượng 'Quản lý Cache' trên Sidebar bị đứng ở '0 KB': tự động đẩy sự kiện cache:sizeUpdated để đồng bộ dung lượng thật tức thì sau khi quét nền hoặc dọn/đổi thư mục Cache.\n• Tăng độ sáng chữ đường dẫn thư mục Cache và nhãn phụ trong hộp thoại Quản lý Bộ nhớ đệm.",
   "PackageUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/Z-Station_Studio_Update.zip",
   "ManifestUrl": "https://github.com/dincenzo2-wq/Z-Station-Studio/releases/latest/download/version.json",
   "PackageSizeBytes": 0,

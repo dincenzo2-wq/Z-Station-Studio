@@ -252,6 +252,11 @@ export default function App() {
                     ),
                 }))
             }),
+            onBridgeEvent<{ cacheSizeText: string }>('cache:sizeUpdated', (p) => {
+                if (p?.cacheSizeText) {
+                    setAppState((prev) => ({ ...prev, cacheSizeText: p.cacheSizeText }))
+                }
+            }),
             onBridgeEvent<{ filePath: string; stripUrl: string }>('media:stripReady', (p) => {
                 setQueryResult((prev) => ({
                     ...prev,

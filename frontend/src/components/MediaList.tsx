@@ -300,6 +300,14 @@ export function MediaList({
                                             <span className="text-small font-medium truncate">
                                                 {item.fileName}
                                             </span>
+                                            {item.musicalKeyLabel && (
+                                                <span
+                                                    title={`Gam: ${item.musicalKeyLabel}`}
+                                                    className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-[#1ed760]/12 border border-[#1ed760]/30 text-[10px] font-bold text-[#1ed760] shrink-0 tabular-nums"
+                                                >
+                                                    {item.musicalKeyLabel}
+                                                </span>
+                                            )}
                                             {item.isCloudOnly && (
                                                 <span
                                                     title="File đang trên Cloud — bấm để tự động tải về và phát"

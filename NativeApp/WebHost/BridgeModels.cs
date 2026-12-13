@@ -52,6 +52,9 @@ namespace ZStationStudio.WebHost
         public string MediaType { get; set; } = "audio";
         public string ResolutionBadge { get; set; } = string.Empty;
         public bool IsCloudOnly { get; set; }
+        public int MusicalKeyRoot { get; set; } = -1;
+        public string MusicalKeyMode { get; set; } = string.Empty;
+        public string MusicalKeyLabel { get; set; } = string.Empty;
         public List<string> Tags { get; set; } = new();
         public string? ThumbUrl { get; set; }
         public string? StripUrl { get; set; }
@@ -113,6 +116,9 @@ namespace ZStationStudio.WebHost
         public bool UntaggedOnly { get; set; }
         public bool TagLogicAnd { get; set; } = true;
         public string MediaType { get; set; } = "all";
+        public int? KeyRoot { get; set; }
+        public string? KeyMode { get; set; }
+        public bool IncludeRelativeKey { get; set; }
         public string SortBy { get; set; } = "name";
         public bool SortDesc { get; set; }
     }
@@ -124,6 +130,9 @@ namespace ZStationStudio.WebHost
         public int TotalCount { get; set; }
         public int FilteredCount { get; set; }
         public int UntaggedCount { get; set; }
+        public int[] KeyCounts { get; set; } = new int[12];
+        public int DetectedKeyCount { get; set; }
+        public int UnanalyzedLocalAudioCount { get; set; }
         public List<BreadcrumbSegmentDto> Breadcrumb { get; set; } = new();
     }
 

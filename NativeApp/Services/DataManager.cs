@@ -373,6 +373,9 @@ namespace ZStationStudio.Services
                 catch { }
             }
 
+            bool isAudio = !isVid && !isImg && !isDsg;
+            var parsedKey = isAudio ? MusicalKeyService.TryParseFromPath(path) : MusicalKeyInfo.None;
+
             var item = new SfxItem
             {
                 FilePath = path,
@@ -389,6 +392,8 @@ namespace ZStationStudio.Services
                 IsImage = isImg,
                 IsDesign = isDsg,
                 IsCloudOnly = isCloud,
+                MusicalKeyRoot = parsedKey.Root,
+                MusicalKeyMode = parsedKey.Mode,
                 Tags = tags
             };
             item.SearchNormalized = SearchNormalizer.Normalize($"{item.FileName} {item.FolderName} {item.TagsDisplay}");

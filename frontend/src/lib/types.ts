@@ -1,5 +1,7 @@
 export type MediaType = 'all' | 'audio' | 'video' | 'image' | 'design'
 
+export type KeyMode = 'all' | 'major' | 'minor'
+
 export type SortField = 'name' | 'folder' | 'created' | 'duration' | 'format' | 'size'
 
 export type BinDropPosition = 'before' | 'inside' | 'after'
@@ -20,6 +22,9 @@ export interface MediaItem {
     mediaType: Exclude<MediaType, 'all'>
     resolutionBadge: string
     isCloudOnly: boolean
+    musicalKeyRoot?: number
+    musicalKeyMode?: string
+    musicalKeyLabel?: string
     tags: string[]
     thumbUrl?: string
     stripUrl?: string
@@ -76,6 +81,9 @@ export interface QueryParams {
     untaggedOnly: boolean
     tagLogicAnd: boolean
     mediaType: MediaType
+    keyRoot?: number | null
+    keyMode?: KeyMode
+    includeRelativeKey?: boolean
     sortBy: SortField
     sortDesc: boolean
 }
@@ -86,6 +94,9 @@ export interface QueryResult {
     totalCount: number
     filteredCount: number
     untaggedCount: number
+    keyCounts?: number[]
+    detectedKeyCount?: number
+    unanalyzedLocalAudioCount?: number
     breadcrumb: BreadcrumbSegment[]
 }
 

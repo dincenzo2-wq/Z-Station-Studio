@@ -166,6 +166,11 @@ namespace ZStationStudio.Models
 
         public Visibility CloudBadgeVisibility => IsCloudOnly ? Visibility.Visible : Visibility.Collapsed;
 
+        // Musical Key (0..11 = C..B, -1 = unknown; mode = "" | "major" | "minor")
+        public int MusicalKeyRoot { get; set; } = -1;
+        public string MusicalKeyMode { get; set; } = string.Empty;
+        public string MusicalKeyLabel => ZStationStudio.Services.MusicalKeyService.FormatKeyLabel(MusicalKeyRoot, MusicalKeyMode);
+
         private string _resolutionBadge = string.Empty;
         public string ResolutionBadge
         {

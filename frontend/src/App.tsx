@@ -29,6 +29,11 @@ import { RelinkBinsModal } from './components/modals/RelinkBinsModal'
 import { ShortcutsModal } from './components/modals/ShortcutsModal'
 import { TagManagerModal } from './components/modals/TagManagerModal'
 import { UpdateModal } from './components/modals/UpdateModal'
+import {
+    formatSelectedKeyPill,
+    type KeyScanProgress,
+    PianoKeyFilter,
+} from './components/PianoKeyFilter'
 import { PlayerDock } from './components/PlayerDock'
 import { Sidebar } from './components/Sidebar'
 import { TagStrip } from './components/TagStrip'
@@ -39,6 +44,7 @@ import type {
     AppState,
     BinDropPosition,
     BinNode,
+    KeyMode,
     MediaItem,
     MediaType,
     PlayerState,
@@ -127,6 +133,11 @@ export default function App() {
     const [untaggedOnly, setUntaggedOnly] = useState(false)
     const [tagLogicAnd, setTagLogicAnd] = useState(true)
     const [mediaType, setMediaType] = useState<MediaType>('all')
+    const [pianoOpen, setPianoOpen] = useState(false)
+    const [keyRoot, setKeyRoot] = useState<number | null>(null)
+    const [keyMode, setKeyMode] = useState<KeyMode>('all')
+    const [includeRelativeKey, setIncludeRelativeKey] = useState(true)
+    const [keyScanProgress, setKeyScanProgress] = useState<KeyScanProgress | null>(null)
     const [sortBy, setSortBy] = useState<SortField>('name')
     const [sortDesc, setSortDesc] = useState(false)
 
@@ -145,6 +156,9 @@ export default function App() {
             untaggedOnly,
             tagLogicAnd,
             mediaType,
+            keyRoot,
+            keyMode,
+            includeRelativeKey,
             sortBy,
             sortDesc,
         }),
@@ -156,6 +170,9 @@ export default function App() {
             untaggedOnly,
             tagLogicAnd,
             mediaType,
+            keyRoot,
+            keyMode,
+            includeRelativeKey,
             sortBy,
             sortDesc,
         ]
@@ -279,6 +296,25 @@ export default function App() {
                     }))
                 }
             ),
+            onBridgeEvent<KeyScanProgress>('keys:progress', (p) => {
+                setKeyScanProgress(p)
+            }),
+            onBridgeEvent<{
+                processed: number
+                total: number
+                detected: number
+                cancelled: boolean
+            }>('keys:done', (res) => {
+                setKeyScanProgress(null)
+                void runQuery(currentQuery)
+                if (res.cancelled) {
+                    toastSuccess(`Đã dừng dò gam (${res.processed}/${res.total}, nhận diện +${res.detected})`)
+                } else if (res.total > 0) {
+                    toastSuccess(`Dò gam FFT xong: nhận diện được ${res.detected}/${res.total} file`)
+                } else {
+                    toastSuccess('Tất cả file trên máy trong thư mục này đã được kiểm tra gam')
+                }
+            }),
         ]
         return () => unsubs.forEach((fn) => fn())
     }, [currentQuery, runQuery])
@@ -1037,6 +1073,9 @@ export default function App() {
                         mediaType={mediaType}
                         isThumbnailMode={isThumbnailMode}
                         thumbSize={thumbSize}
+                        pianoOpen={pianoOpen}
+                        activeKeyLabel={formatSelectedKeyPill(keyRoot, keyMode)}
+                        onTogglePiano={() => setPianoOpen((v) => !v)}
                         onToggleAutoPreview={async (val) => {
                             setAppState((prev) => ({ ...prev, autoPreview: val }))
                             await invoke('app:setAutoPreview', { value: val })
@@ -1054,6 +1093,45 @@ export default function App() {
                         onChangeThumbSize={setThumbSize}
                         onChangeViewMode={setIsThumbnailMode}
                     />
+
+                    {pianoOpen && (
+                        <PianoKeyFilter
+                            keyRoot={keyRoot}
+                            keyMode={keyMode}
+                            includeRelativeKey={includeRelativeKey}
+                            keyCounts={queryResult.keyCounts ?? []}
+                            detectedKeyCount={queryResult.detectedKeyCount ?? 0}
+                            unanalyzedLocalAudioCount={queryResult.unanalyzedLocalAudioCount ?? 0}
+                            scanProgress={keyScanProgress}
+                            onChangeKeyRoot={(r) => {
+                                setKeyRoot(r)
+                                if (r !== null && mediaType !== 'all' && mediaType !== 'audio') {
+                                    setMediaType('audio')
+                                }
+                            }}
+                            onChangeKeyMode={(m) => {
+                                setKeyMode(m)
+                                if (m !== 'all' && mediaType !== 'all' && mediaType !== 'audio') {
+                                    setMediaType('audio')
+                                }
+                            }}
+                            onToggleRelativeKey={() => setIncludeRelativeKey((v) => !v)}
+                            onReset={() => {
+                                setKeyRoot(null)
+                                setKeyMode('all')
+                            }}
+                            onStartAnalyze={() => {
+                                void invoke('keys:analyzeScope', {
+                                    folderId: selectedBinId,
+                                    includeSubfolders,
+                                })
+                            }}
+                            onCancelAnalyze={() => {
+                                void invoke('keys:cancelAnalyze')
+                            }}
+                            onClose={() => setPianoOpen(false)}
+                        />
+                    )}
 
                     {isThumbnailMode && queryResult.items.length > 0 ? (
                         <div className="flex flex-col flex-1 min-h-0">

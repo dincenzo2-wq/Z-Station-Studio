@@ -38,8 +38,10 @@ namespace ZStationStudio.WebHost
         private readonly UpdateService _updateService = new();
         private readonly DownloaderConfigService _downloaderConfig = new();
         private readonly DownloadService _downloadService = new();
+        private readonly MusicalKeyService _keyService;
         private DownloaderApiServer? _downloaderApiServer;
         private CancellationTokenSource? _downloadCts;
+        private CancellationTokenSource? _keyAnalyzeCts;
 
         private readonly object _indexLock = new();
         private readonly SemaphoreSlim _initGate = new(1, 1);
@@ -61,6 +63,7 @@ namespace ZStationStudio.WebHost
         {
             _window = window;
             _webView = webView;
+            _keyService = new MusicalKeyService(_dataManager.DataDir);
 
             _audioPlayer.PositionChanged += OnAudioPositionChanged;
             _audioPlayer.PlaybackStopped += OnAudioPlaybackStopped;
@@ -156,6 +159,11 @@ namespace ZStationStudio.WebHost
                     ? DataManager.NormalizePath(item.FilePath)
                     : item.FilePathNorm;
                 item.FilePathNorm = norm;
+                if (item.IsAudio && item.MusicalKeyRoot < 0 && _keyService.TryGetCached(item.FilePath, out var cachedKey))
+                {
+                    item.MusicalKeyRoot = cachedKey.Root;
+                    item.MusicalKeyMode = cachedKey.Mode;
+                }
                 map[norm] = item;
             }
             _fileByNormPath = map;
@@ -705,6 +713,21 @@ namespace ZStationStudio.WebHost
                     {
                         _ = GenerateStripAndNotifyAsync(item, allowCloudHydrate);
                     }
+                    return new { ok = true };
+                }
+
+                case "keys:analyzeScope":
+                {
+                    await EnsureInitializedAsync().ConfigureAwait(false);
+                    string? folderId = GetStringParam(paramsEl, "folderId");
+                    bool includeSubfolders = GetBoolParam(paramsEl, "includeSubfolders");
+                    int started = StartKeyAnalysis(folderId, includeSubfolders);
+                    return new { started };
+                }
+
+                case "keys:cancelAnalyze":
+                {
+                    try { _keyAnalyzeCts?.Cancel(); } catch { }
                     return new { ok = true };
                 }
 
@@ -2388,10 +2411,15 @@ namespace ZStationStudio.WebHost
                 .ToList();
 
             string mediaTypeFilter = string.IsNullOrWhiteSpace(q.MediaType) ? "all" : q.MediaType.ToLowerInvariant();
+            string keyModeFilter = string.IsNullOrWhiteSpace(q.KeyMode) ? "all" : q.KeyMode.ToLowerInvariant();
+            bool hasKeyFilter = (q.KeyRoot.HasValue && q.KeyRoot.Value >= 0 && q.KeyRoot.Value < 12)
+                || keyModeFilter == "major"
+                || keyModeFilter == "minor";
             bool hasSearchOrTagFilter = queryTerms.Length > 0
                 || wantedNormTags.Count > 0
                 || q.UntaggedOnly
-                || mediaTypeFilter != "all";
+                || mediaTypeFilter != "all"
+                || hasKeyFilter;
 
             HashSet<string>? allowedFiles = null;
             var visibleSubfolders = new List<VirtualFolderNode>();
@@ -2442,7 +2470,7 @@ namespace ZStationStudio.WebHost
 
             int totalCount = scoped.Count;
 
-            var filtered = scoped.Where(item =>
+            var preKeyFiltered = scoped.Where(item =>
             {
                 if (q.UntaggedOnly && item.Tags.Count > 0) return false;
 
@@ -2478,7 +2506,81 @@ namespace ZStationStudio.WebHost
                 }
 
                 return true;
-            });
+            }).ToList();
+
+            var keyCounts = new int[12];
+            int detectedKeyCount = 0;
+            int unanalyzedLocalAudioCount = 0;
+            foreach (var item in preKeyFiltered)
+            {
+                if (!item.IsAudio) continue;
+                if (item.MusicalKeyRoot >= 0 && item.MusicalKeyRoot < 12)
+                {
+                    detectedKeyCount++;
+                    bool modeMatchesForCount = keyModeFilter == "all"
+                        || string.IsNullOrEmpty(item.MusicalKeyMode)
+                        || string.Equals(item.MusicalKeyMode, keyModeFilter, StringComparison.OrdinalIgnoreCase);
+                    if (modeMatchesForCount)
+                    {
+                        keyCounts[item.MusicalKeyRoot]++;
+                    }
+                }
+                else if (!item.IsCloudOnly && !_keyService.HasCacheEntry(item.FilePath))
+                {
+                    unanalyzedLocalAudioCount++;
+                }
+            }
+
+            IEnumerable<SfxItem> filtered = preKeyFiltered;
+            if (hasKeyFilter)
+            {
+                int wantedRoot = (q.KeyRoot.HasValue && q.KeyRoot.Value >= 0 && q.KeyRoot.Value < 12) ? q.KeyRoot.Value : -1;
+                filtered = preKeyFiltered.Where(item =>
+                {
+                    if (!item.IsAudio || item.MusicalKeyRoot < 0) return false;
+
+                    if (wantedRoot < 0)
+                    {
+                        return string.Equals(item.MusicalKeyMode, keyModeFilter, StringComparison.OrdinalIgnoreCase);
+                    }
+
+                    bool exactRoot = item.MusicalKeyRoot == wantedRoot;
+                    if (keyModeFilter == "all")
+                    {
+                        if (exactRoot) return true;
+                        if (q.IncludeRelativeKey)
+                        {
+                            int relMinor = (wantedRoot + 9) % 12;
+                            int relMajor = (wantedRoot + 3) % 12;
+                            return (item.MusicalKeyRoot == relMinor && string.Equals(item.MusicalKeyMode, "minor", StringComparison.OrdinalIgnoreCase))
+                                || (item.MusicalKeyRoot == relMajor && string.Equals(item.MusicalKeyMode, "major", StringComparison.OrdinalIgnoreCase));
+                        }
+                        return false;
+                    }
+
+                    bool itemModeMatches = string.IsNullOrEmpty(item.MusicalKeyMode)
+                        || string.Equals(item.MusicalKeyMode, keyModeFilter, StringComparison.OrdinalIgnoreCase);
+                    if (exactRoot && itemModeMatches) return true;
+
+                    if (q.IncludeRelativeKey)
+                    {
+                        if (keyModeFilter == "major")
+                        {
+                            int relMinor = (wantedRoot + 9) % 12;
+                            return item.MusicalKeyRoot == relMinor
+                                && string.Equals(item.MusicalKeyMode, "minor", StringComparison.OrdinalIgnoreCase);
+                        }
+                        if (keyModeFilter == "minor")
+                        {
+                            int relMajor = (wantedRoot + 3) % 12;
+                            return item.MusicalKeyRoot == relMajor
+                                && string.Equals(item.MusicalKeyMode, "major", StringComparison.OrdinalIgnoreCase);
+                        }
+                    }
+
+                    return false;
+                });
+            }
 
             IEnumerable<SfxItem> sorted = (q.SortBy ?? "name").ToLowerInvariant() switch
             {
@@ -2511,8 +2613,127 @@ namespace ZStationStudio.WebHost
                 TotalCount = totalCount,
                 FilteredCount = itemDtos.Count,
                 UntaggedCount = itemsSnapshot.Count(f => f.Tags.Count == 0),
+                KeyCounts = keyCounts,
+                DetectedKeyCount = detectedKeyCount,
+                UnanalyzedLocalAudioCount = unanalyzedLocalAudioCount,
                 Breadcrumb = breadcrumb
             };
+        }
+
+        private int StartKeyAnalysis(string? folderId, bool includeSubfolders)
+        {
+            try { _keyAnalyzeCts?.Cancel(); } catch { }
+            var cts = new CancellationTokenSource();
+            _keyAnalyzeCts = cts;
+
+            List<SfxItem> candidates;
+            lock (_indexLock)
+            {
+                HashSet<string>? allowedFiles = null;
+                if (!string.IsNullOrWhiteSpace(folderId))
+                {
+                    var pathNodes = new List<VirtualFolderNode>();
+                    var target = FindNodeWithPath(_rootFolders, folderId, pathNodes);
+                    if (target != null)
+                    {
+                        allowedFiles = includeSubfolders ? target.AllDescendantFiles : target.DirectFiles;
+                    }
+                }
+
+                candidates = _allFiles
+                    .Where(item =>
+                        item.IsAudio
+                        && item.MusicalKeyRoot < 0
+                        && !item.IsCloudOnly
+                        && !_keyService.HasCacheEntry(item.FilePath)
+                        && (allowedFiles == null || allowedFiles.Contains(item.FilePathNorm)))
+                    .ToList();
+            }
+
+            if (candidates.Count == 0)
+            {
+                PushEvent("keys:done", new { processed = 0, total = 0, detected = 0, cancelled = false });
+                return 0;
+            }
+
+            int total = candidates.Count;
+            _ = Task.Run(() =>
+            {
+                int processed = 0;
+                int detected = 0;
+                long lastPushMs = 0;
+                bool cancelled = false;
+
+                PushEvent("keys:progress", new { processed = 0, total, detected = 0, isRunning = true });
+
+                try
+                {
+                    var opts = new ParallelOptions
+                    {
+                        MaxDegreeOfParallelism = Math.Max(1, Math.Min(4, Environment.ProcessorCount / 2)),
+                        CancellationToken = cts.Token
+                    };
+
+                    Parallel.ForEach(candidates, opts, item =>
+                    {
+                        cts.Token.ThrowIfCancellationRequested();
+
+                        if (item.IsCloudOnly || VideoPreviewService.IsCloudPlaceholder(item.FilePath))
+                        {
+                            item.IsCloudOnly = true;
+                            Interlocked.Increment(ref processed);
+                            return;
+                        }
+
+                        var info = MusicalKeyService.AnalyzeLocalAudioFile(item.FilePath, cts.Token);
+                        _keyService.SetCached(item.FilePath, info, item.FileSize);
+
+                        if (info.IsValid)
+                        {
+                            item.MusicalKeyRoot = info.Root;
+                            item.MusicalKeyMode = info.Mode;
+                            Interlocked.Increment(ref detected);
+                        }
+
+                        int doneNow = Interlocked.Increment(ref processed);
+                        long nowMs = Environment.TickCount64;
+                        long prevMs = Interlocked.Read(ref lastPushMs);
+                        if (doneNow == total || nowMs - prevMs >= 200)
+                        {
+                            if (Interlocked.CompareExchange(ref lastPushMs, nowMs, prevMs) == prevMs || doneNow == total)
+                            {
+                                PushEvent("keys:progress", new
+                                {
+                                    processed = doneNow,
+                                    total,
+                                    detected = Volatile.Read(ref detected),
+                                    isRunning = true
+                                });
+                            }
+                        }
+                    });
+                }
+                catch (OperationCanceledException)
+                {
+                    cancelled = true;
+                }
+                finally
+                {
+                    _keyService.SaveCache();
+                    if (!_disposed)
+                    {
+                        PushEvent("keys:done", new
+                        {
+                            processed = Volatile.Read(ref processed),
+                            total,
+                            detected = Volatile.Read(ref detected),
+                            cancelled
+                        });
+                    }
+                }
+            }, cts.Token);
+
+            return total;
         }
 
         private MediaItemDto MapMediaItem(SfxItem item)
@@ -2570,6 +2791,9 @@ namespace ZStationStudio.WebHost
                 MediaType = mediaType,
                 ResolutionBadge = item.ResolutionBadge,
                 IsCloudOnly = item.IsCloudOnly,
+                MusicalKeyRoot = item.MusicalKeyRoot,
+                MusicalKeyMode = item.MusicalKeyMode,
+                MusicalKeyLabel = item.MusicalKeyLabel,
                 Tags = item.Tags.ToList(),
                 ThumbUrl = thumbUrl,
                 StripUrl = stripUrl,
@@ -3117,6 +3341,8 @@ namespace ZStationStudio.WebHost
 
             _downloadCts?.Cancel();
             _downloadCts?.Dispose();
+            _keyAnalyzeCts?.Cancel();
+            _keyAnalyzeCts?.Dispose();
             _downloadService.CancelCurrent();
             _downloaderApiServer?.Dispose();
 

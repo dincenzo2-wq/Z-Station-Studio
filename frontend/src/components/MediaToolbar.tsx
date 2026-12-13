@@ -7,7 +7,7 @@ import {
     Layout1 as Layout1Icon,
     Trash as TrashIcon,
 } from '@zappicon/react'
-import { List as ListIcon } from 'lucide-react'
+import { List as ListIcon, Piano as PianoIcon } from 'lucide-react'
 import type { MediaType } from '../lib/types'
 import { StatusDot } from './look/Status'
 import { TIP } from './look/tip'
@@ -29,6 +29,9 @@ export function MediaToolbar({
     mediaType,
     isThumbnailMode,
     thumbSize,
+    pianoOpen,
+    activeKeyLabel,
+    onTogglePiano,
     onToggleAutoPreview,
     onToggleSelectAll,
     onRefreshView,
@@ -46,6 +49,9 @@ export function MediaToolbar({
     mediaType: MediaType
     isThumbnailMode: boolean
     thumbSize: number
+    pianoOpen: boolean
+    activeKeyLabel: string | null
+    onTogglePiano: () => void
     onToggleAutoPreview: (val: boolean) => void
     onToggleSelectAll: () => void
     onRefreshView: () => void
@@ -158,6 +164,26 @@ export function MediaToolbar({
                         )
                     })}
                 </div>
+
+                {/* Piano Musical Key Filter Toggle */}
+                <Tooltip {...TIP} content="Lọc âm thanh theo Gam / Thang âm bằng bàn phím Piano">
+                    <Button
+                        size="sm"
+                        variant="flat"
+                        onPress={onTogglePiano}
+                        startContent={<PianoIcon className="size-3.5" />}
+                        className={cn(
+                            'h-7 min-w-0 px-3 text-xs font-semibold rounded-full border transition-colors',
+                            activeKeyLabel
+                                ? 'bg-[#1ed760] text-black border-[#1ed760] font-bold'
+                                : pianoOpen
+                                  ? 'bg-[#1ed760]/15 text-[#1ed760] border-[#1ed760]/40'
+                                  : 'bg-[#1f1f1f] text-[#b3b3b3] border-white/[0.06] hover:text-white'
+                        )}
+                    >
+                        {activeKeyLabel ? `Gam: ${activeKeyLabel}` : 'Lọc Gam'}
+                    </Button>
+                </Tooltip>
             </div>
 
             {/* Right: Thumbnail Size Slider + View Mode Switcher */}

@@ -79,13 +79,18 @@ namespace ZStationStudio.Services
         {
             try
             {
+                string studioTools = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "Z-Station_Studio", "Tools", exeName);
+                if (File.Exists(studioTools)) return studioTools;
+
+                string appLocal = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, exeName);
+                if (File.Exists(appLocal)) return appLocal;
+
                 string winGetLink = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "Microsoft", "WinGet", "Links", exeName);
                 if (File.Exists(winGetLink)) return winGetLink;
-
-                string appLocal = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, exeName);
-                if (File.Exists(appLocal)) return appLocal;
 
                 string? pathEnv = Environment.GetEnvironmentVariable("PATH");
                 if (!string.IsNullOrEmpty(pathEnv))
@@ -555,6 +560,10 @@ namespace ZStationStudio.Services
                         {
                             double seekSec = dur > 1.2 ? Math.Min(1.5, dur * 0.2) : 0.0;
                             await ExtractSingleThumbWithFfmpegAsync(item.FilePath, thumbPath, seekSec).ConfigureAwait(false);
+                            if (!File.Exists(thumbPath) && seekSec > 0.0)
+                            {
+                                await ExtractSingleThumbWithFfmpegAsync(item.FilePath, thumbPath, 0.0).ConfigureAwait(false);
+                            }
                         }
 
                         if (File.Exists(thumbPath))
@@ -568,11 +577,15 @@ namespace ZStationStudio.Services
                             }
                         }
 
-                        // Fallback to Windows Shell thumbnail
+                        // Fallback to Windows Shell thumbnail (and persist to thumbPath so WebView2 UI can serve it)
                         var fallbackBmp = TryGetShellThumbnail(item.FilePath, inCacheOnly: false);
                         if (fallbackBmp != null)
                         {
                             _memoryThumbs[key] = fallbackBmp;
+                            if (fallbackBmp is BitmapSource fbs)
+                            {
+                                SaveBitmapSourceAsJpeg(fbs, thumbPath);
+                            }
                             Application.Current?.Dispatcher.InvokeAsync(() => item.ThumbnailSource = fallbackBmp);
                         }
                     }

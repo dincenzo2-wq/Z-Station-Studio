@@ -790,10 +790,18 @@ namespace ZStationStudio.WebHost
                             PushEvent("media:cloudStatus", new { filePath = item.FilePath, isCloudOnly = isNowCloud });
                         }
 
-                        if (wasCloud && item.IsVideo && !isNowCloud)
+                        if (item.IsVideo && !isNowCloud)
                         {
-                            _ = GenerateThumbAndNotifyAsync(item, allowCloudHydrate: true);
-                            _ = GenerateStripAndNotifyAsync(item, allowCloudHydrate: true);
+                            bool missingThumb = !File.Exists(_videoPreview.GetThumbnailFilePath(item.FilePath));
+                            bool missingStrip = !File.Exists(_videoPreview.GetScrubStripFilePath(item.FilePath));
+                            if (wasCloud || missingThumb)
+                            {
+                                _ = GenerateThumbAndNotifyAsync(item, allowCloudHydrate: true);
+                            }
+                            if (wasCloud || missingStrip)
+                            {
+                                _ = GenerateStripAndNotifyAsync(item, allowCloudHydrate: true);
+                            }
                         }
                     }
                     return BuildPlayerStateDto(item);

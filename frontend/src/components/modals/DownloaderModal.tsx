@@ -65,7 +65,14 @@ function detectSourceHint(url: string): SourceOption {
     const u = url.toLowerCase()
     if (u.includes('spotify.com') || u.includes('spotify:')) return 'spotify'
     if (u.includes('youtube.com') || u.includes('youtu.be')) return 'youtube'
-    if (u.includes('artlist.io')) return 'artlist'
+    if (
+        u.includes('artlist.io') ||
+        u.includes('/content/music/') ||
+        u.includes('y29udgvudc9') ||
+        u.endsWith('.aac') ||
+        u.includes('.aac?')
+    )
+        return 'artlist'
     if (u.includes('musicbed.com')) return 'musicbed'
     return 'auto'
 }
@@ -86,6 +93,7 @@ export function DownloaderModal({
     const [artlistFormat, setArtlistFormat] = useState<'aac' | 'mp3'>('aac')
     const [isDownloading, setIsDownloading] = useState(false)
     const [isInstallingTools, setIsInstallingTools] = useState(false)
+    const [artlistLoggingIn, setArtlistLoggingIn] = useState(false)
     const [toolsProgress, setToolsProgress] = useState<{ percent: number; message: string } | null>(
         null
     )
@@ -568,30 +576,72 @@ export function DownloaderModal({
                                     )}
 
                                     {effectiveSource === 'artlist' && (
-                                        <div className="flex items-center gap-1 rounded-full bg-[#1f1f1f] p-0.5">
-                                            <button
-                                                type="button"
-                                                onClick={() => setArtlistFormat('aac')}
-                                                className={`rounded-full px-3 py-1 text-[11px] font-bold ${
-                                                    artlistFormat === 'aac'
-                                                        ? 'bg-[#1ed760] text-black'
-                                                        : 'text-[#b3b3b3]'
+                                        <>
+                                            <div className="flex items-center gap-1 rounded-full bg-[#1f1f1f] p-0.5">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setArtlistFormat('aac')}
+                                                    className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+                                                        artlistFormat === 'aac'
+                                                            ? 'bg-[#1ed760] text-black'
+                                                            : 'text-[#b3b3b3]'
+                                                    }`}
+                                                >
+                                                    Artlist AAC
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setArtlistFormat('mp3')}
+                                                    className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+                                                        artlistFormat === 'mp3'
+                                                            ? 'bg-[#1ed760] text-black'
+                                                            : 'text-[#b3b3b3]'
+                                                    }`}
+                                                >
+                                                    Artlist MP3
+                                                </button>
+                                            </div>
+                                            <Button
+                                                size="sm"
+                                                radius="full"
+                                                variant="flat"
+                                                isLoading={artlistLoggingIn}
+                                                onPress={async () => {
+                                                    setArtlistLoggingIn(true)
+                                                    try {
+                                                        const res = await invoke<{
+                                                            ok: boolean
+                                                            token?: string
+                                                            state?: DownloaderState
+                                                        }>('downloader:artlistLogin')
+                                                        if (res.ok && res.token) {
+                                                            setDraftArtlistToken(res.token)
+                                                            if (res.state) setState(res.state)
+                                                            appendLog(
+                                                                'Đã đăng nhập Artlist & tự động lưu Token mới thành công!',
+                                                                'success'
+                                                            )
+                                                        }
+                                                    } catch (err) {
+                                                        appendLog(
+                                                            `Lỗi đăng nhập Artlist: ${String(err)}`,
+                                                            'error'
+                                                        )
+                                                    } finally {
+                                                        setArtlistLoggingIn(false)
+                                                    }
+                                                }}
+                                                className={`h-7 px-3 text-[11px] font-semibold ${
+                                                    draftArtlistToken
+                                                        ? 'bg-[#1f1f1f] text-[#b3b3b3] hover:text-white border border-white/[0.08]'
+                                                        : 'bg-[#1ed760]/15 text-[#1ed760] border border-[#1ed760]/40 hover:bg-[#1ed760]/25'
                                                 }`}
                                             >
-                                                Artlist AAC
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => setArtlistFormat('mp3')}
-                                                className={`rounded-full px-3 py-1 text-[11px] font-bold ${
-                                                    artlistFormat === 'mp3'
-                                                        ? 'bg-[#1ed760] text-black'
-                                                        : 'text-[#b3b3b3]'
-                                                }`}
-                                            >
-                                                Artlist MP3
-                                            </button>
-                                        </div>
+                                                {draftArtlistToken
+                                                    ? 'Làm mới Token'
+                                                    : 'Đăng nhập Artlist'}
+                                            </Button>
+                                        </>
                                     )}
 
                                     <Switch
@@ -891,20 +941,60 @@ export function DownloaderModal({
                                     <SelectItem key="metadata">Chỉ cập nhật Tag</SelectItem>
                                 </Select>
 
-                                <Input
-                                    label="Artlist Token (tuỳ chọn)"
-                                    labelPlacement="outside"
-                                    type="password"
-                                    value={draftArtlistToken}
-                                    onValueChange={setDraftArtlistToken}
-                                    size="sm"
-                                    radius="full"
-                                    classNames={{
-                                        label: 'text-[11px] text-[#b3b3b3]',
-                                        inputWrapper: 'bg-[#1f1f1f] border border-white/[0.08]',
-                                        input: 'text-[12px] text-white',
-                                    }}
-                                />
+                                <div className="flex flex-col gap-1.5">
+                                    <div className="flex items-end gap-2">
+                                        <Input
+                                            label="Artlist Token (tự động lấy bằng nút bên cạnh)"
+                                            labelPlacement="outside"
+                                            type="password"
+                                            value={draftArtlistToken}
+                                            onValueChange={setDraftArtlistToken}
+                                            size="sm"
+                                            radius="full"
+                                            placeholder="Chưa có Token — bấm Đăng nhập Artlist"
+                                            classNames={{
+                                                base: 'flex-1',
+                                                label: 'text-[11px] text-[#b3b3b3]',
+                                                inputWrapper: 'bg-[#1f1f1f] border border-white/[0.08]',
+                                                input: 'text-[12px] text-white',
+                                            }}
+                                        />
+                                        <Button
+                                            size="sm"
+                                            radius="full"
+                                            isLoading={artlistLoggingIn}
+                                            onPress={async () => {
+                                                setArtlistLoggingIn(true)
+                                                try {
+                                                    const res = await invoke<{
+                                                        ok: boolean
+                                                        cancelled?: boolean
+                                                        token?: string
+                                                        state?: DownloaderState
+                                                    }>('downloader:artlistLogin')
+                                                    if (res.ok && res.token) {
+                                                        setDraftArtlistToken(res.token)
+                                                        if (res.state) setState(res.state)
+                                                        appendLog(
+                                                            'Đã đăng nhập Artlist & tự động lưu Token mới thành công!',
+                                                            'success'
+                                                        )
+                                                    }
+                                                } catch (err) {
+                                                    appendLog(
+                                                        `Lỗi đăng nhập Artlist: ${String(err)}`,
+                                                        'error'
+                                                    )
+                                                } finally {
+                                                    setArtlistLoggingIn(false)
+                                                }
+                                            }}
+                                            className="h-8 px-3.5 text-[11.5px] font-bold bg-[#1ed760] text-black hover:bg-[#1fdf64] shrink-0"
+                                        >
+                                            {draftArtlistToken ? 'Làm mới Token' : 'Đăng nhập Artlist'}
+                                        </Button>
+                                    </div>
+                                </div>
                                 <Input
                                     label="Musicbed Token (tuỳ chọn)"
                                     labelPlacement="outside"

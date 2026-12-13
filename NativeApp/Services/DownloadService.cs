@@ -378,74 +378,113 @@ namespace ZStationStudio.Services
             onLog("Bắt đầu phân tích liên kết Artlist...", "system");
 
             string url = request.Url.Trim();
-            var match = ArtlistPathRegex().Match(url);
-            string mediaId;
-            bool isSfx;
+            string title = "Artlist_Track";
+            string artist = "Artlist";
+            string? downloadUrl = null;
 
-            if (match.Success)
+            bool isDirectCdnUrl = url.Contains("/content/music/", StringComparison.OrdinalIgnoreCase)
+                || url.Contains("cms-artifacts.artlist.io", StringComparison.OrdinalIgnoreCase)
+                || url.Contains("Y29udGVudC9", StringComparison.Ordinal)
+                || url.EndsWith(".aac", StringComparison.OrdinalIgnoreCase)
+                || url.Contains(".aac?", StringComparison.OrdinalIgnoreCase);
+
+            if (isDirectCdnUrl)
             {
-                mediaId = match.Groups[2].Value;
-                isSfx = match.Groups[1].Value.Equals("track", StringComparison.OrdinalIgnoreCase)
-                        || url.Contains("sfx", StringComparison.OrdinalIgnoreCase);
+                downloadUrl = url;
+                try
+                {
+                    var uri = new Uri(url);
+                    string seg = Path.GetFileNameWithoutExtension(Uri.UnescapeDataString(uri.AbsolutePath));
+                    if (!string.IsNullOrWhiteSpace(seg) && seg.Length <= 80 && !seg.StartsWith("Y29udGVudC9", StringComparison.Ordinal))
+                    {
+                        title = SanitizeFileName(seg);
+                    }
+                    else
+                    {
+                        title = $"Artlist_{DateTime.Now:yyyyMMdd_HHmmss}";
+                    }
+                }
+                catch
+                {
+                    title = $"Artlist_{DateTime.Now:yyyyMMdd_HHmmss}";
+                }
+                onLog($"Phát hiện link CDN Artlist trực tiếp — tải ngay không cần Token ({title})...", "system");
             }
             else
             {
-                var idMatch = TrailingIdRegex().Match(url);
-                if (!idMatch.Success)
+                var match = ArtlistPathRegex().Match(url);
+                string mediaId;
+                bool isSfx;
+
+                if (match.Success)
                 {
-                    onLog("Không tìm thấy ID bài hát hoặc hiệu ứng từ URL Artlist.", "error");
+                    mediaId = match.Groups[2].Value;
+                    isSfx = match.Groups[1].Value.Equals("track", StringComparison.OrdinalIgnoreCase)
+                            || url.Contains("sfx", StringComparison.OrdinalIgnoreCase);
+                }
+                else
+                {
+                    var idMatch = TrailingIdRegex().Match(url);
+                    if (!idMatch.Success)
+                    {
+                        onLog("Không tìm thấy ID bài hát hoặc hiệu ứng từ URL Artlist.", "error");
+                        return false;
+                    }
+                    mediaId = idMatch.Groups[1].Value;
+                    isSfx = url.Contains("sfx", StringComparison.OrdinalIgnoreCase);
+                }
+
+                onLog($"Đang truy cập Artlist API lấy ID: {mediaId} ({(isSfx ? "SFX" : "Music")})...", "system");
+
+                object payload = isSfx && int.TryParse(mediaId, out int intId)
+                    ? new
+                    {
+                        query = "query Sfxs($ids: [Int!]!) { sfxs(ids: $ids) { songId songName artistName sitePlayableFilePath } }",
+                        variables = new { ids = new[] { intId } }
+                    }
+                    : new
+                    {
+                        query = "query Songs($ids: [String!]!) { songs(ids: $ids) { songId songName artistName sitePlayableFilePath } }",
+                        variables = new { ids = new[] { mediaId } }
+                    };
+
+                using var reqMsg = new HttpRequestMessage(HttpMethod.Post, "https://search-api.artlist.io/v1/graphql");
+                reqMsg.Headers.TryAddWithoutValidation("User-Agent", BrowserUserAgent);
+
+                string token = config.Settings.ArtlistToken.Trim();
+                if (!string.IsNullOrEmpty(token))
+                {
+                    reqMsg.Headers.TryAddWithoutValidation("Authorization", token.StartsWith("eyJ", StringComparison.Ordinal) ? $"Bearer {token}" : token);
+                }
+
+                reqMsg.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+
+                using var res = await SharedHttp.SendAsync(reqMsg, ct);
+                if (!res.IsSuccessStatusCode)
+                {
+                    int code = (int)res.StatusCode;
+                    string hint = (code == 401 || code == 403)
+                        ? " Hãy bấm nút 'Đăng nhập Artlist' trong Cài đặt để tự lấy Token mới (hoặc dán link CDN .aac)."
+                        : string.Empty;
+                    onLog($"Yêu cầu Artlist API thất bại (HTTP {code}).{hint}", "error");
                     return false;
                 }
-                mediaId = idMatch.Groups[1].Value;
-                isSfx = url.Contains("sfx", StringComparison.OrdinalIgnoreCase);
-            }
 
-            onLog($"Đang truy cập Artlist API lấy ID: {mediaId} ({(isSfx ? "SFX" : "Music")})...", "system");
-
-            object payload = isSfx && int.TryParse(mediaId, out int intId)
-                ? new
+                using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync(ct));
+                string key = isSfx ? "sfxs" : "songs";
+                if (!doc.RootElement.TryGetProperty("data", out var dataEl) ||
+                    !dataEl.TryGetProperty(key, out var listEl) ||
+                    listEl.GetArrayLength() == 0)
                 {
-                    query = "query Sfxs($ids: [Int!]!) { sfxs(ids: $ids) { songId songName artistName sitePlayableFilePath } }",
-                    variables = new { ids = new[] { intId } }
+                    onLog("Không tìm thấy bài hát/SFX này trên Artlist.", "error");
+                    return false;
                 }
-                : new
-                {
-                    query = "query Songs($ids: [String!]!) { songs(ids: $ids) { songId songName artistName sitePlayableFilePath } }",
-                    variables = new { ids = new[] { mediaId } }
-                };
 
-            using var reqMsg = new HttpRequestMessage(HttpMethod.Post, "https://search-api.artlist.io/v1/graphql");
-            reqMsg.Headers.TryAddWithoutValidation("User-Agent", BrowserUserAgent);
-
-            string token = config.Settings.ArtlistToken.Trim();
-            if (!string.IsNullOrEmpty(token))
-            {
-                reqMsg.Headers.TryAddWithoutValidation("Authorization", token.StartsWith("eyJ", StringComparison.Ordinal) ? $"Bearer {token}" : token);
+                var item = listEl[0];
+                title = SanitizeFileName(item.GetProperty("songName").GetString() ?? "Unknown");
+                artist = SanitizeFileName(item.GetProperty("artistName").GetString() ?? "Unknown");
+                downloadUrl = item.TryGetProperty("sitePlayableFilePath", out var dlEl) ? dlEl.GetString() : null;
             }
-
-            reqMsg.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-
-            using var res = await SharedHttp.SendAsync(reqMsg, ct);
-            if (!res.IsSuccessStatusCode)
-            {
-                onLog($"Yêu cầu Artlist API thất bại (HTTP {(int)res.StatusCode}).", "error");
-                return false;
-            }
-
-            using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync(ct));
-            string key = isSfx ? "sfxs" : "songs";
-            if (!doc.RootElement.TryGetProperty("data", out var dataEl) ||
-                !dataEl.TryGetProperty(key, out var listEl) ||
-                listEl.GetArrayLength() == 0)
-            {
-                onLog("Không tìm thấy bài hát/SFX này trên Artlist.", "error");
-                return false;
-            }
-
-            var item = listEl[0];
-            string title = SanitizeFileName(item.GetProperty("songName").GetString() ?? "Unknown");
-            string artist = SanitizeFileName(item.GetProperty("artistName").GetString() ?? "Unknown");
-            string? downloadUrl = item.TryGetProperty("sitePlayableFilePath", out var dlEl) ? dlEl.GetString() : null;
 
             if (string.IsNullOrWhiteSpace(downloadUrl))
             {

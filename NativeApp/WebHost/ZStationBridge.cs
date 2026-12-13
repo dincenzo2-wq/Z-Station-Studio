@@ -1970,6 +1970,32 @@ namespace ZStationStudio.WebHost
                     return BuildDownloaderStateDto();
                 }
 
+                case "downloader:artlistLogin":
+                {
+                    Task<string?> tokenTask = await _window.Dispatcher.InvokeAsync(() =>
+                    {
+                        var loginWin = new ZStationStudio.Controls.ArtlistLoginWindow(_window);
+                        loginWin.Show();
+                        return loginWin.TokenTask;
+                    });
+
+                    string? capturedToken = await tokenTask.ConfigureAwait(false);
+                    if (string.IsNullOrWhiteSpace(capturedToken))
+                    {
+                        return new { ok = false, cancelled = true, state = BuildDownloaderStateDto() };
+                    }
+
+                    _downloaderConfig.Current.Settings.ArtlistToken = capturedToken.Trim();
+                    _downloaderConfig.Save();
+                    return new
+                    {
+                        ok = true,
+                        cancelled = false,
+                        token = capturedToken.Trim(),
+                        state = BuildDownloaderStateDto()
+                    };
+                }
+
                 case "downloader:browseSaveDir":
                 {
                     string? picked = await _window.Dispatcher.InvokeAsync(() =>
@@ -2058,7 +2084,7 @@ namespace ZStationStudio.WebHost
                     {
                         string low = url.ToLowerInvariant();
                         if (low.Contains("youtube.com") || low.Contains("youtu.be")) sourceParam = "youtube";
-                        else if (low.Contains("artlist.io")) sourceParam = "artlist";
+                        else if (low.Contains("artlist.io") || low.Contains("/content/music/") || low.Contains("y29udgvudc9") || low.EndsWith(".aac") || low.Contains(".aac?")) sourceParam = "artlist";
                         else if (low.Contains("musicbed.com")) sourceParam = "musicbed";
                         else sourceParam = "spotify";
                     }

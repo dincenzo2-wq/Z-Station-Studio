@@ -366,7 +366,7 @@ namespace ZStationStudio.Services
                         }
                         if (!knownIsCloudOnly.HasValue)
                         {
-                            isCloud = VideoPreviewService.IsCloudPlaceholderAttributes(fi.Attributes);
+                            isCloud = VideoPreviewService.IsCloudPlaceholder(path, fi.Attributes);
                         }
                     }
                 }
@@ -556,7 +556,7 @@ namespace ZStationStudio.Services
                                 {
                                     deadPathBag.Add(fPath);
                                 }
-                                else if (VideoPreviewService.IsCloudPlaceholderAttributes(attrs))
+                                else if (VideoPreviewService.IsCloudPlaceholder(fPath, attrs))
                                 {
                                     cloudPathBag.Add(fPath);
                                 }
@@ -2199,7 +2199,7 @@ namespace ZStationStudio.Services
                         {
                             var fi = new FileInfo(path);
                             bool isAud = IsAudioFile(ext);
-                            bool isCloud = VideoPreviewService.IsCloudPlaceholderAttributes(fi.Attributes);
+                            bool isCloud = VideoPreviewService.IsCloudPlaceholder(path, fi.Attributes);
                             double dur = 0;
 
                             if (isAud && !isCloud)

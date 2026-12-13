@@ -276,6 +276,10 @@ namespace ZStationStudio.WebHost
                             chunkLen = readTotal;
                         }
 
+                        if (allowHydrate)
+                        {
+                            VideoPreviewService.MarkCloudFileHydrated(knownItem.FilePath);
+                        }
                         if (knownItem.IsCloudOnly && !VideoPreviewService.IsCloudPlaceholder(knownItem.FilePath))
                         {
                             knownItem.IsCloudOnly = false;
@@ -292,6 +296,10 @@ namespace ZStationStudio.WebHost
                     }
 
                     var fsFull = new FileStream(resolvedPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                    if (allowHydrate)
+                    {
+                        VideoPreviewService.MarkCloudFileHydrated(knownItem.FilePath);
+                    }
                     if (knownItem.IsCloudOnly && !VideoPreviewService.IsCloudPlaceholder(knownItem.FilePath))
                     {
                         knownItem.IsCloudOnly = false;
@@ -306,10 +314,17 @@ namespace ZStationStudio.WebHost
                 }
 
                 byte[] bytes = File.ReadAllBytes(resolvedPath);
-                if (route == "file" && knownItem.IsCloudOnly && !VideoPreviewService.IsCloudPlaceholder(knownItem.FilePath))
+                if (route == "file")
                 {
-                    knownItem.IsCloudOnly = false;
-                    PushEvent("media:cloudStatus", new { filePath = knownItem.FilePath, isCloudOnly = false });
+                    if (allowHydrate)
+                    {
+                        VideoPreviewService.MarkCloudFileHydrated(knownItem.FilePath);
+                    }
+                    if (knownItem.IsCloudOnly && !VideoPreviewService.IsCloudPlaceholder(knownItem.FilePath))
+                    {
+                        knownItem.IsCloudOnly = false;
+                        PushEvent("media:cloudStatus", new { filePath = knownItem.FilePath, isCloudOnly = false });
+                    }
                 }
                 var ms = new MemoryStream(bytes, writable: false);
                 e.Response = _webView.Environment.CreateWebResourceResponse(

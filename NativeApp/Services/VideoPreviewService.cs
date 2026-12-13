@@ -105,6 +105,147 @@ namespace ZStationStudio.Services
             return null;
         }
 
+        private static readonly ConcurrentDictionary<string, (bool IsCloudDrive, long CheckedTicks)> _driveCloudCache = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly ConcurrentDictionary<string, byte> _sessionHydratedPaths = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly object _rclonePinsLock = new();
+        private static long _rclonePinsLoadedTicks;
+        private static List<string> _rclonePinnedPrefixes = new();
+
+        public static void MarkCloudFileHydrated(string? filePath)
+        {
+            if (string.IsNullOrWhiteSpace(filePath)) return;
+            string norm = DataManager.NormalizePath(filePath);
+            if (!string.IsNullOrEmpty(norm))
+            {
+                _sessionHydratedPaths[norm] = 1;
+            }
+        }
+
+        private static bool IsSessionHydrated(string filePath)
+        {
+            string norm = DataManager.NormalizePath(filePath);
+            return !string.IsNullOrEmpty(norm) && _sessionHydratedPaths.ContainsKey(norm);
+        }
+
+        private static bool IsVirtualCloudDrive(string filePath)
+        {
+            try
+            {
+                string? root = Path.GetPathRoot(filePath);
+                if (string.IsNullOrWhiteSpace(root)) return false;
+
+                // UNC network paths (\\server\share)
+                if (root.StartsWith(@"\\", StringComparison.Ordinal)) return true;
+
+                long now = Environment.TickCount64;
+                if (_driveCloudCache.TryGetValue(root, out var cached) && (now - cached.CheckedTicks) < 30_000)
+                {
+                    return cached.IsCloudDrive;
+                }
+
+                bool isCloudDrive = false;
+                try
+                {
+                    var di = new DriveInfo(root);
+                    if (di.DriveType == DriveType.Network)
+                    {
+                        isCloudDrive = true;
+                    }
+                    else if (di.IsReady)
+                    {
+                        string fmt = (di.DriveFormat ?? string.Empty).Trim();
+                        // Standard physical local filesystems on Windows are NTFS, ReFS, FAT32, exFAT, FAT.
+                        // WinFsp/Rclone (FUSE, FUSE-rclone, WinFsp), Dokan, CBFS, WebDAV report non-standard formats.
+                        bool isStandardLocalFs = fmt.Equals("NTFS", StringComparison.OrdinalIgnoreCase)
+                            || fmt.Equals("ReFS", StringComparison.OrdinalIgnoreCase)
+                            || fmt.Equals("FAT32", StringComparison.OrdinalIgnoreCase)
+                            || fmt.Equals("exFAT", StringComparison.OrdinalIgnoreCase)
+                            || fmt.Equals("FAT", StringComparison.OrdinalIgnoreCase);
+
+                        if (!string.IsNullOrEmpty(fmt) && !isStandardLocalFs)
+                        {
+                            isCloudDrive = true;
+                        }
+                        else
+                        {
+                            string label = (di.VolumeLabel ?? string.Empty).Trim();
+                            if (label.Contains("Google Drive", StringComparison.OrdinalIgnoreCase)
+                                || label.Contains("Dropbox", StringComparison.OrdinalIgnoreCase)
+                                || label.Contains("OneDrive", StringComparison.OrdinalIgnoreCase)
+                                || label.Contains("rclone", StringComparison.OrdinalIgnoreCase)
+                                || label.Contains("pCloud", StringComparison.OrdinalIgnoreCase)
+                                || label.Contains("iCloud", StringComparison.OrdinalIgnoreCase))
+                            {
+                                isCloudDrive = true;
+                            }
+                        }
+                    }
+                }
+                catch { }
+
+                _driveCloudCache[root] = (isCloudDrive, now);
+                return isCloudDrive;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static bool IsPinnedOfflineInRcloneUi(string filePath)
+        {
+            long now = Environment.TickCount64;
+            List<string> prefixes;
+            lock (_rclonePinsLock)
+            {
+                if (now - _rclonePinsLoadedTicks >= 30_000)
+                {
+                    _rclonePinsLoadedTicks = now;
+                    var loaded = new List<string>();
+                    try
+                    {
+                        string pinsFile = Path.Combine(
+                            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                            "org.rclone.ui",
+                            "offline_pins.json");
+                        if (File.Exists(pinsFile))
+                        {
+                            string json = File.ReadAllText(pinsFile);
+                            using var doc = System.Text.Json.JsonDocument.Parse(json);
+                            if (doc.RootElement.ValueKind == System.Text.Json.JsonValueKind.Array)
+                            {
+                                foreach (var el in doc.RootElement.EnumerateArray())
+                                {
+                                    if (el.TryGetProperty("path", out var pEl) && pEl.ValueKind == System.Text.Json.JsonValueKind.String)
+                                    {
+                                        string norm = DataManager.NormalizePath(pEl.GetString());
+                                        if (!string.IsNullOrEmpty(norm)) loaded.Add(norm);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    catch { }
+                    _rclonePinnedPrefixes = loaded;
+                }
+                prefixes = _rclonePinnedPrefixes;
+            }
+
+            if (prefixes.Count == 0) return false;
+            string normPath = DataManager.NormalizePath(filePath);
+            if (string.IsNullOrEmpty(normPath)) return false;
+
+            foreach (var pin in prefixes)
+            {
+                if (normPath.Equals(pin, StringComparison.OrdinalIgnoreCase)
+                    || normPath.StartsWith(pin + "\\", StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public static bool IsCloudPlaceholderAttributes(FileAttributes attr)
         {
             // FILE_ATTRIBUTE_OFFLINE = 0x1000, FILE_ATTRIBUTE_RECALL_ON_OPEN = 0x00040000,
@@ -115,13 +256,28 @@ namespace ZStationStudio.Services
             return (((int)attr) & CloudDehydratedMask) != 0;
         }
 
+        public static bool IsCloudPlaceholder(string filePath, FileAttributes attr)
+        {
+            if (string.IsNullOrWhiteSpace(filePath)) return false;
+            if (IsCloudPlaceholderAttributes(attr)) return true;
+            if (IsVirtualCloudDrive(filePath))
+            {
+                if (IsSessionHydrated(filePath) || IsPinnedOfflineInRcloneUi(filePath))
+                {
+                    return false;
+                }
+                return true;
+            }
+            return false;
+        }
+
         public static bool IsCloudPlaceholder(string filePath)
         {
             try
             {
                 if (string.IsNullOrWhiteSpace(filePath)) return false;
                 var attr = File.GetAttributes(filePath);
-                return IsCloudPlaceholderAttributes(attr);
+                return IsCloudPlaceholder(filePath, attr);
             }
             catch
             {
@@ -531,6 +687,7 @@ namespace ZStationStudio.Services
                     using var fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
                     byte[] buffer = new byte[4096];
                     _ = fs.Read(buffer, 0, buffer.Length);
+                    MarkCloudFileHydrated(filePath);
                 }
                 catch { }
             }).ConfigureAwait(false);

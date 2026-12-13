@@ -96,6 +96,15 @@ namespace ZStationStudio.WebHost
 
                 await _dataManager.LoadSettingsAsync().ConfigureAwait(false);
 
+                _dataManager.Settings.MusicalKeys ??= new Dictionary<string, string>();
+                if (_keyService.SyncFromSettings(_dataManager.Settings.MusicalKeys))
+                {
+                    if (_keyService.ExportToSettings(_dataManager.Settings.MusicalKeys) > 0)
+                    {
+                        _ = _dataManager.SaveSettingsAsync();
+                    }
+                }
+
                 _audioPlayer.SetWaveformCacheDirectory(_dataManager.GetWaveformCacheDir());
                 _videoPreview.SetCacheDirectory(_dataManager.GetVideoCacheDir());
 
@@ -2743,6 +2752,15 @@ namespace ZStationStudio.WebHost
                 finally
                 {
                     _keyService.SaveCache();
+                    try
+                    {
+                        _dataManager.Settings.MusicalKeys ??= new Dictionary<string, string>();
+                        if (_keyService.ExportToSettings(_dataManager.Settings.MusicalKeys) > 0)
+                        {
+                            _ = _dataManager.SaveSettingsAsync();
+                        }
+                    }
+                    catch { }
                     if (!_disposed)
                     {
                         PushEvent("keys:done", new

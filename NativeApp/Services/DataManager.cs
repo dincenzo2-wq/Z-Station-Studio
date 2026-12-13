@@ -1009,6 +1009,17 @@ namespace ZStationStudio.Services
                                         master.CacheDirectory = local.CacheDirectory;
                                     if (!string.IsNullOrWhiteSpace(local.CustomTagSyncFilePath))
                                         master.CustomTagSyncFilePath = local.CustomTagSyncFilePath;
+                                    if (local.MusicalKeys != null && local.MusicalKeys.Count > 0)
+                                    {
+                                        master.MusicalKeys ??= new Dictionary<string, string>();
+                                        foreach (var kv in local.MusicalKeys)
+                                        {
+                                            if (!master.MusicalKeys.ContainsKey(kv.Key) && !string.IsNullOrWhiteSpace(kv.Value))
+                                            {
+                                                master.MusicalKeys[kv.Key] = kv.Value;
+                                            }
+                                        }
+                                    }
                                 }
 
                                 Settings = master;

@@ -251,6 +251,101 @@ namespace ZStationStudio.Services
             return MusicalKeyInfo.None;
         }
 
+        public static string FormatCompactLabel(MusicalKeyInfo info)
+        {
+            if (!info.IsValid) return "-";
+            string name = PitchNames[info.Root];
+            if (string.Equals(info.Mode, "minor", StringComparison.OrdinalIgnoreCase))
+                return name + "m";
+            if (string.Equals(info.Mode, "major", StringComparison.OrdinalIgnoreCase))
+                return name + "M";
+            return name;
+        }
+
+        public static bool TryParseCompactLabel(string? label, out MusicalKeyInfo info)
+        {
+            info = MusicalKeyInfo.None;
+            if (string.IsNullOrWhiteSpace(label)) return false;
+            string s = label.Trim();
+            if (s == "-")
+            {
+                info = new MusicalKeyInfo(-1, string.Empty, "atonal");
+                return true;
+            }
+            string mode = string.Empty;
+            if (s.EndsWith("m", StringComparison.Ordinal))
+            {
+                mode = "minor";
+                s = s[..^1];
+            }
+            else if (s.EndsWith("M", StringComparison.Ordinal))
+            {
+                mode = "major";
+                s = s[..^1];
+            }
+            int pc = ParsePitchClass(s);
+            if (pc < 0) return false;
+            info = new MusicalKeyInfo(pc, mode, "fft");
+            return true;
+        }
+
+        /// <summary>
+        /// Merges keys from AppSettings.MusicalKeys (sfx-settings-sync.json) into the in-memory cache.
+        /// Returns true if local cache had additional entries not yet present in settingsKeys.
+        /// </summary>
+        public bool SyncFromSettings(Dictionary<string, string>? settingsKeys)
+        {
+            if (settingsKeys != null)
+            {
+                foreach (var kv in settingsKeys)
+                {
+                    string norm = DataManager.NormalizePath(kv.Key);
+                    if (string.IsNullOrEmpty(norm)) continue;
+                    if (TryParseCompactLabel(kv.Value, out var parsed))
+                    {
+                        if (!_cache.TryGetValue(norm, out var existing) || existing.Root < 0)
+                        {
+                            _cache[norm] = new MusicalKeyCacheEntry
+                            {
+                                Root = parsed.Root,
+                                Mode = parsed.Mode,
+                                Source = parsed.Source
+                            };
+                        }
+                    }
+                }
+            }
+
+            if (settingsKeys == null) return false;
+            foreach (var kv in _cache)
+            {
+                if (!settingsKeys.ContainsKey(kv.Key)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Exports all cached FFT keys into AppSettings.MusicalKeys so they are persisted
+        /// and synced inside sfx-settings-sync.json.
+        /// </summary>
+        public int ExportToSettings(Dictionary<string, string> settingsKeys)
+        {
+            int addedOrUpdated = 0;
+            foreach (var kv in _cache)
+            {
+                var info = kv.Value.Root >= 0 && kv.Value.Root < 12
+                    ? new MusicalKeyInfo(kv.Value.Root, kv.Value.Mode ?? string.Empty, kv.Value.Source ?? "fft")
+                    : MusicalKeyInfo.None;
+                string compact = FormatCompactLabel(info);
+                if (!settingsKeys.TryGetValue(kv.Key, out var cur) || cur != compact)
+                {
+                    settingsKeys[kv.Key] = compact;
+                    addedOrUpdated++;
+                }
+            }
+            return addedOrUpdated;
+        }
+
         public bool TryGetCached(string filePath, out MusicalKeyInfo info)
         {
             string norm = DataManager.NormalizePath(filePath);

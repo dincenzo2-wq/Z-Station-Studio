@@ -30,6 +30,7 @@ namespace ZStationStudio.Models
         public List<string> DeletedFolderIds { get; set; } = new();
         public List<string> DeletedFolderPaths { get; set; } = new();
         public Dictionary<string, List<string>> Tags { get; set; } = new();
+        public Dictionary<string, string> MusicalKeys { get; set; } = new();
         public List<VirtualFolder> VirtualFolders { get; set; } = new();
         public List<string> Favorites { get; set; } = new();
         public List<string> Recent { get; set; } = new();

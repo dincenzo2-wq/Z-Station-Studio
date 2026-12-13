@@ -880,6 +880,40 @@ namespace ZStationStudio.Services
                     using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(25));
                     await proc.WaitForExitAsync(cts.Token).ConfigureAwait(false);
                 }
+
+                // Fallback for short clips / MOV transitions where multi-seek hstack fails
+                if (!File.Exists(outStripPath))
+                {
+                    double safeDur = Math.Max(0.5, duration);
+                    double fps = StripFrameCount / safeDur;
+                    var psiFallback = new ProcessStartInfo
+                    {
+                        FileName = _ffmpegPath,
+                        UseShellExecute = false,
+                        CreateNoWindow = true,
+                        RedirectStandardError = true
+                    };
+                    psiFallback.ArgumentList.Add("-y");
+                    psiFallback.ArgumentList.Add("-v");
+                    psiFallback.ArgumentList.Add("error");
+                    psiFallback.ArgumentList.Add("-i");
+                    psiFallback.ArgumentList.Add(videoPath);
+                    psiFallback.ArgumentList.Add("-vf");
+                    psiFallback.ArgumentList.Add(
+                        $"fps={fps.ToString("0.###", CultureInfo.InvariantCulture)},scale={StripFrameWidth}:{StripFrameHeight}:force_original_aspect_ratio=decrease,pad={StripFrameWidth}:{StripFrameHeight}:(ow-iw)/2:(oh-ih)/2:black,tile={StripFrameCount}x1");
+                    psiFallback.ArgumentList.Add("-frames:v");
+                    psiFallback.ArgumentList.Add("1");
+                    psiFallback.ArgumentList.Add("-q:v");
+                    psiFallback.ArgumentList.Add("5");
+                    psiFallback.ArgumentList.Add(outStripPath);
+
+                    using var proc2 = Process.Start(psiFallback);
+                    if (proc2 != null)
+                    {
+                        using var cts2 = new CancellationTokenSource(TimeSpan.FromSeconds(25));
+                        await proc2.WaitForExitAsync(cts2.Token).ConfigureAwait(false);
+                    }
+                }
             }
             catch { }
         }

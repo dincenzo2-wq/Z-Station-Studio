@@ -45,6 +45,7 @@ function ThumbnailCard({
 }) {
     const [hoverRatio, setHoverRatio] = useState<number | null>(null)
     const dragStartRef = useRef<{ x: number; y: number; fired: boolean } | null>(null)
+    const hoverVideoRef = useRef<HTMLVideoElement | null>(null)
     const thumbHeight = Math.round((cardWidth * 9) / 16)
 
     useEffect(() => {
@@ -52,6 +53,21 @@ function ThumbnailCard({
             onRequestThumb(item.filePath)
         }
     }, [item.filePath, item.mediaType, item.hasThumb, item.isCloudOnly, onRequestThumb])
+
+    useEffect(() => {
+        const v = hoverVideoRef.current
+        if (!v || hoverRatio === null) return
+        if (Number.isFinite(v.duration) && v.duration > 0) {
+            const target = hoverRatio * v.duration
+            if (Math.abs(v.currentTime - target) > 0.12) {
+                try {
+                    v.currentTime = target
+                } catch {
+                    // ignore seek errors before metadata is ready
+                }
+            }
+        }
+    }, [hoverRatio])
 
     const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
         if (e.button !== 0) return
@@ -128,6 +144,20 @@ function ThumbnailCard({
                             backgroundSize: '1600% 100%',
                             backgroundPosition: `${(frameIdx / 15) * 100}% 0%`,
                         }}
+                    />
+                ) : item.mediaType === 'video' &&
+                  !item.isCloudOnly &&
+                  item.previewUrl &&
+                  hoverRatio !== null ? (
+                    <video
+                        ref={hoverVideoRef}
+                        src={item.previewUrl}
+                        muted
+                        autoPlay
+                        loop
+                        playsInline
+                        preload="auto"
+                        className="w-full h-full object-cover pointer-events-none"
                     />
                 ) : item.thumbUrl ? (
                     <img

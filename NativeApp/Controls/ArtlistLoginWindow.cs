@@ -46,6 +46,7 @@ namespace ZStationStudio.Controls
 
             var root = new Grid();
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
             var headerBorder = new Border
@@ -73,7 +74,7 @@ namespace ZStationStudio.Controls
 
             _statusText = new TextBlock
             {
-                Text = "Đang mở Artlist... Nếu bạn đã đăng nhập sẵn, Token sẽ tự cập nhật sau vài giây; nếu chưa, hãy đăng nhập tài khoản Artlist của bạn.",
+                Text = "Đăng nhập Artlist — Nếu có mail xác thực, chuột phải link trong mail → Copy link rồi dán vào ô bên dưới.",
                 Foreground = new SolidColorBrush(Color.FromRgb(0xD4, 0xD4, 0xDC)),
                 FontSize = 12.5,
                 VerticalAlignment = VerticalAlignment.Center,
@@ -86,8 +87,83 @@ namespace ZStationStudio.Controls
             Grid.SetRow(headerBorder, 0);
             root.Children.Add(headerBorder);
 
+            // Address / Email Verification Link Bar
+            var urlBarBorder = new Border
+            {
+                Background = new SolidColorBrush(Color.FromRgb(0x14, 0x14, 0x17)),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(0x18, 0xFF, 0xFF, 0xFF)),
+                BorderThickness = new Thickness(0, 0, 0, 1),
+                Padding = new Thickness(14, 7, 14, 7)
+            };
+            var urlDock = new DockPanel { LastChildFill = true };
+
+            var goBtn = new Button
+            {
+                Content = "Mở link",
+                Padding = new Thickness(12, 4, 12, 4),
+                Margin = new Thickness(8, 0, 0, 0),
+                Background = new SolidColorBrush(Color.FromRgb(0x1E, 0xD7, 0x60)),
+                Foreground = Brushes.Black,
+                FontWeight = FontWeights.Bold,
+                FontSize = 12,
+                BorderThickness = new Thickness(0),
+                Cursor = System.Windows.Input.Cursors.Hand
+            };
+            DockPanel.SetDock(goBtn, Dock.Right);
+            urlDock.Children.Add(goBtn);
+
+            var urlBox = new TextBox
+            {
+                Background = new SolidColorBrush(Color.FromRgb(0x20, 0x20, 0x26)),
+                Foreground = Brushes.White,
+                CaretBrush = Brushes.White,
+                BorderBrush = new SolidColorBrush(Color.FromArgb(0x28, 0xFF, 0xFF, 0xFF)),
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(10, 4, 10, 4),
+                FontSize = 12,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                ToolTip = "Dán link xác thực từ Gmail (chuột phải link trong mail → Copy link address) rồi bấm Mở link"
+            };
+            urlDock.Children.Add(urlBox);
+
+            Action navigateToBox = () =>
+            {
+                string raw = (urlBox.Text ?? string.Empty).Trim();
+                if (string.IsNullOrEmpty(raw)) return;
+                if (!raw.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+                    !raw.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                {
+                    raw = "https://" + raw;
+                }
+                try
+                {
+                    _webView.CoreWebView2?.Navigate(raw);
+                }
+                catch { }
+            };
+            goBtn.Click += (_, _) => navigateToBox();
+            urlBox.KeyDown += (_, ke) =>
+            {
+                if (ke.Key == System.Windows.Input.Key.Enter)
+                {
+                    navigateToBox();
+                    ke.Handled = true;
+                }
+            };
+
+            urlBarBorder.Child = urlDock;
+            Grid.SetRow(urlBarBorder, 1);
+            root.Children.Add(urlBarBorder);
+
             _webView.DefaultBackgroundColor = System.Drawing.Color.FromArgb(255, 18, 18, 20);
-            Grid.SetRow(_webView, 1);
+            _webView.NavigationStarting += (_, navArgs) =>
+            {
+                if (!string.IsNullOrWhiteSpace(navArgs.Uri))
+                {
+                    urlBox.Text = navArgs.Uri;
+                }
+            };
+            Grid.SetRow(_webView, 2);
             root.Children.Add(_webView);
 
             Content = root;

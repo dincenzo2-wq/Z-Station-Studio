@@ -315,6 +315,22 @@ export default function App() {
                     toastSuccess('Tất cả file trên máy trong thư mục này đã được kiểm tra gam')
                 }
             }),
+            onBridgeEvent<{
+                uiScaleMode: 'auto' | 'manual'
+                uiZoomFactor: number
+                effectiveZoomFactor: number
+                displayLabel: string
+                displayDpiPercent: number
+            }>('app:displayScaleChanged', (ds) => {
+                setAppState((prev) => ({
+                    ...prev,
+                    uiScaleMode: ds.uiScaleMode,
+                    uiZoomFactor: ds.uiZoomFactor,
+                    effectiveZoomFactor: ds.effectiveZoomFactor,
+                    displayLabel: ds.displayLabel,
+                    displayDpiPercent: ds.displayDpiPercent,
+                }))
+            }),
         ]
         return () => unsubs.forEach((fn) => fn())
     }, [currentQuery, runQuery])
@@ -501,6 +517,31 @@ export default function App() {
         await invoke('player:setLoop', { looping: next })
     }, [appState.isLooping])
 
+    const handleSetDisplayScale = useCallback(
+        async (mode: 'auto' | 'manual', zoomFactor?: number) => {
+            try {
+                const res = await invoke<{
+                    uiScaleMode: 'auto' | 'manual'
+                    uiZoomFactor: number
+                    effectiveZoomFactor: number
+                    displayLabel: string
+                    displayDpiPercent: number
+                }>('app:setDisplayScale', { mode, zoomFactor })
+                setAppState((prev) => ({
+                    ...prev,
+                    uiScaleMode: res.uiScaleMode,
+                    uiZoomFactor: res.uiZoomFactor,
+                    effectiveZoomFactor: res.effectiveZoomFactor,
+                    displayLabel: res.displayLabel,
+                    displayDpiPercent: res.displayDpiPercent,
+                }))
+            } catch (err) {
+                toastError('Không thể đổi tỷ lệ hiển thị', String(err))
+            }
+        },
+        []
+    )
+
     // Global Keyboard Shortcuts
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
@@ -509,6 +550,26 @@ export default function App() {
                 target?.tagName === 'INPUT' ||
                 target?.tagName === 'TEXTAREA' ||
                 target?.isContentEditable
+
+            if (e.ctrlKey && (e.key === '=' || e.key === '+')) {
+                e.preventDefault()
+                const cur = appState.effectiveZoomFactor ?? 1
+                const next = Math.min(1.75, Math.round((cur + 0.05) * 20) / 20)
+                void handleSetDisplayScale('manual', next)
+                return
+            }
+            if (e.ctrlKey && e.key === '-') {
+                e.preventDefault()
+                const cur = appState.effectiveZoomFactor ?? 1
+                const next = Math.max(0.65, Math.round((cur - 0.05) * 20) / 20)
+                void handleSetDisplayScale('manual', next)
+                return
+            }
+            if (e.ctrlKey && e.key === '0') {
+                e.preventDefault()
+                void handleSetDisplayScale('auto')
+                return
+            }
 
             if (e.ctrlKey && e.key.toLowerCase() === 'f') {
                 e.preventDefault()
@@ -590,6 +651,8 @@ export default function App() {
         queryResult.items,
         activeItemPath,
         appState.autoPreview,
+        appState.effectiveZoomFactor,
+        handleSetDisplayScale,
         handleRefreshView,
         handleTogglePlayerPlay,
         handleToggleLoop,
@@ -1009,6 +1072,10 @@ export default function App() {
                     alwaysOnTop={appState.alwaysOnTop}
                     quickTagOpen={quickTagOpen}
                     rescanning={rescanning}
+                    uiScaleMode={appState.uiScaleMode ?? 'auto'}
+                    effectiveZoomFactor={appState.effectiveZoomFactor ?? 1}
+                    displayLabel={appState.displayLabel ?? ''}
+                    displayDpiPercent={appState.displayDpiPercent ?? 100}
                     onSearchChange={setSearch}
                     onToggleSidebar={() => setSidebarOpen((v) => !v)}
                     onTogglePin={async () => {
@@ -1034,6 +1101,7 @@ export default function App() {
                     onToggleQuickTag={() => setQuickTagOpen((v) => !v)}
                     onOpenDownloader={() => setDownloaderModalOpen(true)}
                     onSelectBreadcrumb={(id) => setSelectedBinId(id)}
+                    onSetDisplayScale={(mode, z) => void handleSetDisplayScale(mode, z)}
                 />
 
                 <TagStrip

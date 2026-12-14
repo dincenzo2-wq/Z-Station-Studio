@@ -56,6 +56,9 @@ namespace ZStationStudio.WebHost
         private long _lastPositionPushTicks;
         private string? _lastWaveformPath;
         private float[]? _lastWaveformPeaks;
+        private double _effectiveZoomFactor = 1.0;
+        private string _displayLabel = string.Empty;
+        private int _displayDpiPercent = 100;
         private bool _initialized;
         private bool _disposed;
 
@@ -75,6 +78,28 @@ namespace ZStationStudio.WebHost
             _webView.AddWebResourceRequestedFilter($"{MediaHostPrefix}*", CoreWebView2WebResourceContext.All);
             _webView.WebResourceRequested += OnWebResourceRequested;
             _webView.WebMessageReceived += OnWebMessageReceived;
+        }
+
+        public void OnMonitorMetricsChanged()
+        {
+            if (_disposed || !_initialized) return;
+            if (_window is not MainWindow mw) return;
+
+            string mode = string.IsNullOrWhiteSpace(_dataManager.Settings.UiScaleMode) ? "auto" : _dataManager.Settings.UiScaleMode;
+            double manualZoom = _dataManager.Settings.UiZoomFactor;
+            var metrics = mw.ApplyWebViewZoom(mode, manualZoom, out double effectiveZoom);
+            _effectiveZoomFactor = effectiveZoom;
+            _displayLabel = metrics.Label;
+            _displayDpiPercent = metrics.DpiPercent;
+
+            PushEvent("app:displayScaleChanged", new
+            {
+                uiScaleMode = mode,
+                uiZoomFactor = manualZoom,
+                effectiveZoomFactor = _effectiveZoomFactor,
+                displayLabel = _displayLabel,
+                displayDpiPercent = _displayDpiPercent
+            });
         }
 
         private async Task EnsureInitializedAsync()
@@ -114,6 +139,15 @@ namespace ZStationStudio.WebHost
                     _audioPlayer.Volume = _dataManager.Settings.Volume;
                     _audioPlayer.IsMuted = _dataManager.Settings.IsMuted;
                     _audioPlayer.IsLooping = _dataManager.Settings.IsLooping;
+
+                    if (_window is MainWindow mw)
+                    {
+                        string mode = string.IsNullOrWhiteSpace(_dataManager.Settings.UiScaleMode) ? "auto" : _dataManager.Settings.UiScaleMode;
+                        var metrics = mw.ApplyWebViewZoom(mode, _dataManager.Settings.UiZoomFactor, out double effectiveZoom);
+                        _effectiveZoomFactor = effectiveZoom;
+                        _displayLabel = metrics.Label;
+                        _displayDpiPercent = metrics.DpiPercent;
+                    }
                 });
 
                 List<SfxItem> loaded = await _dataManager.LoadDataAsync().ConfigureAwait(false);
@@ -490,6 +524,40 @@ namespace ZStationStudio.WebHost
                     _dataManager.Settings.AutoPreview = val;
                     _ = _dataManager.SaveSettingsAsync();
                     return new { autoPreview = val };
+                }
+
+                case "app:setDisplayScale":
+                {
+                    string mode = (GetStringParam(paramsEl, "mode") ?? "auto").Trim().ToLowerInvariant();
+                    if (mode != "manual") mode = "auto";
+                    double manualZoom = Math.Clamp(GetDoubleParam(paramsEl, "zoomFactor", _effectiveZoomFactor), 0.65, 1.75);
+
+                    _dataManager.Settings.UiScaleMode = mode;
+                    if (mode == "manual")
+                    {
+                        _dataManager.Settings.UiZoomFactor = manualZoom;
+                    }
+
+                    if (_window is MainWindow mw)
+                    {
+                        await _window.Dispatcher.InvokeAsync(() =>
+                        {
+                            var metrics = mw.ApplyWebViewZoom(mode, _dataManager.Settings.UiZoomFactor, out double effectiveZoom);
+                            _effectiveZoomFactor = effectiveZoom;
+                            _displayLabel = metrics.Label;
+                            _displayDpiPercent = metrics.DpiPercent;
+                        });
+                    }
+
+                    _ = _dataManager.SaveSettingsAsync();
+                    return new
+                    {
+                        uiScaleMode = mode,
+                        uiZoomFactor = _dataManager.Settings.UiZoomFactor,
+                        effectiveZoomFactor = _effectiveZoomFactor,
+                        displayLabel = _displayLabel,
+                        displayDpiPercent = _displayDpiPercent
+                    };
                 }
 
                 case "app:rescan":
@@ -2403,6 +2471,11 @@ namespace ZStationStudio.WebHost
                 Volume = _audioPlayer.Volume,
                 IsMuted = _audioPlayer.IsMuted,
                 IsLooping = _audioPlayer.IsLooping,
+                UiScaleMode = string.IsNullOrWhiteSpace(_dataManager.Settings.UiScaleMode) ? "auto" : _dataManager.Settings.UiScaleMode,
+                UiZoomFactor = _dataManager.Settings.UiZoomFactor,
+                EffectiveZoomFactor = _effectiveZoomFactor,
+                DisplayLabel = _displayLabel,
+                DisplayDpiPercent = _displayDpiPercent,
                 CacheSizeText = GetCachedCacheSizeText(itemsSnapshot.Count),
                 HasUpdateAvailable = _lastUpdateCheck?.IsUpdateAvailable == true,
                 LatestVersion = _lastUpdateCheck?.LatestManifest?.Version,

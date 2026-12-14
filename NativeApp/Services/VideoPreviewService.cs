@@ -32,8 +32,8 @@ namespace ZStationStudio.Services
         private readonly ConcurrentDictionary<string, ImageSource[]> _memoryStrips = new(StringComparer.OrdinalIgnoreCase);
 
         private const int StripFrameCount = 16;
-        private const int StripFrameWidth = 280;
-        private const int StripFrameHeight = 158;
+        private const int StripFrameWidth = 320;
+        private const int StripFrameHeight = 180;
 
         public string CacheDirectory => _cacheDir;
 
@@ -815,9 +815,9 @@ namespace ZStationStudio.Services
                 psi.ArgumentList.Add("-frames:v");
                 psi.ArgumentList.Add("1");
                 psi.ArgumentList.Add("-vf");
-                psi.ArgumentList.Add("scale=320:180:force_original_aspect_ratio=decrease,pad=320:180:(ow-iw)/2:(oh-ih)/2:black");
+                psi.ArgumentList.Add("scale=640:360:force_original_aspect_ratio=decrease,pad=640:360:(ow-iw)/2:(oh-ih)/2:black");
                 psi.ArgumentList.Add("-q:v");
-                psi.ArgumentList.Add("4");
+                psi.ArgumentList.Add("3");
                 psi.ArgumentList.Add(outThumbPath);
 
                 using var proc = Process.Start(psi);
@@ -1001,7 +1001,7 @@ namespace ZStationStudio.Services
                 var bmp = new BitmapImage();
                 bmp.BeginInit();
                 bmp.CacheOption = BitmapCacheOption.OnLoad;
-                bmp.DecodePixelWidth = 320;
+                bmp.DecodePixelWidth = 640;
                 bmp.StreamSource = ms;
                 bmp.EndInit();
                 bmp.Freeze();
@@ -1064,7 +1064,7 @@ namespace ZStationStudio.Services
 
                 // SIIGBF_THUMBNAILONLY = 0x08, SIIGBF_INCACHEONLY = 0x10
                 int flags = inCacheOnly ? (0x08 | 0x10) : 0x08;
-                hr = factory.GetImage(new SIZE { cx = 320, cy = 180 }, flags, out hBitmap);
+                hr = factory.GetImage(new SIZE { cx = 640, cy = 360 }, flags, out hBitmap);
                 if (hr != 0 || hBitmap == IntPtr.Zero) return null;
 
                 var bmpSource = Imaging.CreateBitmapSourceFromHBitmap(

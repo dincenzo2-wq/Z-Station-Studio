@@ -97,6 +97,11 @@ namespace ZStationStudio.WebHost
         public double Volume { get; set; } = 1.0;
         public bool IsMuted { get; set; }
         public bool IsLooping { get; set; }
+        public string UiScaleMode { get; set; } = "auto";
+        public double UiZoomFactor { get; set; } = 1.0;
+        public double EffectiveZoomFactor { get; set; } = 1.0;
+        public string DisplayLabel { get; set; } = string.Empty;
+        public int DisplayDpiPercent { get; set; } = 100;
         public string CacheSizeText { get; set; } = "0 KB";
         public bool HasUpdateAvailable { get; set; }
         public string? LatestVersion { get; set; }

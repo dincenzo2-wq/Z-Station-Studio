@@ -1009,6 +1009,10 @@ namespace ZStationStudio.Services
                                         master.CacheDirectory = local.CacheDirectory;
                                     if (!string.IsNullOrWhiteSpace(local.CustomTagSyncFilePath))
                                         master.CustomTagSyncFilePath = local.CustomTagSyncFilePath;
+                                    if (!string.IsNullOrWhiteSpace(local.UiScaleMode))
+                                        master.UiScaleMode = local.UiScaleMode;
+                                    if (local.UiZoomFactor >= 0.65 && local.UiZoomFactor <= 1.75)
+                                        master.UiZoomFactor = local.UiZoomFactor;
                                     if (local.MusicalKeys != null && local.MusicalKeys.Count > 0)
                                     {
                                         master.MusicalKeys ??= new Dictionary<string, string>();

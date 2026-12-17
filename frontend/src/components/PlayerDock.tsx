@@ -1,4 +1,4 @@
-import { Button, Slider, Tooltip } from '@heroui/react'
+import { Button, cn, Slider, Tooltip } from '@heroui/react'
 import {
     Music as MusicIcon,
     Pause as PauseIcon,
@@ -62,25 +62,25 @@ export function PlayerDock({
     }
 
     return (
-        <Panel className="shrink-0 mx-7 mb-4 mt-3 px-4 py-3">
+        <Panel className="shrink-0 mx-6 mb-4 mt-3 px-4 py-3">
             {/* Row 0: Now Playing Header */}
             <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2.5 min-w-0">
                     <IconTile icon={MusicIcon} tone="green" size="sm" />
                     <div className="flex items-baseline gap-2.5 min-w-0">
-                        <span className="text-small font-semibold truncate">
-                            {selectedItem ? selectedItem.fileName : 'Chưa chọn Media'}
+                        <span className="text-[13px] font-medium truncate text-ink">
+                            {selectedItem ? selectedItem.fileName : 'Chưa chọn media'}
                         </span>
                         {selectedItem && (
-                            <span className="text-xs text-[#b3b3b3] truncate">
-                                {selectedItem.folderName} • {selectedItem.extension} •{' '}
+                            <span className="text-xs text-ink-3 truncate">
+                                {selectedItem.folderName} · {selectedItem.extension} ·{' '}
                                 {selectedItem.fileSizeText}
                             </span>
                         )}
                     </div>
                 </div>
 
-                <span className="text-xs font-mono text-[#b3b3b3] tabular-nums shrink-0">
+                <span className="text-xs font-mono text-ink-3 tabular-nums shrink-0">
                     {formatTime(playerState.currentTime)} / {formatTime(playerState.duration)}
                 </span>
             </div>
@@ -89,7 +89,7 @@ export function PlayerDock({
             {showVisualStrip && selectedItem && (
                 <div className="flex items-center gap-3 mt-2.5">
                     {selectedItem.mediaType !== 'audio' && selectedItem.thumbUrl && (
-                        <div className="w-[122px] h-[68px] shrink-0 rounded-xl overflow-hidden border border-white/[0.08] bg-[#121212]">
+                        <div className="w-[122px] h-[68px] shrink-0 rounded-lg overflow-hidden border border-white/[0.08] bg-canvas">
                             <img
                                 src={selectedItem.thumbUrl}
                                 alt={selectedItem.fileName}
@@ -118,13 +118,13 @@ export function PlayerDock({
                 <div className="flex items-center gap-2">
                     <Button
                         size="sm"
-                        radius="full"
+                        radius="md"
                         isDisabled={!canPlay}
                         onPress={onTogglePlay}
                         className={
                             canPlay
-                                ? 'bg-[#1ed760] text-black font-bold hover:scale-[1.03] transition-transform px-4'
-                                : 'bg-[#282828] text-[#b3b3b3]'
+                                ? 'h-8 bg-signal text-[#04140a] font-semibold hover:bg-[#3ae278] transition-colors px-4'
+                                : 'h-8 bg-white/[0.04] text-ink-3 ring-1 ring-inset ring-white/[0.06] px-4'
                         }
                         startContent={
                             playerState.isPlaying ? (
@@ -139,18 +139,24 @@ export function PlayerDock({
 
                     <Button
                         size="sm"
-                        radius="full"
-                        variant="flat"
-                        color={isLooping ? 'primary' : 'default'}
+                        radius="md"
+                        variant="light"
                         onPress={onToggleLoop}
-                        className={!isLooping ? 'bg-[#1f1f1f] text-[#b3b3b3] hover:text-white' : 'font-bold'}
-                        startContent={<RepeatIcon className="size-3.5" />}
+                        className={cn(
+                            'h-8 px-3 text-xs font-medium rounded-md transition-colors',
+                            isLooping
+                                ? 'bg-white/[0.09] text-ink ring-1 ring-inset ring-white/[0.12]'
+                                : 'text-ink-2 hover:text-ink hover:bg-white/[0.04]'
+                        )}
+                        startContent={
+                            <RepeatIcon className={cn('size-3.5', isLooping ? 'text-signal' : 'text-ink-3')} />
+                        }
                     >
                         Lặp (L)
                     </Button>
 
                     {hasTrim && (
-                        <span className="text-xs px-2.5 py-1 rounded-full bg-[#1ed760]/15 text-[#1ed760] border border-[#1ed760]/35 tabular-nums font-medium">
+                        <span className="inline-flex items-center h-6 px-2 rounded-md bg-white/[0.05] text-[11px] font-mono text-ink-2 tabular-nums">
                             Trim {formatTime(playerState.inSec)} – {formatTime(playerState.outSec)}
                         </span>
                     )}
@@ -161,20 +167,21 @@ export function PlayerDock({
                         <Button
                             isIconOnly
                             size="sm"
-                            radius="full"
+                            radius="md"
                             variant="light"
                             onPress={onToggleMute}
                             aria-label="Mute"
+                            className="text-ink-2 hover:text-ink hover:bg-white/[0.05]"
                         >
                             {isMuted || volume === 0 ? (
-                                <VolumeX className="size-4 text-[#b3b3b3]" />
+                                <VolumeX className="size-4" />
                             ) : (
-                                <Volume2 className="size-4 text-[#b3b3b3]" />
+                                <Volume2 className="size-4" />
                             )}
                         </Button>
                         <Slider
                             size="sm"
-                            color="success"
+                            color="foreground"
                             minValue={0}
                             maxValue={1}
                             step={0.02}
@@ -193,11 +200,11 @@ export function PlayerDock({
                             type="button"
                             disabled={!selectedItem}
                             onPointerDown={handleDragPointerDown}
-                            className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#1f1f1f] hover:bg-[#282828] border border-[#1ed760]/40 text-xs font-semibold text-white disabled:opacity-40 transition-colors cursor-grab active:cursor-grabbing"
+                            className="flex items-center gap-2 h-8 px-3 rounded-md bg-white/[0.05] hover:bg-white/[0.08] ring-1 ring-inset ring-white/[0.07] text-xs font-medium text-ink disabled:opacity-40 transition-colors cursor-grab active:cursor-grabbing"
                         >
-                            <Film className="size-3.5 text-[#1ed760]" />
+                            <Film className="size-3.5 text-ink-3" />
                             <span>Kéo file vào phần mềm</span>
-                            <span className="text-[#b3b3b3] font-normal">
+                            <span className="text-ink-3 font-normal">
                                 {hasTrim ? '(Đoạn chọn)' : '(Toàn bộ)'}
                             </span>
                         </button>

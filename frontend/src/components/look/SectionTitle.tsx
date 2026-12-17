@@ -16,14 +16,12 @@ export function SectionTitle({
 }) {
     return (
         <div className={cn('flex items-end gap-3', className)}>
-            <div className="flex flex-col flex-1 min-w-0 gap-0.5">
-                <h2 id={id} className="text-[15px] font-semibold leading-tight">
+            <div className="flex flex-col flex-1 min-w-0 gap-1">
+                <h2 id={id} className="text-[15px] font-medium leading-tight text-ink">
                     {title}
                 </h2>
                 {description && (
-                    <p className="leading-snug text-small text-default-500 text-pretty">
-                        {description}
-                    </p>
+                    <p className="leading-snug text-small text-ink-2 text-pretty">{description}</p>
                 )}
             </div>
             {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}

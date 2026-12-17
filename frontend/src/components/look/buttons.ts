@@ -1,5 +1,6 @@
-import { GLOSS, TONE_GRADIENT, type Tone } from './tones'
+import type { Tone } from './tones'
 
-export function toneButton(tone: Tone): string {
-    return `bg-linear-to-b text-white ${GLOSS} ${TONE_GRADIENT[tone]}`
+/** The one primary action on a surface. Signal green is the only fill. */
+export function toneButton(_tone: Tone): string {
+    return 'bg-[#1ed760] text-[#04140a] font-semibold hover:bg-[#3ae278] transition-colors'
 }

@@ -1,7 +1,14 @@
 import { Button, cn } from '@heroui/react'
-import { AngleDownSmall as AngleDownSmallIcon, AngleUpSmall as AngleUpSmallIcon, TagSimple as TagSimpleIcon } from '@zappicon/react'
+import { AngleDownSmall as AngleDownSmallIcon, AngleUpSmall as AngleUpSmallIcon } from '@zappicon/react'
 import { useMemo, useState } from 'react'
 import type { TagSummary } from '../lib/types'
+
+const fmt = (n: number) => n.toLocaleString('vi-VN')
+
+const CHIP = 'h-7 min-w-0 px-2.5 text-xs font-medium rounded-md transition-colors'
+const CHIP_ACTIVE =
+    'bg-white/[0.08] text-ink ring-1 ring-inset ring-white/[0.12] shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]'
+const CHIP_IDLE = 'text-ink-2 hover:text-ink hover:bg-white/[0.04]'
 
 export function TagStrip({
     allTags,
@@ -36,40 +43,30 @@ export function TagStrip({
     const isAllActive = selectedTags.length === 0 && !untaggedOnly
 
     return (
-        <div className="shrink-0 px-7 pb-3">
+        <div className="shrink-0 px-4 py-2 border-b border-white/[0.06]">
             <div className="flex items-start gap-2">
                 <div
                     className={cn(
-                        'flex-1 min-w-0 flex flex-wrap items-center gap-1.5',
-                        !expanded && 'max-h-8 overflow-hidden'
+                        'flex-1 min-w-0 flex flex-wrap items-center gap-2',
+                        !expanded && 'max-h-7 overflow-hidden'
                     )}
                 >
                     <Button
                         size="sm"
-                        variant="flat"
+                        variant="light"
                         onPress={onToggleAll}
-                        className={cn(
-                            'h-7 min-w-0 px-3 text-xs font-semibold rounded-full transition-colors',
-                            isAllActive
-                                ? 'bg-[#1ed760] text-black font-bold'
-                                : 'bg-[#242424] text-[#e5e5e5] border border-white/[0.08] hover:text-white hover:bg-[#2e2e2e]'
-                        )}
+                        className={cn(CHIP, isAllActive ? CHIP_ACTIVE : CHIP_IDLE)}
                     >
                         Tất cả
                     </Button>
 
                     <Button
                         size="sm"
-                        variant="flat"
+                        variant="light"
                         onPress={onToggleUntagged}
-                        className={cn(
-                            'h-7 min-w-0 px-3 text-xs font-semibold rounded-full transition-colors',
-                            untaggedOnly
-                                ? 'bg-[#1ed760] text-black font-bold'
-                                : 'bg-[#242424] text-[#e5e5e5] border border-white/[0.08] hover:text-white hover:bg-[#2e2e2e]'
-                        )}
+                        className={cn(CHIP, untaggedOnly ? CHIP_ACTIVE : CHIP_IDLE)}
                     >
-                        Chưa tag ({untaggedCount})
+                        Chưa tag <span className="ml-1 font-mono text-[11px] tabular-nums opacity-70">{fmt(untaggedCount)}</span>
                     </Button>
 
                     {orderedTags.map((tag) => {
@@ -78,15 +75,9 @@ export function TagStrip({
                             <Button
                                 key={tag.name}
                                 size="sm"
-                                variant="flat"
-                                startContent={<TagSimpleIcon className="size-3 shrink-0" />}
+                                variant="light"
                                 onPress={() => onToggleTag(tag.name)}
-                                className={cn(
-                                    'h-7 min-w-0 px-3 text-xs font-medium rounded-full transition-colors',
-                                    active
-                                        ? 'bg-[#1ed760] text-black font-bold'
-                                        : 'bg-[#242424] text-[#e5e5e5] border border-white/[0.08] hover:text-white hover:bg-[#2e2e2e]'
-                                )}
+                                className={cn(CHIP, active ? CHIP_ACTIVE : CHIP_IDLE)}
                             >
                                 {tag.name}
                             </Button>
@@ -94,12 +85,12 @@ export function TagStrip({
                     })}
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-1 shrink-0">
                     {allTags.length > 6 && (
                         <Button
                             size="sm"
-                            variant="flat"
-                            className="h-7 min-w-0 px-3 text-xs rounded-full bg-[#242424] text-[#e5e5e5] border border-white/[0.08] hover:text-white hover:bg-[#2e2e2e]"
+                            variant="light"
+                            className="h-7 min-w-0 px-2 text-xs font-medium rounded-md text-ink-3 hover:text-ink hover:bg-white/[0.04]"
                             endContent={
                                 expanded ? (
                                     <AngleUpSmallIcon className="size-3.5" />
@@ -115,17 +106,14 @@ export function TagStrip({
 
                     <Button
                         size="sm"
-                        variant="flat"
-                        color={tagLogicAnd ? 'default' : 'primary'}
-                        className={cn(
-                            'h-7 min-w-0 px-3 text-xs font-semibold rounded-full',
-                            tagLogicAnd
-                                ? 'bg-[#242424] text-[#e5e5e5] border border-white/[0.08] hover:text-white hover:bg-[#2e2e2e]'
-                                : 'font-bold'
-                        )}
+                        variant="light"
+                        className="h-7 min-w-0 px-2.5 text-xs font-medium rounded-md bg-white/[0.03] text-ink-2 hover:text-ink hover:bg-white/[0.06] ring-1 ring-inset ring-white/[0.07]"
                         onPress={onToggleLogic}
                     >
-                        {tagLogicAnd ? 'Lọc: VÀ' : 'Lọc: HOẶC'}
+                        <span className="text-ink-3">Lọc</span>
+                        <span className="ml-1.5 font-mono text-[11px] tabular-nums text-ink">
+                            {tagLogicAnd ? 'VÀ' : 'HOẶC'}
+                        </span>
                     </Button>
                 </div>
             </div>

@@ -107,11 +107,11 @@ function ThumbnailCard({
             }}
             onDoubleClick={() => onDoubleClick(item)}
             className={cn(
-                'flex flex-col overflow-hidden transition-all cursor-pointer select-none',
+                'flex flex-col overflow-hidden transition-colors cursor-pointer select-none',
                 SURFACE,
                 SURFACE_HOVER,
-                selected && 'ring-2 ring-[#1ed760] bg-[#1ed760]/10',
-                !selected && isActive && 'ring-1 ring-[#1ed760]/60'
+                selected && 'bg-signal/[0.05] shadow-[0_0_0_1px_rgb(30_215_96/0.6)]',
+                !selected && isActive && 'shadow-[0_0_0_1px_rgb(30_215_96/0.35)]'
             )}
         >
             {/* 16:9 Media Preview Box with Hover Scrubbing */}
@@ -130,7 +130,7 @@ function ThumbnailCard({
                     setHoverRatio(ratio)
                 }}
                 onMouseLeave={() => setHoverRatio(null)}
-                className="relative w-full bg-[#121214] overflow-hidden"
+                className="relative w-full bg-[#0e0f11] overflow-hidden"
             >
                 {item.mediaType === 'video' &&
                 !item.isCloudOnly &&
@@ -167,16 +167,16 @@ function ThumbnailCard({
                         className="w-full h-full object-cover"
                     />
                 ) : (
-                    <div className="flex items-center justify-center w-full h-full bg-white/[0.03] text-default-400">
-                        {item.mediaType === 'video' && <FilmIcon className="size-8 text-[#1ed760]/70" />}
-                        {item.mediaType === 'image' && <ImageIcon className="size-8 text-emerald-400/70" />}
-                        {item.mediaType === 'design' && <PenNibIcon className="size-8 text-violet-400/70" />}
-                        {item.mediaType === 'audio' && <MusicIcon className="size-8 text-[#1ed760]/75" />}
+                    <div className="flex items-center justify-center w-full h-full bg-white/[0.03] text-ink-3">
+                        {item.mediaType === 'video' && <FilmIcon className="size-7" />}
+                        {item.mediaType === 'image' && <ImageIcon className="size-7" />}
+                        {item.mediaType === 'design' && <PenNibIcon className="size-7" />}
+                        {item.mediaType === 'audio' && <MusicIcon className="size-7" />}
                     </div>
                 )}
 
                 {/* Top-Left Format / Resolution Badge */}
-                <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-black/70 text-[10.5px] font-semibold text-white/90 backdrop-blur-xs">
+                <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-black/65 text-[10px] font-mono font-medium text-ink/90 backdrop-blur-xs">
                     {item.resolutionBadge || item.extension}
                 </span>
 
@@ -184,15 +184,15 @@ function ThumbnailCard({
                 {item.isCloudOnly && (
                     <span
                         title="File đang trên Cloud — bấm để tự động tải về và phát"
-                        className="absolute top-2 right-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/75 border border-white/15 text-[10px] font-semibold text-[#e5e5e5] backdrop-blur-xs"
+                        className="absolute top-2 right-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/65 text-[10px] font-medium text-ink/90 backdrop-blur-xs"
                     >
-                        <Cloud className="size-3 text-[#1ed760]" />
+                        <Cloud className="size-3 text-ink-2" />
                         <span>Cloud</span>
                     </span>
                 )}
 
                 {/* Bottom-Right Duration / Size Badge */}
-                <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-md bg-black/75 text-[10.5px] font-medium text-white/85 tabular-nums">
+                <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/65 text-[10px] font-mono font-medium text-ink/90 tabular-nums">
                     {item.duration > 0 ? item.durationText : item.fileSizeText}
                 </span>
 
@@ -200,17 +200,17 @@ function ThumbnailCard({
                 {item.mediaType === 'video' && !item.isCloudOnly && hoverRatio !== null && (
                     <>
                         {item.duration > 0 && (
-                            <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-[#1ed760] text-[10.5px] font-bold text-black tabular-nums">
+                            <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-ink text-[10px] font-mono font-semibold text-[#0e0f11] tabular-nums">
                                 {formatScrubTime(hoverRatio * item.duration)}
                             </span>
                         )}
                         <span
-                            className="pointer-events-none absolute inset-y-0 w-0.5 bg-[#1ed760] shadow-[0_0_8px_#1ed760]"
+                            className="pointer-events-none absolute inset-y-0 w-px bg-ink"
                             style={{ left: `${hoverRatio * 100}%` }}
                         />
                         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-black/50">
                             <div
-                                className="h-full bg-[#1ed760]"
+                                className="h-full bg-signal"
                                 style={{ width: `${hoverRatio * 100}%` }}
                             />
                         </div>
@@ -219,11 +219,11 @@ function ThumbnailCard({
             </div>
 
             {/* Footer */}
-            <div className="px-3 py-2.5 flex flex-col gap-1">
-                <div className="text-[13px] font-semibold truncate text-foreground">
+            <div className="px-3 py-2 flex flex-col gap-1">
+                <div className="text-[13px] font-medium truncate text-ink">
                     {item.fileName}
                 </div>
-                <div className="flex items-center justify-between gap-2 text-[11.5px] text-[#b3b3b3]">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-ink-3">
                     <span className="truncate">{item.folderName}</span>
                     <span className="tabular-nums shrink-0">{item.fileSizeText}</span>
                 </div>
@@ -269,7 +269,7 @@ export function ThumbnailGrid({
         return () => ro.disconnect()
     }, [])
 
-    const gap = 14
+    const gap = 12
     const paddingX = 32
     const usableW = Math.max(thumbSize, containerWidth - paddingX)
     const cols = Math.max(1, Math.floor((usableW + gap) / (thumbSize + gap)))
@@ -293,7 +293,7 @@ export function ThumbnailGrid({
     })
 
     return (
-        <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto show-scrollbar p-4">
+        <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto show-scrollbar px-4 py-3">
             <div
                 style={{
                     height: `${virtualizer.getTotalSize()}px`,
@@ -314,7 +314,7 @@ export function ThumbnailGrid({
                                 width: '100%',
                                 transform: `translateY(${vRow.start}px)`,
                             }}
-                            className="flex items-start gap-3.5"
+                            className="flex items-start gap-3"
                         >
                             {row.slice.map((item, offset) => (
                                 <ThumbnailCard

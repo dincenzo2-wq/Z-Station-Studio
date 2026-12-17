@@ -1,4 +1,6 @@
-// The classes are spelled out per tone, because Tailwind only ships the classes it can read.
+// Flat tone tokens. The interface chrome is neutral; tone only survives on work
+// indicators such as progress bars, where the accent is the one highlight.
+// The classes are spelled out because Tailwind only ships the classes it can read.
 
 export const TONE_NAMES = [
     'blue',
@@ -17,49 +19,49 @@ export const TONE_NAMES = [
 
 export type Tone = (typeof TONE_NAMES)[number]
 
+const SIGNAL = 'bg-[#1ed760]'
+
 export const TONE_GRADIENT: Record<Tone, string> = {
-    blue: 'from-sky-400 to-blue-600',
-    indigo: 'from-indigo-400 to-indigo-600',
-    violet: 'from-violet-400 to-violet-600',
-    fuchsia: 'from-fuchsia-400 to-fuchsia-600',
-    pink: 'from-pink-400 to-rose-600',
-    red: 'from-red-400 to-red-600',
-    orange: 'from-amber-400 to-orange-500',
-    lime: 'from-lime-400 to-lime-600',
-    green: 'from-[#1ed760] to-[#1db954]',
-    cyan: 'from-cyan-400 to-cyan-600',
-    sky: 'from-cyan-400 to-sky-600',
-    graphite: 'from-zinc-500 to-zinc-700',
+    blue: SIGNAL,
+    indigo: SIGNAL,
+    violet: SIGNAL,
+    fuchsia: SIGNAL,
+    pink: SIGNAL,
+    red: SIGNAL,
+    orange: SIGNAL,
+    lime: SIGNAL,
+    green: SIGNAL,
+    cyan: SIGNAL,
+    sky: SIGNAL,
+    graphite: 'bg-[#7a8088]',
 }
 
 export const TONE_TEXT: Record<Tone, string> = {
-    blue: 'text-sky-600 dark:text-sky-400',
-    indigo: 'text-indigo-600 dark:text-indigo-400',
-    violet: 'text-violet-600 dark:text-violet-400',
-    fuchsia: 'text-fuchsia-600 dark:text-fuchsia-400',
-    pink: 'text-pink-600 dark:text-pink-400',
-    red: 'text-red-600 dark:text-red-400',
-    orange: 'text-orange-600 dark:text-orange-400',
-    lime: 'text-lime-600 dark:text-lime-400',
+    blue: 'text-[#1ed760]',
+    indigo: 'text-[#1ed760]',
+    violet: 'text-[#1ed760]',
+    fuchsia: 'text-[#1ed760]',
+    pink: 'text-[#1ed760]',
+    red: 'text-[#1ed760]',
+    orange: 'text-[#1ed760]',
+    lime: 'text-[#1ed760]',
     green: 'text-[#1ed760]',
-    cyan: 'text-cyan-600 dark:text-cyan-400',
-    sky: 'text-sky-600 dark:text-sky-400',
-    graphite: 'text-zinc-500 dark:text-zinc-400',
+    cyan: 'text-[#1ed760]',
+    sky: 'text-[#1ed760]',
+    graphite: 'text-ink-3',
 }
 
 export const TONE_RGB: Record<Tone, string> = {
-    blue: '14 165 233',
-    indigo: '99 102 241',
-    violet: '139 92 246',
-    fuchsia: '217 70 239',
-    pink: '236 72 153',
-    red: '239 68 68',
-    orange: '249 115 22',
-    lime: '132 204 22',
+    blue: '30 215 96',
+    indigo: '30 215 96',
+    violet: '30 215 96',
+    fuchsia: '30 215 96',
+    pink: '30 215 96',
+    red: '30 215 96',
+    orange: '30 215 96',
+    lime: '30 215 96',
     green: '30 215 96',
-    cyan: '6 182 212',
-    sky: '14 165 233',
-    graphite: '113 113 122',
+    cyan: '30 215 96',
+    sky: '30 215 96',
+    graphite: '122 128 136',
 }
-
-export const GLOSS = 'shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_1px_2px_rgb(0_0_0/0.15)]'

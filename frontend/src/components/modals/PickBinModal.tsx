@@ -68,7 +68,7 @@ export function PickBinModal({
                     <IconTile icon={FolderPlusIcon} tone="green" size="md" />
                     <div>
                         <div className="text-base font-semibold">Cho vào Bin</div>
-                        <div className="text-xs font-normal text-[#b3b3b3]">
+                        <div className="text-xs font-normal text-[#a0a5ad]">
                             Chọn Bin đích để thêm {selectedCount} file đang chọn
                         </div>
                     </div>
@@ -82,15 +82,15 @@ export function PickBinModal({
                         value={search}
                         onValueChange={setSearch}
                         placeholder="Tìm tên Bin..."
-                        startContent={<Search className="size-3.5 text-[#b3b3b3]" />}
+                        startContent={<Search className="size-3.5 text-[#a0a5ad]" />}
                         classNames={{
-                            inputWrapper: 'bg-[#252525] border border-white/[0.08]',
+                            inputWrapper: 'bg-[#25292e] border border-white/[0.08]',
                         }}
                     />
 
                     <div className="max-h-[320px] overflow-y-auto show-scrollbar flex flex-col gap-1 pr-1">
                         {filtered.length === 0 ? (
-                            <div className="py-10 text-center text-xs text-[#b3b3b3]">
+                            <div className="py-10 text-center text-xs text-[#a0a5ad]">
                                 Chưa có Bin nào phù hợp.
                             </div>
                         ) : (

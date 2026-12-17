@@ -108,7 +108,7 @@ export function CacheManagerModal({
                     <IconTile icon={HardDriveIcon} tone="orange" size="md" />
                     <div>
                         <div className="text-base font-semibold text-white">Quản lý Bộ nhớ đệm (Cache)</div>
-                        <div className="text-xs font-normal text-[#b3b3b3]">
+                        <div className="text-xs font-normal text-[#a0a5ad]">
                             Lưu trữ sóng âm Waveform, khung hình Video & chỉ mục khởi động tức thì
                         </div>
                     </div>
@@ -119,13 +119,13 @@ export function CacheManagerModal({
                     <div className="flex flex-col gap-2 p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                         <div className="flex items-center justify-between gap-2">
                             <SectionTitle title="Vị trí thư mục Cache" />
-                            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/[0.08] text-[#e5e5e5]">
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/[0.08] text-[#e9ebee]">
                                 {stats?.isCustomDirectory ? 'Tùy chỉnh' : 'Mặc định (AppData)'}
                             </span>
                         </div>
                         <div
                             title={stats?.activeCacheDirectory}
-                            className="text-xs font-mono text-[#e5e5e5] bg-[#121212] px-3 py-2 rounded-lg truncate border border-white/10"
+                            className="text-xs font-mono text-[#e9ebee] bg-[#121316] px-3 py-2 rounded-lg truncate border border-white/10"
                         >
                             {stats?.activeCacheDirectory || 'Đang tải...'}
                         </div>

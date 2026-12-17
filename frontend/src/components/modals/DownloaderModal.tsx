@@ -326,7 +326,7 @@ export function DownloaderModal({
             case 'error':
                 return 'text-[#f3727f]'
             default:
-                return 'text-[#cbcbcb]'
+                return 'text-[#c9cdd3]'
         }
     }
 
@@ -338,10 +338,10 @@ export function DownloaderModal({
             scrollBehavior="inside"
             backdrop="blur"
             classNames={{
-                base: 'bg-[#181818] border border-white/[0.08] rounded-2xl text-white shadow-[0_16px_48px_rgba(0,0,0,0.75)]',
+                base: 'bg-[#17191c] border border-white/[0.08] rounded-2xl text-white shadow-[0_16px_48px_rgba(0,0,0,0.75)]',
                 header: 'border-b border-white/[0.06] px-6 py-4',
                 body: 'px-6 py-5 gap-4',
-                closeButton: 'text-[#b3b3b3] hover:text-white hover:bg-[#282828] rounded-full top-3.5 right-3.5',
+                closeButton: 'text-[#a0a5ad] hover:text-white hover:bg-[#272b30] rounded-full top-3.5 right-3.5',
             }}
         >
             <ModalContent>
@@ -354,7 +354,7 @@ export function DownloaderModal({
                             <span className="text-[15px] font-bold leading-tight text-white">
                                 Trình tải nhạc Z-Station
                             </span>
-                            <span className="text-[11px] font-normal text-[#b3b3b3]">
+                            <span className="text-[11px] font-normal text-[#a0a5ad]">
                                 Spotify • YouTube MP3/MP4 • Artlist • Musicbed
                             </span>
                         </div>
@@ -366,11 +366,11 @@ export function DownloaderModal({
                         selectedKey={tab}
                         onSelectionChange={(k) => setTab(k as 'download' | 'settings')}
                         classNames={{
-                            tabList: 'bg-[#121212] p-1 border border-white/[0.06]',
+                            tabList: 'bg-[#121316] p-1 border border-white/[0.06]',
                             cursor: 'bg-[#1ed760]',
                             tab: 'h-7 px-3 text-[12px] font-semibold',
                             tabContent:
-                                'text-[#b3b3b3] group-data-[selected=true]:text-black group-data-[selected=true]:font-bold',
+                                'text-[#a0a5ad] group-data-[selected=true]:text-black group-data-[selected=true]:font-bold',
                         }}
                     >
                         <Tab
@@ -423,9 +423,9 @@ export function DownloaderModal({
                             )}
 
                             {isInstallingTools && toolsProgress && (
-                                <div className="flex flex-col gap-1.5 rounded-xl bg-[#121212] px-4 py-3 border border-white/[0.06]">
+                                <div className="flex flex-col gap-1.5 rounded-xl bg-[#121316] px-4 py-3 border border-white/[0.06]">
                                     <div className="flex items-center justify-between text-[12px]">
-                                        <span className="text-[#cbcbcb]">{toolsProgress.message}</span>
+                                        <span className="text-[#c9cdd3]">{toolsProgress.message}</span>
                                         <span className="font-bold text-[#1ed760]">
                                             {toolsProgress.percent}%
                                         </span>
@@ -435,7 +435,7 @@ export function DownloaderModal({
                                         value={toolsProgress.percent}
                                         classNames={{
                                             indicator: 'bg-[#1ed760]',
-                                            track: 'bg-[#252525]',
+                                            track: 'bg-[#25292e]',
                                         }}
                                     />
                                 </div>
@@ -454,7 +454,7 @@ export function DownloaderModal({
                                             className={
                                                 active
                                                     ? 'bg-[#1ed760] text-black font-bold h-7 px-3.5 text-[12px]'
-                                                    : 'bg-[#1f1f1f] text-[#b3b3b3] hover:text-white hover:bg-[#282828] h-7 px-3.5 text-[12px] font-medium'
+                                                    : 'bg-[#1e2125] text-[#a0a5ad] hover:text-white hover:bg-[#272b30] h-7 px-3.5 text-[12px] font-medium'
                                             }
                                         >
                                             {opt.key === 'youtube' && (
@@ -489,7 +489,7 @@ export function DownloaderModal({
                                     onClear={() => setUrl('')}
                                     classNames={{
                                         inputWrapper:
-                                            'bg-[#1f1f1f] border border-white/[0.08] data-[hover=true]:bg-[#252525] group-data-[focus=true]:border-[#1ed760] h-10 px-4',
+                                            'bg-[#1e2125] border border-white/[0.08] data-[hover=true]:bg-[#25292e] group-data-[focus=true]:border-[#1ed760] h-10 px-4',
                                         input: 'text-[13px] text-white placeholder:text-[#7c7c7c]',
                                     }}
                                 />
@@ -515,19 +515,19 @@ export function DownloaderModal({
                             </div>
 
                             {/* Contextual Format Options + Auto-Import */}
-                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#121212] px-4 py-3 border border-white/[0.06]">
+                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#121316] px-4 py-3 border border-white/[0.06]">
                                 <div className="flex flex-wrap items-center gap-3">
                                     {(effectiveSource === 'youtube' ||
                                         effectiveSource === 'auto') && (
                                         <>
-                                            <div className="flex items-center gap-1 rounded-full bg-[#1f1f1f] p-0.5">
+                                            <div className="flex items-center gap-1 rounded-full bg-[#1e2125] p-0.5">
                                                 <button
                                                     type="button"
                                                     onClick={() => setYtMode('mp3')}
                                                     className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
                                                         ytMode === 'mp3'
                                                             ? 'bg-[#1ed760] text-black'
-                                                            : 'text-[#b3b3b3] hover:text-white'
+                                                            : 'text-[#a0a5ad] hover:text-white'
                                                     }`}
                                                 >
                                                     YouTube MP3
@@ -538,7 +538,7 @@ export function DownloaderModal({
                                                     className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
                                                         ytMode === 'mp4'
                                                             ? 'bg-[#1ed760] text-black'
-                                                            : 'text-[#b3b3b3] hover:text-white'
+                                                            : 'text-[#a0a5ad] hover:text-white'
                                                     }`}
                                                 >
                                                     YouTube MP4
@@ -561,7 +561,7 @@ export function DownloaderModal({
                                                     className="w-28"
                                                     classNames={{
                                                         trigger:
-                                                            'bg-[#1f1f1f] border border-white/[0.08] h-7 min-h-7 rounded-full',
+                                                            'bg-[#1e2125] border border-white/[0.08] h-7 min-h-7 rounded-full',
                                                         value: 'text-[11px] text-white',
                                                     }}
                                                 >
@@ -577,14 +577,14 @@ export function DownloaderModal({
 
                                     {effectiveSource === 'artlist' && (
                                         <>
-                                            <div className="flex items-center gap-1 rounded-full bg-[#1f1f1f] p-0.5">
+                                            <div className="flex items-center gap-1 rounded-full bg-[#1e2125] p-0.5">
                                                 <button
                                                     type="button"
                                                     onClick={() => setArtlistFormat('aac')}
                                                     className={`rounded-full px-3 py-1 text-[11px] font-bold ${
                                                         artlistFormat === 'aac'
                                                             ? 'bg-[#1ed760] text-black'
-                                                            : 'text-[#b3b3b3]'
+                                                            : 'text-[#a0a5ad]'
                                                     }`}
                                                 >
                                                     Artlist AAC
@@ -595,7 +595,7 @@ export function DownloaderModal({
                                                     className={`rounded-full px-3 py-1 text-[11px] font-bold ${
                                                         artlistFormat === 'mp3'
                                                             ? 'bg-[#1ed760] text-black'
-                                                            : 'text-[#b3b3b3]'
+                                                            : 'text-[#a0a5ad]'
                                                     }`}
                                                 >
                                                     Artlist MP3
@@ -633,7 +633,7 @@ export function DownloaderModal({
                                                 }}
                                                 className={`h-7 px-3 text-[11px] font-semibold ${
                                                     draftArtlistToken
-                                                        ? 'bg-[#1f1f1f] text-[#b3b3b3] hover:text-white border border-white/[0.08]'
+                                                        ? 'bg-[#1e2125] text-[#a0a5ad] hover:text-white border border-white/[0.08]'
                                                         : 'bg-[#1ed760]/15 text-[#1ed760] border border-[#1ed760]/40 hover:bg-[#1ed760]/25'
                                                 }`}
                                             >
@@ -655,7 +655,7 @@ export function DownloaderModal({
                                         }}
                                         classNames={{
                                             wrapper: 'group-data-[selected=true]:bg-[#1ed760]',
-                                            label: 'text-[12px] text-[#cbcbcb]',
+                                            label: 'text-[12px] text-[#c9cdd3]',
                                         }}
                                     >
                                         Tự thêm vào thư viện
@@ -671,16 +671,16 @@ export function DownloaderModal({
                                         invoke('downloader:openSaveDir').catch(() => {})
                                     }
                                     startContent={<FolderOpen className="size-3.5" />}
-                                    className="h-7 bg-[#1f1f1f] text-[#b3b3b3] hover:text-white text-[11px]"
+                                    className="h-7 bg-[#1e2125] text-[#a0a5ad] hover:text-white text-[11px]"
                                 >
                                     Mở thư mục tải
                                 </Button>
                             </div>
 
                             {/* Live Console Box */}
-                            <div className="flex flex-col rounded-xl border border-white/[0.06] bg-[#121212] overflow-hidden">
+                            <div className="flex flex-col rounded-xl border border-white/[0.06] bg-[#121316] overflow-hidden">
                                 <div className="flex items-center justify-between border-b border-white/[0.06] px-3.5 py-2">
-                                    <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#b3b3b3]">
+                                    <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#a0a5ad]">
                                         <Terminal className="size-3.5 text-[#1ed760]" />
                                         Nhật ký tải xuống
                                         {isDownloading && (
@@ -720,7 +720,7 @@ export function DownloaderModal({
                     ) : (
                         <div className="flex flex-col gap-4">
                             {/* Tool Status Card */}
-                            <div className="flex flex-col gap-3 rounded-xl border border-white/[0.06] bg-[#121212] p-4">
+                            <div className="flex flex-col gap-3 rounded-xl border border-white/[0.06] bg-[#121316] p-4">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <div>
                                         <h4 className="text-[13px] font-bold text-white">
@@ -790,8 +790,8 @@ export function DownloaderModal({
                                         showValueLabel
                                         classNames={{
                                             indicator: 'bg-[#1ed760]',
-                                            track: 'bg-[#252525]',
-                                            label: 'text-[11px] text-[#cbcbcb]',
+                                            track: 'bg-[#25292e]',
+                                            label: 'text-[11px] text-[#c9cdd3]',
                                             value: 'text-[11px] text-[#1ed760]',
                                         }}
                                     />
@@ -799,7 +799,7 @@ export function DownloaderModal({
                             </div>
 
                             {/* Paths */}
-                            <div className="grid grid-cols-1 gap-3 rounded-xl border border-white/[0.06] bg-[#121212] p-4">
+                            <div className="grid grid-cols-1 gap-3 rounded-xl border border-white/[0.06] bg-[#121316] p-4">
                                 <div className="flex items-end gap-2">
                                     <Input
                                         label="Thư mục lưu nhạc tải về"
@@ -809,8 +809,8 @@ export function DownloaderModal({
                                         size="sm"
                                         radius="full"
                                         classNames={{
-                                            label: 'text-[11px] text-[#b3b3b3]',
-                                            inputWrapper: 'bg-[#1f1f1f] border border-white/[0.08]',
+                                            label: 'text-[11px] text-[#a0a5ad]',
+                                            inputWrapper: 'bg-[#1e2125] border border-white/[0.08]',
                                             input: 'text-[12px] text-white',
                                         }}
                                     />
@@ -818,7 +818,7 @@ export function DownloaderModal({
                                         size="sm"
                                         radius="full"
                                         onPress={handleBrowseSaveDir}
-                                        className="bg-[#1f1f1f] text-white hover:bg-[#282828]"
+                                        className="bg-[#1e2125] text-white hover:bg-[#272b30]"
                                     >
                                         Chọn...
                                     </Button>
@@ -834,9 +834,9 @@ export function DownloaderModal({
                                             size="sm"
                                             radius="full"
                                             classNames={{
-                                                label: 'text-[11px] text-[#b3b3b3]',
+                                                label: 'text-[11px] text-[#a0a5ad]',
                                                 inputWrapper:
-                                                    'bg-[#1f1f1f] border border-white/[0.08]',
+                                                    'bg-[#1e2125] border border-white/[0.08]',
                                                 input: 'text-[12px] text-white',
                                             }}
                                         />
@@ -844,7 +844,7 @@ export function DownloaderModal({
                                             size="sm"
                                             radius="full"
                                             onPress={() => handleBrowseTool('ytdlp')}
-                                            className="bg-[#1f1f1f] text-white hover:bg-[#282828]"
+                                            className="bg-[#1e2125] text-white hover:bg-[#272b30]"
                                         >
                                             Chọn
                                         </Button>
@@ -858,9 +858,9 @@ export function DownloaderModal({
                                             size="sm"
                                             radius="full"
                                             classNames={{
-                                                label: 'text-[11px] text-[#b3b3b3]',
+                                                label: 'text-[11px] text-[#a0a5ad]',
                                                 inputWrapper:
-                                                    'bg-[#1f1f1f] border border-white/[0.08]',
+                                                    'bg-[#1e2125] border border-white/[0.08]',
                                                 input: 'text-[12px] text-white',
                                             }}
                                         />
@@ -868,7 +868,7 @@ export function DownloaderModal({
                                             size="sm"
                                             radius="full"
                                             onPress={() => handleBrowseTool('spotdl')}
-                                            className="bg-[#1f1f1f] text-white hover:bg-[#282828]"
+                                            className="bg-[#1e2125] text-white hover:bg-[#272b30]"
                                         >
                                             Chọn
                                         </Button>
@@ -877,7 +877,7 @@ export function DownloaderModal({
                             </div>
 
                             {/* Spotify & Tokens */}
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-white/[0.06] bg-[#121212] p-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-white/[0.06] bg-[#121316] p-4">
                                 <Select
                                     label="Định dạng Spotify"
                                     labelPlacement="outside"
@@ -888,8 +888,8 @@ export function DownloaderModal({
                                         if (v) setDraftFormat(v)
                                     }}
                                     classNames={{
-                                        label: 'text-[11px] text-[#b3b3b3]',
-                                        trigger: 'bg-[#1f1f1f] border border-white/[0.08] rounded-full',
+                                        label: 'text-[11px] text-[#a0a5ad]',
+                                        trigger: 'bg-[#1e2125] border border-white/[0.08] rounded-full',
                                         value: 'text-[12px] text-white',
                                     }}
                                 >
@@ -909,8 +909,8 @@ export function DownloaderModal({
                                         if (v) setDraftBitrate(v)
                                     }}
                                     classNames={{
-                                        label: 'text-[11px] text-[#b3b3b3]',
-                                        trigger: 'bg-[#1f1f1f] border border-white/[0.08] rounded-full',
+                                        label: 'text-[11px] text-[#a0a5ad]',
+                                        trigger: 'bg-[#1e2125] border border-white/[0.08] rounded-full',
                                         value: 'text-[12px] text-white',
                                     }}
                                 >
@@ -931,8 +931,8 @@ export function DownloaderModal({
                                         if (v) setDraftOverwrite(v)
                                     }}
                                     classNames={{
-                                        label: 'text-[11px] text-[#b3b3b3]',
-                                        trigger: 'bg-[#1f1f1f] border border-white/[0.08] rounded-full',
+                                        label: 'text-[11px] text-[#a0a5ad]',
+                                        trigger: 'bg-[#1e2125] border border-white/[0.08] rounded-full',
                                         value: 'text-[12px] text-white',
                                     }}
                                 >
@@ -954,8 +954,8 @@ export function DownloaderModal({
                                             placeholder="Chưa có Token — bấm Đăng nhập Artlist"
                                             classNames={{
                                                 base: 'flex-1',
-                                                label: 'text-[11px] text-[#b3b3b3]',
-                                                inputWrapper: 'bg-[#1f1f1f] border border-white/[0.08]',
+                                                label: 'text-[11px] text-[#a0a5ad]',
+                                                inputWrapper: 'bg-[#1e2125] border border-white/[0.08]',
                                                 input: 'text-[12px] text-white',
                                             }}
                                         />
@@ -1004,8 +1004,8 @@ export function DownloaderModal({
                                     size="sm"
                                     radius="full"
                                     classNames={{
-                                        label: 'text-[11px] text-[#b3b3b3]',
-                                        inputWrapper: 'bg-[#1f1f1f] border border-white/[0.08]',
+                                        label: 'text-[11px] text-[#a0a5ad]',
+                                        inputWrapper: 'bg-[#1e2125] border border-white/[0.08]',
                                         input: 'text-[12px] text-white',
                                     }}
                                 />
@@ -1016,7 +1016,7 @@ export function DownloaderModal({
                                         onValueChange={setDraftLyrics}
                                         classNames={{
                                             wrapper: 'group-data-[selected=true]:bg-[#1ed760]',
-                                            label: 'text-[12px] text-[#cbcbcb]',
+                                            label: 'text-[12px] text-[#c9cdd3]',
                                         }}
                                     >
                                         Tải lời bài hát
@@ -1025,8 +1025,8 @@ export function DownloaderModal({
                             </div>
 
                             {/* Extension API + Save */}
-                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-[#121212] px-4 py-3">
-                                <div className="flex items-center gap-2 text-[12px] text-[#b3b3b3]">
+                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-[#121316] px-4 py-3">
+                                <div className="flex items-center gap-2 text-[12px] text-[#a0a5ad]">
                                     <span>
                                         Chrome Extension API:{' '}
                                         <code className="text-[#1ed760]">
@@ -1045,7 +1045,7 @@ export function DownloaderModal({
                                                 <Copy className="size-3" />
                                             )
                                         }
-                                        className="h-6 bg-[#1f1f1f] text-[11px] text-[#cbcbcb]"
+                                        className="h-6 bg-[#1e2125] text-[11px] text-[#c9cdd3]"
                                     >
                                         {copiedToken ? 'Đã chép Token' : 'Chép API Token'}
                                     </Button>

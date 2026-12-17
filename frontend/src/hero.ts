@@ -4,26 +4,26 @@ export default heroui({
     themes: {
         dark: {
             colors: {
-                background: '#121212',
-                foreground: '#ffffff',
-                content1: '#181818',
-                content2: '#1f1f1f',
-                content3: '#252525',
+                background: '#121316',
+                foreground: '#e9ebee',
+                content1: '#17191c',
+                content2: '#1e2125',
+                content3: '#25292e',
                 primary: {
                     DEFAULT: '#1ed760',
-                    foreground: '#000000',
+                    foreground: '#04140a',
                 },
                 success: {
                     DEFAULT: '#1ed760',
-                    foreground: '#000000',
+                    foreground: '#04140a',
                 },
                 danger: {
-                    DEFAULT: '#f3727f',
-                    foreground: '#000000',
+                    DEFAULT: '#e5676c',
+                    foreground: '#1a0607',
                 },
                 warning: {
-                    DEFAULT: '#ffa42b',
-                    foreground: '#000000',
+                    DEFAULT: '#d6a24a',
+                    foreground: '#1a1204',
                 },
             },
         },

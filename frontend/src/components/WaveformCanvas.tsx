@@ -61,11 +61,11 @@ export function WaveformCanvas({
         const midY = h / 2
 
         // Background
-        ctx.fillStyle = '#121212'
+        ctx.fillStyle = '#0e0f11'
         ctx.fillRect(0, 0, w, h)
 
         // Subtle center baseline
-        ctx.strokeStyle = 'rgba(255,255,255,0.08)'
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)'
         ctx.lineWidth = 1
         ctx.beginPath()
         ctx.moveTo(0, midY)
@@ -81,16 +81,12 @@ export function WaveformCanvas({
         if (hasSel) {
             const x1 = (inSec / safeDur) * w
             const x2 = (outSec / safeDur) * w
-            ctx.fillStyle = 'rgba(30, 215, 96, 0.18)'
+            ctx.fillStyle = 'rgba(30, 215, 96, 0.10)'
             ctx.fillRect(x1, 0, Math.max(1, x2 - x1), h)
         }
 
         // Waveform bars
         if (peaks && peaks.length > 0) {
-            const grad = ctx.createLinearGradient(0, 0, 0, h)
-            grad.addColorStop(0, '#1ed760')
-            grad.addColorStop(1, '#1db954')
-
             const step = 3.5
             const barW = 2
             const maxBars = Math.max(1, Math.floor(w / step))
@@ -104,7 +100,7 @@ export function WaveformCanvas({
                 const amp = Math.min(1, Math.max(0.05, peaks[peakIdx] ?? 0.1))
                 const barH = Math.max(2, amp * (h - 10))
                 const top = midY - barH / 2
-                ctx.fillStyle = x <= playheadX ? grad : '#35353a'
+                ctx.fillStyle = x <= playheadX ? '#1ed760' : '#3a3f45'
                 ctx.beginPath()
                 ctx.roundRect(x, top, barW, barH, 1)
                 ctx.fill()
@@ -126,7 +122,7 @@ export function WaveformCanvas({
             ctx.lineTo(x1, h)
             ctx.stroke()
 
-            ctx.strokeStyle = '#1db954'
+            ctx.strokeStyle = '#1ed760'
             ctx.beginPath()
             ctx.moveTo(x2, 0)
             ctx.lineTo(x2, h)
@@ -135,7 +131,7 @@ export function WaveformCanvas({
 
         // Playhead line
         if (duration > 0) {
-            ctx.strokeStyle = '#ffffff'
+            ctx.strokeStyle = '#e9ebee'
             ctx.lineWidth = 2
             ctx.beginPath()
             ctx.moveTo(playheadX, 0)
@@ -145,7 +141,7 @@ export function WaveformCanvas({
 
         // Hover guide + floating timestamp pill
         if (hoverX !== null && duration > 0) {
-            ctx.strokeStyle = 'rgba(30, 215, 96, 0.60)'
+            ctx.strokeStyle = 'rgba(233, 235, 238, 0.35)'
             ctx.lineWidth = 1
             ctx.beginPath()
             ctx.moveTo(hoverX, 0)
@@ -154,22 +150,22 @@ export function WaveformCanvas({
 
             const hoverSec = (hoverX / w) * safeDur
             const label = formatTime(hoverSec)
-            ctx.font = '600 11px ui-monospace, SFMono-Regular, Consolas, monospace'
+            ctx.font = '500 11px "Geist Mono Variable", ui-monospace, Consolas, monospace'
             const tw = ctx.measureText(label).width
             const pw = tw + 10
             const ph = 18
             const px = Math.min(w - pw - 4, Math.max(4, hoverX - pw / 2))
             const py = 4
 
-            ctx.fillStyle = 'rgba(24, 24, 27, 0.92)'
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)'
+            ctx.fillStyle = 'rgba(23, 25, 28, 0.96)'
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)'
             ctx.lineWidth = 1
             ctx.beginPath()
             ctx.roundRect(px, py, pw, ph, 5)
             ctx.fill()
             ctx.stroke()
 
-            ctx.fillStyle = '#FAFAFA'
+            ctx.fillStyle = '#e9ebee'
             ctx.textBaseline = 'middle'
             ctx.fillText(label, px + 5, py + ph / 2 + 0.5)
         }
@@ -188,7 +184,7 @@ export function WaveformCanvas({
     return (
         <div
             ref={containerRef}
-            className="relative w-full h-[68px] rounded-xl overflow-hidden border border-white/[0.08] bg-[#121212] cursor-pointer"
+            className="relative w-full h-[68px] rounded-lg overflow-hidden border border-white/[0.06] bg-[#0e0f11] cursor-pointer"
             title="Click/Kéo để tua • Giữ Shift + Kéo để cắt đoạn In/Out • Chuột phải để xóa vùng chọn"
             onPointerDown={(e) => {
                 if (e.button === 2) return

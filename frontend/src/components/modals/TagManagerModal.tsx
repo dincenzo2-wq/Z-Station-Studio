@@ -208,7 +208,7 @@ export function TagManagerModal({
                         <IconTile icon={ZTagIcon} tone="green" size="md" />
                         <div className="min-w-0">
                             <div className="text-base font-semibold">Quản lý Tag &amp; File Đồng bộ</div>
-                            <div className="text-xs font-normal text-[#b3b3b3]">
+                            <div className="text-xs font-normal text-[#a0a5ad]">
                                 {allTags.length} tag • Quản lý kho Tag và file sfx-settings-sync.json
                             </div>
                         </div>
@@ -222,11 +222,11 @@ export function TagManagerModal({
                         selectedKey={activeTab}
                         onSelectionChange={(k) => setActiveTab(k as 'tags' | 'file')}
                         classNames={{
-                            tabList: 'bg-[#121212] border border-white/[0.07] p-1 w-full',
+                            tabList: 'bg-[#121316] border border-white/[0.07] p-1 w-full',
                             cursor: 'bg-[#1ed760]',
                             tab: 'h-7 text-xs font-medium',
                             tabContent:
-                                'text-[#b3b3b3] group-data-[selected=true]:text-black group-data-[selected=true]:font-bold',
+                                'text-[#a0a5ad] group-data-[selected=true]:text-black group-data-[selected=true]:font-bold',
                         }}
                     >
                         <Tab key="tags" title={`Danh sách Tag (${allTags.length})`} />

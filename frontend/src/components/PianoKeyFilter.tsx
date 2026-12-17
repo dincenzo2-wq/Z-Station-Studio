@@ -206,7 +206,7 @@ export function PianoKeyFilter({
                                         'h-6 px-2.5 rounded-full text-[11.5px] transition-colors cursor-pointer',
                                         keyMode === m.id
                                             ? 'bg-[#1ed760] text-black font-bold'
-                                            : 'text-[#b3b3b3] hover:text-white font-medium'
+                                            : 'text-[#a0a5ad] hover:text-white font-medium'
                                     )}
                                 >
                                     {m.label}
@@ -226,7 +226,7 @@ export function PianoKeyFilter({
                                     'h-7 px-2.5 rounded-full text-[11.5px] font-medium border transition-colors cursor-pointer inline-flex items-center gap-1.5',
                                     includeRelativeKey
                                         ? 'bg-amber-400/15 text-amber-300 border-amber-400/40'
-                                        : 'bg-[#1f1f1f] text-[#b3b3b3] border-white/[0.06] hover:text-white'
+                                        : 'bg-[#1e2125] text-[#a0a5ad] border-white/[0.06] hover:text-white'
                                 )}
                             >
                                 <Music className="size-3" />

@@ -11,37 +11,28 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-    /* The rounded system face (SF Pro Rounded on macOS), for a few large titles. Elsewhere it is
-       the system face. */
-    --font-rounded: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+    /* One interface family and one mono partner, both bundled with the app. */
+    --font-sans: "Geist Variable", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "Geist Mono Variable", "Cascadia Mono", Consolas, ui-monospace, monospace;
 
-    --animate-caret: caret 1.1s steps(1, end) infinite;
+    /* Night edit-bay graphite, with one signal green from the Z-Station mark. */
+    --color-canvas: #121316;
+    --color-rail: #0e0f11;
+    --color-surface: #17191c;
+    --color-raised: #1e2125;
+    --color-hover: #25292e;
+    --color-ink: #e9ebee;
+    --color-ink-2: #a0a5ad;
+    --color-ink-3: #7a8088;
+    --color-signal: #1ed760;
 
-    @keyframes caret {
-        50% {
-            opacity: 0;
-        }
-    }
-
-    /* ToneProgress's stripe for work of unknown length. */
-    @keyframes tone-progress {
-        0% {
-            left: -35%;
-        }
-        100% {
-            left: 100%;
-        }
-    }
-
-    --animate-fade-in-up: fade-in-up 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+    --animate-fade-in-up: fade-in-up 420ms cubic-bezier(0.22, 1, 0.36, 1);
 
     @keyframes fade-in-up {
         0% {
             opacity: 0;
-            transform: translateY(24px);
-        }
-        60% {
-            opacity: 1;
+            transform: translateY(8px);
         }
         100% {
             opacity: 1;
@@ -50,10 +41,12 @@
     }
 }
 
-/* Tailwind CSS v4 makes `currentcolor` the default border color. Keep the v3 gray-200 default. */
 @layer base {
     html {
         font-size: 14px;
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
     }
 
     *,
@@ -61,7 +54,17 @@
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentcolor);
+        border-color: rgb(233 235 238 / 0.08);
+    }
+
+    ::selection {
+        background: rgb(30 215 96 / 0.22);
+        color: #f4fbf6;
+    }
+
+    :where(button, [role="button"], a, input, select, textarea, [tabindex]):focus-visible {
+        outline: 2px solid rgb(30 215 96 / 0.7);
+        outline-offset: 2px;
     }
 }
 
@@ -80,12 +83,12 @@
     }
 
     &::-webkit-scrollbar-thumb {
-        background: hsl(var(--heroui-default-300));
-        border-radius: 4px;
+        background: rgb(233 235 238 / 0.14);
+        border-radius: 8px;
     }
 
     &::-webkit-scrollbar-thumb:hover {
-        background: hsl(var(--heroui-default-400));
+        background: rgb(233 235 238 / 0.24);
     }
 }
 
@@ -103,23 +106,6 @@
     }
 }
 
-/* Filled buttons look lit from above, like the icon tiles: a sheen at the top and a small shadow.
-   In the components layer, so a button that sets its own gradient (look/buttons.ts) keeps it. */
-@layer components {
-    button:is(.bg-primary, .bg-secondary, .bg-success, .bg-warning, .bg-danger) {
-        background-image: linear-gradient(rgb(255 255 255 / 0.16), rgb(255 255 255 / 0));
-        box-shadow:
-            inset 0 1px 0 rgb(255 255 255 / 0.22),
-            0 1px 2px rgb(0 0 0 / 0.18);
-    }
-}
-
-/* Fields never show a focus ring. */
-[data-slot="input-wrapper"] {
-    --tw-ring-shadow: 0 0 #0000 !important;
-    --tw-ring-offset-shadow: 0 0 #0000 !important;
-}
-
 /* Zappicon draws its lines as filled shapes 1.5 wide and has no heavier weight: a half-unit stroke
    around each shape makes them 2 wide. */
 svg[xmlns][viewBox="0 0 24 24"][fill="currentColor"] path {
@@ -130,12 +116,4 @@ svg[xmlns][viewBox="0 0 24 24"][fill="currentColor"] path {
 
 html {
     overscroll-behavior: none;
-}
-
-/* A window's tone (--tone, as RGB channels) washing down from its top left, behind its content. */
-.tone-wash {
-    background-image: radial-gradient(70% 320px at 20% 0%, rgb(var(--tone) / 0.10), transparent);
-}
-.dark .tone-wash {
-    background-image: radial-gradient(70% 300px at 20% 0%, rgb(var(--tone) / 0.11), transparent);
 }

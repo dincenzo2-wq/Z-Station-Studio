@@ -715,13 +715,13 @@ export default function App() {
                     {
                         id: 'link-bin',
                         label: 'Cài đặt liên kết...',
-                        icon: <Link2 className="size-3.5 text-[#b3b3b3]" />,
+                        icon: <Link2 className="size-3.5 text-[#a0a5ad]" />,
                         onClick: () => setBinLinkTarget(bin),
                     },
                     {
                         id: 'sync-bin',
                         label: 'Đồng bộ file mới ngay',
-                        icon: <RefreshCw className="size-3.5 text-emerald-400" />,
+                        icon: <RefreshCw className="size-3.5 text-ink-3" />,
                         disabled: !bin.linkedPath,
                         onClick: async () => {
                             const r = await invoke<{
@@ -803,7 +803,7 @@ export default function App() {
                     {
                         id: 'quick-tag',
                         label: 'Gắn Tag nhanh',
-                        icon: <Tag className="size-3.5 text-teal-400" />,
+                        icon: <Tag className="size-3.5 text-ink-3" />,
                         shortcut: 'Ctrl+T',
                         onClick: () => setQuickTagOpen(true),
                     },
@@ -846,7 +846,7 @@ export default function App() {
         [selectedPaths, selectedBinId, handleTogglePlayItem, handleDeleteSelected]
     )
 
-    const pageTitle = findBinName(appState.bins, selectedBinId) ?? 'Thư viện Media'
+    const pageTitle = findBinName(appState.bins, selectedBinId) ?? 'Thư viện media'
 
     const clearExternalDropHover = () => {
         if (dragHoverTimerRef.current !== null) {
@@ -1036,31 +1036,31 @@ export default function App() {
                     onSelectBreadcrumb={(id) => setSelectedBinId(id)}
                 />
 
-                <TagStrip
-                    allTags={appState.allTags}
-                    selectedTags={selectedTags}
-                    untaggedOnly={untaggedOnly}
-                    untaggedCount={queryResult.untaggedCount}
-                    tagLogicAnd={tagLogicAnd}
-                    onToggleAll={() => {
-                        setSelectedTags([])
-                        setUntaggedOnly(false)
-                    }}
-                    onToggleUntagged={() => {
-                        setSelectedTags([])
-                        setUntaggedOnly((v) => !v)
-                    }}
-                    onToggleTag={(tag) => {
-                        setUntaggedOnly(false)
-                        setSelectedTags((prev) =>
-                            prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
-                        )
-                    }}
-                    onToggleLogic={() => setTagLogicAnd((v) => !v)}
-                />
-
                 {/* Floating Media Panel */}
-                <Panel className="flex flex-col flex-1 min-h-0 mx-7 overflow-hidden">
+                <Panel className="flex flex-col flex-1 min-h-0 mx-6 overflow-hidden">
+                    <TagStrip
+                        allTags={appState.allTags}
+                        selectedTags={selectedTags}
+                        untaggedOnly={untaggedOnly}
+                        untaggedCount={queryResult.untaggedCount}
+                        tagLogicAnd={tagLogicAnd}
+                        onToggleAll={() => {
+                            setSelectedTags([])
+                            setUntaggedOnly(false)
+                        }}
+                        onToggleUntagged={() => {
+                            setSelectedTags([])
+                            setUntaggedOnly((v) => !v)
+                        }}
+                        onToggleTag={(tag) => {
+                            setUntaggedOnly(false)
+                            setSelectedTags((prev) =>
+                                prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+                            )
+                        }}
+                        onToggleLogic={() => setTagLogicAnd((v) => !v)}
+                    />
+
                     <MediaToolbar
                         filteredCount={queryResult.filteredCount}
                         subfolderCount={queryResult.subfolders.length}
@@ -1145,11 +1145,11 @@ export default function App() {
                                                 setSelectedBinId(sf.id)
                                                 setSelectedPaths(new Set())
                                             }}
-                                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1f1f1f] hover:bg-[#2a2a2a] border border-white/[0.08] text-xs font-medium text-white transition-colors cursor-pointer"
+                                            className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md bg-white/[0.04] hover:bg-white/[0.08] ring-1 ring-inset ring-white/[0.06] text-xs font-medium text-ink-2 hover:text-ink transition-colors cursor-pointer"
                                         >
-                                            <FolderOpen className="size-3.5 text-[#1ed760] shrink-0" />
+                                            <FolderOpen className="size-3.5 text-ink-3 shrink-0" />
                                             <span className="truncate max-w-[180px]">{sf.name}</span>
-                                            <span className="text-[10.5px] text-[#b3b3b3] tabular-nums">
+                                            <span className="text-[11px] font-mono text-ink-3 tabular-nums">
                                                 {sf.totalCount}
                                             </span>
                                         </button>
@@ -1398,11 +1398,11 @@ export default function App() {
             {/* External Explorer Drop Overlay */}
             {externalDropHover && (
                 <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs">
-                    <Panel className="flex flex-col items-center gap-3 px-10 py-8 border border-[#1ed760]/50">
+                    <Panel className="flex flex-col items-center gap-3 px-10 py-8">
                         <IconTile icon={FolderPlusIcon} tone="green" size="xl" />
-                        <div className="text-lg font-semibold">Thả thư mục hoặc file vào để Import</div>
-                        <div className="text-small text-default-500">
-                            Tự động giữ cấu trúc thư mục con &amp; bật Auto-Sync
+                        <div className="text-lg font-medium text-ink">Th? th? m?c ho?c t?p v?o ?? nh?p</div>
+                        <div className="text-[13px] text-ink-2">
+                            T? ??ng gi? c?u tr?c th? m?c con v? b?t Auto-Sync
                         </div>
                     </Panel>
                 </div>

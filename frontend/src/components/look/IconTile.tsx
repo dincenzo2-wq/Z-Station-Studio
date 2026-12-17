@@ -1,26 +1,29 @@
 import { cn } from '@heroui/react'
 import type { ComponentType } from 'react'
-import { GLOSS, TONE_GRADIENT, type Tone } from './tones'
+import type { Tone } from './tones'
 
 const SIZES = {
-    xs: 'size-5 rounded-[5px] [&>svg]:size-3',
-    sm: 'size-6 rounded-md [&>svg]:size-3.5',
-    md: 'size-7 rounded-lg [&>svg]:size-4',
-    lg: 'size-9 rounded-[10px] [&>svg]:size-5',
-    xl: 'size-12 rounded-[14px] [&>svg]:size-6',
-    '2xl': 'size-16 rounded-[18px] [&>svg]:size-8',
+    xs: 'size-6 rounded-md [&>svg]:size-3.5',
+    sm: 'size-7 rounded-md [&>svg]:size-4',
+    md: 'size-8 rounded-lg [&>svg]:size-4',
+    lg: 'size-10 rounded-[10px] [&>svg]:size-5',
+    xl: 'size-12 rounded-xl [&>svg]:size-5',
+    '2xl': 'size-16 rounded-2xl [&>svg]:size-7',
 } as const
 
 export type TileSize = keyof typeof SIZES
 
+/**
+ * A quiet neutral tile. Tone is kept in the API for the callers that still pass it,
+ * but the chrome no longer carries per-section hue: color lives in the content.
+ */
 export function IconTile({
     icon: Icon,
-    tone,
     size = 'md',
     className,
 }: {
     icon: ComponentType<{ className?: string }>
-    tone: Tone
+    tone?: Tone
     size?: TileSize
     className?: string
 }) {
@@ -28,9 +31,7 @@ export function IconTile({
         <span
             aria-hidden={true}
             className={cn(
-                'grid shrink-0 place-items-center bg-linear-to-b text-white',
-                GLOSS,
-                TONE_GRADIENT[tone],
+                'grid shrink-0 place-items-center bg-white/[0.05] text-ink-2 ring-1 ring-inset ring-white/[0.06]',
                 SIZES[size],
                 className
             )}

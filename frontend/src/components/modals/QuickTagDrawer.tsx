@@ -73,14 +73,14 @@ export function QuickTagDrawer({
     }
 
     return (
-        <Panel className="w-[292px] shrink-0 h-full flex flex-col border-l border-white/[0.08] rounded-none bg-[#171719]/95">
+        <Panel className="w-[292px] shrink-0 h-full flex flex-col border-l border-white/[0.08] rounded-none bg-[#17191c]/95">
             {/* Drawer Header */}
             <div className="flex items-center justify-between gap-2 px-4 py-3.5 border-b border-white/[0.08]">
                 <div className="flex items-center gap-2.5 min-w-0">
                     <IconTile icon={ZTagIcon} tone="green" size="sm" />
                     <div className="min-w-0">
                         <div className="text-small font-semibold truncate text-white">Tag Nhanh</div>
-                        <div className="text-[11px] text-[#b3b3b3] truncate">
+                        <div className="text-[11px] text-[#a0a5ad] truncate">
                             {selectedItems.length === 0
                                 ? 'Chọn 1 hoặc nhiều file'
                                 : selectedItems.length === 1
@@ -90,7 +90,7 @@ export function QuickTagDrawer({
                     </div>
                 </div>
                 <Button isIconOnly size="sm" variant="light" radius="lg" onPress={onClose}>
-                    <XIcon className="size-4 text-[#b3b3b3] hover:text-white" />
+                    <XIcon className="size-4 text-[#a0a5ad] hover:text-white" />
                 </Button>
             </div>
 
@@ -108,11 +108,11 @@ export function QuickTagDrawer({
                         }
                     }}
                     placeholder="Tìm hoặc tạo tag mới..."
-                    startContent={<SearchIcon className="size-3.5 text-[#b3b3b3]" />}
+                    startContent={<SearchIcon className="size-3.5 text-[#a0a5ad]" />}
                     classNames={{
                         inputWrapper:
-                            'bg-[#252525] hover:bg-[#2c2c2c] border border-white/10 h-8',
-                        input: 'text-xs text-white placeholder:text-[#8e8e8e]',
+                            'bg-[#25292e] hover:bg-[#2c2c2c] border border-white/10 h-8',
+                        input: 'text-xs text-white placeholder:text-[#7a8088]',
                     }}
                 />
                 {canCreateNew && (
@@ -133,12 +133,12 @@ export function QuickTagDrawer({
             {/* Drawer Body */}
             <div className="flex-1 overflow-y-auto show-scrollbar px-3.5 pb-4 flex flex-col gap-4">
                 {selectedItems.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center text-center py-12 px-3 gap-2 text-[#b3b3b3]">
+                    <div className="flex flex-col items-center justify-center text-center py-12 px-3 gap-2 text-[#a0a5ad]">
                         <TagIcon className="size-8 opacity-40" />
                         <div className="text-xs font-medium text-white">
                             Chưa chọn Media nào
                         </div>
-                        <div className="text-[11px] leading-relaxed text-[#b3b3b3]">
+                        <div className="text-[11px] leading-relaxed text-[#a0a5ad]">
                             Click 1 hoặc nhiều file (Ctrl/Shift) để gắn hoặc gỡ tag hàng loạt ngay lập tức.
                         </div>
                     </div>
@@ -148,7 +148,7 @@ export function QuickTagDrawer({
                         <div className="flex flex-col gap-2">
                             <SectionTitle title={`Tag đang gắn (${activeTags.length})`} />
                             {activeTags.length === 0 ? (
-                                <div className="text-[11.5px] text-[#b3b3b3] italic">
+                                <div className="text-[11.5px] text-[#a0a5ad] italic">
                                     Chưa có tag nào trên lựa chọn hiện tại.
                                 </div>
                             ) : (
@@ -198,14 +198,14 @@ export function QuickTagDrawer({
                                                     ? 'bg-[#1ed760] border-[#1ed760] text-black font-bold shadow-sm'
                                                     : hasSome
                                                       ? 'bg-[#1ed760]/20 border-[#1ed760]/50 text-[#1ed760] font-semibold'
-                                                      : 'bg-[#252525] border-white/[0.12] text-[#e5e5e5] hover:bg-[#303030] hover:border-white/25 hover:text-white'
+                                                      : 'bg-[#25292e] border-white/[0.12] text-[#e9ebee] hover:bg-[#303030] hover:border-white/25 hover:text-white'
                                             )}
                                         >
                                             <span>{t.name}</span>
                                             <span
                                                 className={cn(
                                                     'text-[10px] tabular-nums',
-                                                    hasAll ? 'text-black/75 font-bold' : 'text-[#b3b3b3]'
+                                                    hasAll ? 'text-black/75 font-bold' : 'text-[#a0a5ad]'
                                                 )}
                                             >
                                                 {t.count}

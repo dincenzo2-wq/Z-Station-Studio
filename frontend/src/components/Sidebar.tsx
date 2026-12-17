@@ -20,6 +20,8 @@ import { IconTile } from './look/IconTile'
 import { StatusDot } from './look/Status'
 import { TIP } from './look/tip'
 
+const fmt = (n: number) => n.toLocaleString('vi-VN')
+
 function countLinkIssues(nodes: BinNode[]): { broken: number; unlinked: number } {
     let broken = 0
     let unlinked = 0
@@ -192,20 +194,20 @@ function BinTreeRow({
                     e.stopPropagation()
                     setEditingBinId(node.id)
                 }}
-                style={{ paddingLeft: `${8 + depth * 14}px` }}
+                style={{ paddingLeft: `${8 + depth * 12}px` }}
                 className={cn(
-                    'group relative flex items-center gap-1.5 pr-2 py-1.5 rounded-xl text-small font-medium transition-colors cursor-pointer',
+                    'group relative flex items-center gap-1.5 pr-2 h-8 rounded-lg text-[13px] font-medium transition-colors cursor-pointer',
                     active
-                        ? 'bg-[#1f1f1f] text-white font-semibold'
-                        : 'text-[#b3b3b3] hover:text-white hover:bg-[#1a1a1a]',
-                    dropPos === 'inside' && 'ring-2 ring-[#1ed760]/80 bg-[#1ed760]/10'
+                        ? 'bg-[#1d2024] text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]'
+                        : 'text-ink-2 hover:text-ink hover:bg-white/[0.035]',
+                    dropPos === 'inside' && 'ring-1 ring-inset ring-signal/60 bg-signal/[0.06]'
                 )}
             >
                 {dropPos === 'before' && (
-                    <span className="pointer-events-none absolute inset-x-1 top-0 h-0.5 rounded-full bg-[#1ed760] shadow-[0_0_8px_#1ed760]" />
+                    <span className="pointer-events-none absolute inset-x-1 top-0 h-0.5 rounded-full bg-signal" />
                 )}
                 {dropPos === 'after' && (
-                    <span className="pointer-events-none absolute inset-x-1 bottom-0 h-0.5 rounded-full bg-[#1ed760] shadow-[0_0_8px_#1ed760]" />
+                    <span className="pointer-events-none absolute inset-x-1 bottom-0 h-0.5 rounded-full bg-signal" />
                 )}
 
                 <button
@@ -216,7 +218,7 @@ function BinTreeRow({
                         if (node.children.length > 0) onToggleOpen(node.id, !node.isOpen)
                     }}
                     className={cn(
-                        'grid place-items-center size-4 shrink-0 rounded text-[#b3b3b3] hover:text-white',
+                        'grid place-items-center size-4 shrink-0 rounded text-ink-3 hover:text-ink',
                         node.children.length === 0 && 'opacity-0 pointer-events-none'
                     )}
                 >
@@ -227,12 +229,7 @@ function BinTreeRow({
                     )}
                 </button>
 
-                <FolderIcon
-                    className={cn(
-                        'size-4 shrink-0',
-                        active ? 'text-[#1ed760]' : 'text-[#b3b3b3]'
-                    )}
-                />
+                <FolderIcon className={cn('size-4 shrink-0', active ? 'text-ink' : 'text-ink-3')} />
 
                 {isEditing ? (
                     <input
@@ -245,14 +242,14 @@ function BinTreeRow({
                             else if (e.key === 'Escape') setEditingBinId(null)
                         }}
                         onClick={(e) => e.stopPropagation()}
-                        className="flex-1 min-w-0 px-1.5 py-0.5 text-xs rounded bg-black/60 border border-[#1ed760]/70 text-white outline-none"
+                        className="flex-1 min-w-0 px-1.5 py-0.5 text-xs rounded-md bg-canvas border border-signal/60 text-ink outline-none"
                     />
                 ) : (
                     <span className="flex-1 min-w-0 truncate">{node.name}</span>
                 )}
 
-                <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-default-200/70 dark:bg-white/[0.08] text-[#cbcbcb] tabular-nums shrink-0">
-                    {count}
+                <span className="text-[11px] font-mono tabular-nums text-ink-3 shrink-0">
+                    {fmt(count)}
                 </span>
             </div>
 
@@ -343,37 +340,40 @@ export function Sidebar({
         postExternalDrop(files, targetBinId)
     }
 
+    const sidebarAction =
+        'h-8 min-w-0 px-2 text-xs font-medium bg-white/[0.04] text-ink-2 hover:bg-white/[0.08] hover:text-ink ring-1 ring-inset ring-white/[0.06] transition-colors'
+    const dockRow =
+        'flex items-center justify-between gap-2 px-2 h-8 rounded-lg text-xs font-medium text-ink-2 hover:bg-white/[0.04] hover:text-ink transition-colors cursor-pointer text-left'
+
     return (
-        <aside className="flex flex-col w-64 shrink-0 h-full border-r border-white/[0.06] bg-[#121212] px-3 py-4 justify-between">
+        <aside className="flex flex-col w-60 shrink-0 h-full border-r border-white/[0.06] bg-rail px-3 py-4 justify-between">
             {/* Top + Scrollable Tree */}
             <div className="flex flex-col flex-1 min-h-0 gap-4">
                 {/* Brand Block */}
-                <div className="flex items-center gap-3 px-2 shrink-0">
+                <div className="flex items-center gap-3 px-1 shrink-0">
                     <img
                         src={appIconUrl}
                         alt="Z-Station Studio"
-                        className="size-10 rounded-xl shadow-[0_2px_10px_rgba(0,0,0,0.5)] shrink-0 object-cover"
+                        className="size-9 rounded-lg shrink-0 object-cover"
                     />
                     <div className="min-w-0">
-                        <div className="text-sm font-bold tracking-tight truncate text-white">
+                        <div className="text-[15px] font-semibold tracking-tight truncate text-ink">
                             Z-Station Studio
                         </div>
-                        <div className="text-xs text-[#b3b3b3] truncate">
-                            Audio &amp; Media Pool
-                        </div>
+                        <div className="text-xs text-ink-3 truncate">Audio &amp; Media Pool</div>
                     </div>
                 </div>
 
                 {/* Bin Action Buttons + Include Subfolders Switch */}
-                <div className="flex flex-col gap-2 px-1 shrink-0">
+                <div className="flex flex-col gap-2 shrink-0">
                     <div className="grid grid-cols-3 gap-1.5">
                         <Tooltip {...TIP} content="Tạo thư mục Bin mới (Ctrl+N)">
                             <Button
                                 size="sm"
-                                radius="full"
-                                variant="flat"
-                                className="h-8 min-w-0 px-2 text-xs font-medium bg-[#1f1f1f] hover:bg-[#282828] text-white"
-                                startContent={<FolderPlusIcon className="size-3.5 text-[#1ed760] shrink-0" />}
+                                radius="md"
+                                variant="light"
+                                className={sidebarAction}
+                                startContent={<FolderPlusIcon className="size-3.5 text-ink-3 shrink-0" />}
                                 onPress={onCreateBin}
                             >
                                 Bin
@@ -382,34 +382,34 @@ export function Sidebar({
                         <Tooltip {...TIP} content="Import một thư mục từ ổ đĩa thành Bin">
                             <Button
                                 size="sm"
-                                radius="full"
-                                variant="flat"
-                                className="h-8 min-w-0 px-2 text-xs font-medium bg-[#1f1f1f] hover:bg-[#282828] text-white"
-                                startContent={<FolderIcon className="size-3.5 text-[#1ed760] shrink-0" />}
+                                radius="md"
+                                variant="light"
+                                className={sidebarAction}
+                                startContent={<FolderIcon className="size-3.5 text-ink-3 shrink-0" />}
                                 onPress={onImportFolder}
                             >
                                 Thư mục
                             </Button>
                         </Tooltip>
-                        <Tooltip {...TIP} content="Import các file âm thanh/media lẻ">
+                        <Tooltip {...TIP} content="Import các tệp âm thanh / media lẻ">
                             <Button
                                 size="sm"
-                                radius="full"
-                                variant="flat"
-                                className="h-8 min-w-0 px-2 text-xs font-medium bg-[#1f1f1f] hover:bg-[#282828] text-white"
-                                startContent={<FileSimplePlusIcon className="size-3.5 text-[#1ed760] shrink-0" />}
+                                radius="md"
+                                variant="light"
+                                className={sidebarAction}
+                                startContent={<FileSimplePlusIcon className="size-3.5 text-ink-3 shrink-0" />}
                                 onPress={onImportFiles}
                             >
-                                File
+                                Tệp
                             </Button>
                         </Tooltip>
                     </div>
 
-                    <div className="flex items-center justify-between px-1.5 pt-0.5">
-                        <span className="text-xs text-[#b3b3b3]">Gồm thư mục con</span>
+                    <div className="flex items-center justify-between px-1 pt-0.5">
+                        <span className="text-xs text-ink-2">Gồm thư mục con</span>
                         <Switch
                             size="sm"
-                            color="success"
+                            color="primary"
                             isSelected={includeSubfolders}
                             onValueChange={onToggleIncludeSubfolders}
                             aria-label="Bao gồm cả thư mục con"
@@ -445,49 +445,48 @@ export function Sidebar({
                             }
                         }}
                         className={cn(
-                            'flex items-center justify-between w-full px-2.5 py-2 rounded-xl text-small font-semibold transition-colors cursor-pointer text-left shrink-0',
+                            'flex items-center justify-between w-full h-9 px-2 rounded-lg text-[13px] font-medium transition-colors cursor-pointer text-left shrink-0',
                             selectedBinId === null
-                                ? 'bg-[#1f1f1f] text-white'
-                                : 'text-[#b3b3b3] hover:text-white hover:bg-[#1a1a1a]',
-                            rootDropActive && 'ring-2 ring-[#1ed760] bg-[#1ed760]/10'
+                                ? 'bg-[#1d2024] text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]'
+                                : 'text-ink-2 hover:text-ink hover:bg-white/[0.035]',
+                            rootDropActive && 'ring-1 ring-inset ring-signal/60 bg-signal/[0.06]'
                         )}
                     >
                         <span className="flex items-center gap-2.5 min-w-0">
                             <IconTile
                                 icon={LayerGroupIcon}
-                                tone={selectedBinId === null ? 'green' : 'graphite'}
+                                tone="green"
                                 size="sm"
+                                className={selectedBinId === null ? 'bg-white/[0.08] text-ink' : undefined}
                             />
                             <span className="truncate">Thư viện gốc</span>
                         </span>
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-white/[0.08] text-[#b3b3b3] tabular-nums">
-                            {appState.totalFiles}
+                        <span className="text-[11px] font-mono text-ink-3 tabular-nums shrink-0">
+                            {fmt(appState.totalFiles)}
                         </span>
                     </button>
 
-                    <div className="px-2 pt-2 pb-1 flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#b3b3b3]">
-                            Thư mục &amp; Bin
-                        </span>
+                    <div className="px-2 pt-4 pb-2 flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-medium text-ink-3">Thư mục &amp; Bin</span>
                         {(linkIssues.broken > 0 || linkIssues.unlinked > 0) && (
                             <button
                                 type="button"
                                 onClick={onOpenRelinkModal}
                                 title="Kiểm tra & Relink thư mục lỗi / chưa liên kết"
                                 className={cn(
-                                    'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold transition-colors cursor-pointer',
+                                    'inline-flex items-center gap-1 text-[11px] font-medium transition-colors cursor-pointer tabular-nums',
                                     linkIssues.broken > 0
-                                        ? 'bg-[#ffa42b]/20 text-[#ffa42b] border border-[#ffa42b]/40 hover:bg-[#ffa42b]/30'
-                                        : 'bg-white/[0.08] text-[#cbcbcb] hover:bg-white/[0.15] hover:text-white'
+                                        ? 'text-[#d6a24a] hover:text-[#e8bb6a]'
+                                        : 'text-ink-3 hover:text-ink'
                                 )}
                             >
                                 {linkIssues.broken > 0 ? (
                                     <>
                                         <AlertTriangle className="size-3 shrink-0" />
-                                        <span>{linkIssues.broken} lỗi link</span>
+                                        <span>{fmt(linkIssues.broken)} link lỗi</span>
                                     </>
                                 ) : (
-                                    <span>{linkIssues.unlinked} chưa link</span>
+                                    <span>{fmt(linkIssues.unlinked)} chưa link</span>
                                 )}
                             </button>
                         )}
@@ -520,13 +519,13 @@ export function Sidebar({
                 </nav>
             </div>
 
-            {/* Bottom Pinned Utility Dock (exact Rclone-Sync Studio lines 400-433) */}
-            <div className="flex flex-col gap-1 pt-3 border-t border-default-200/60 dark:border-white/[0.07] shrink-0">
+            {/* Bottom Pinned Utility Dock */}
+            <div className="flex flex-col gap-1 pt-3 border-t border-white/[0.06] shrink-0">
                 {appState.hasUpdateAvailable && appState.latestVersion && (
                     <button
                         type="button"
                         onClick={onQuickInstallUpdate}
-                        className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold text-success bg-success/15 hover:bg-success/25 border border-success/30 transition-colors cursor-pointer"
+                        className="flex items-center justify-between gap-2 px-2 h-8 rounded-lg text-xs font-medium text-signal bg-signal/[0.08] hover:bg-signal/[0.12] ring-1 ring-inset ring-signal/20 transition-colors cursor-pointer"
                     >
                         <span className="flex items-center gap-2 min-w-0">
                             <DownloadBracketIcon className="size-4 shrink-0" />
@@ -536,53 +535,41 @@ export function Sidebar({
                     </button>
                 )}
 
-                <button
-                    type="button"
-                    onClick={onOpenTagsModal}
-                    className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-default-600 hover:bg-default-100/80 dark:hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
-                >
-                    <IconTile icon={TagSimpleIcon} tone="orange" size="xs" />
-                    <span className="flex-1 truncate">Quản lý Tag</span>
+                <button type="button" onClick={onOpenTagsModal} className={dockRow}>
+                    <span className="flex items-center gap-2.5 min-w-0">
+                        <IconTile icon={TagSimpleIcon} size="xs" />
+                        <span className="truncate">Quản lý tag</span>
+                    </span>
                 </button>
 
-                <button
-                    type="button"
-                    onClick={onOpenCacheModal}
-                    className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-xs font-medium text-default-600 hover:bg-default-100/80 dark:hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
-                >
+                <button type="button" onClick={onOpenCacheModal} className={dockRow}>
                     <span className="flex items-center gap-2.5 min-w-0">
-                        <IconTile icon={HardDriveIcon} tone="violet" size="xs" />
-                        <span className="truncate">Quản lý Cache</span>
+                        <IconTile icon={HardDriveIcon} size="xs" />
+                        <span className="truncate">Quản lý cache</span>
                     </span>
-                    <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-white/[0.07] text-[#cbcbcb] tabular-nums shrink-0">
+                    <span className="text-[11px] font-mono text-ink-3 tabular-nums shrink-0">
                         {appState.cacheSizeText}
                     </span>
                 </button>
 
-                <button
-                    type="button"
-                    onClick={onOpenUpdateModal}
-                    className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-xs font-medium text-default-600 hover:bg-default-100/80 dark:hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
-                >
+                <button type="button" onClick={onOpenUpdateModal} className={dockRow}>
                     <span className="flex items-center gap-2.5 min-w-0">
-                        <IconTile icon={GearIcon} tone="green" size="xs" />
+                        <IconTile icon={GearIcon} size="xs" />
                         <span className="truncate">Kiểm tra cập nhật</span>
                     </span>
-                    <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-white/[0.07] text-[#cbcbcb] tabular-nums shrink-0">
+                    <span className="text-[11px] font-mono text-ink-3 tabular-nums shrink-0">
                         v{appState.version}
                     </span>
                 </button>
 
-                <button
-                    type="button"
-                    onClick={onOpenShortcutsModal}
-                    className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-xs font-medium text-default-600 hover:bg-default-100/80 dark:hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
-                >
+                <button type="button" onClick={onOpenShortcutsModal} className={dockRow}>
                     <span className="flex items-center gap-2.5 min-w-0">
-                        <IconTile icon={KeyboardIcon} tone="graphite" size="xs" />
+                        <IconTile icon={KeyboardIcon} size="xs" />
                         <span className="truncate">Bảng phím tắt</span>
                     </span>
-                    <span className="text-[11px] text-default-400 font-mono">F1</span>
+                    <kbd className="text-[10.5px] font-mono text-ink-3 px-1.5 py-0.5 rounded border border-white/[0.08] bg-white/[0.03]">
+                        F1
+                    </kbd>
                 </button>
             </div>
         </aside>

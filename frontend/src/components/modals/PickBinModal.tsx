@@ -11,7 +11,10 @@ import { Folder as FolderIcon, FolderPlus as FolderPlusIcon } from '@zappicon/re
 import { Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { BinNode } from '../../lib/types'
+import { AssetTile } from '../look/AssetTile'
+import { assetToneOfBin } from '../look/assetTone'
 import { IconTile } from '../look/IconTile'
+import { MODAL_BASE, MODAL_SUBTITLE, MODAL_TITLE } from '../look/modal'
 
 interface FlatBin {
     id: string
@@ -57,18 +60,14 @@ export function PickBinModal({
             onOpenChange={(open) => !open && onClose()}
             size="md"
             backdrop="blur"
-            classNames={{
-                base: 'bg-[#1b1b1d] border border-white/[0.08] rounded-2xl text-foreground',
-                header: 'border-b border-white/[0.08] py-4',
-                footer: 'border-t border-white/[0.08] py-3',
-            }}
+            classNames={MODAL_BASE}
         >
             <ModalContent>
                 <ModalHeader className="flex items-center gap-3">
-                    <IconTile icon={FolderPlusIcon} tone="green" size="md" />
+                    <IconTile icon={FolderPlusIcon} size="md" />
                     <div>
-                        <div className="text-base font-semibold">Cho vào Bin</div>
-                        <div className="text-xs font-normal text-[#a0a5ad]">
+                        <div className={MODAL_TITLE}>Cho vào Bin</div>
+                        <div className={MODAL_SUBTITLE}>
                             Chọn Bin đích để thêm {selectedCount} file đang chọn
                         </div>
                     </div>
@@ -78,19 +77,20 @@ export function PickBinModal({
                     <Input
                         size="sm"
                         variant="flat"
-                        radius="full"
+                        radius="sm"
                         value={search}
                         onValueChange={setSearch}
                         placeholder="Tìm tên Bin..."
-                        startContent={<Search className="size-3.5 text-[#a0a5ad]" />}
+                        startContent={<Search className="size-3.5 text-ink-3" />}
                         classNames={{
-                            inputWrapper: 'bg-[#25292e] border border-white/[0.08]',
+                            inputWrapper: 'bg-white/[0.05] border border-white/[0.08]',
+                            input: 'text-[13px] text-ink placeholder:text-ink-3',
                         }}
                     />
 
                     <div className="max-h-[320px] overflow-y-auto show-scrollbar flex flex-col gap-1 pr-1">
                         {filtered.length === 0 ? (
-                            <div className="py-10 text-center text-xs text-[#a0a5ad]">
+                            <div className="py-10 text-center text-xs text-ink-2">
                                 Chưa có Bin nào phù hợp.
                             </div>
                         ) : (
@@ -108,16 +108,20 @@ export function PickBinModal({
                                             setBusyId(null)
                                         }
                                     }}
-                                    style={{ paddingLeft: `${12 + b.depth * 18}px` }}
-                                    className="w-full flex items-center justify-between gap-2 pr-3 py-2 rounded-xl bg-white/[0.03] hover:bg-[#1ed760]/15 border border-transparent hover:border-[#1ed760]/35 text-left transition-colors"
+                                    style={{ paddingLeft: `${10 + b.depth * 18}px` }}
+                                    className="w-full flex items-center justify-between gap-2 pr-3 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.05] hover:border-white/[0.10] text-left transition-colors"
                                 >
-                                    <span className="flex items-center gap-2 min-w-0">
-                                        <FolderIcon className="size-4 text-[#1ed760] shrink-0" />
-                                        <span className="text-[13px] font-medium truncate">
+                                    <span className="flex items-center gap-2.5 min-w-0">
+                                        <AssetTile
+                                            icon={FolderIcon}
+                                            tone={assetToneOfBin({ id: b.id, name: b.name })}
+                                            size="xs"
+                                        />
+                                        <span className="text-[13px] font-medium text-ink truncate">
                                             {b.name}
                                         </span>
                                     </span>
-                                    <span className="text-[11px] text-default-500 tabular-nums shrink-0">
+                                    <span className="text-[11px] font-mono text-ink-3 tabular-nums shrink-0">
                                         {b.totalCount}
                                     </span>
                                 </button>
@@ -127,7 +131,7 @@ export function PickBinModal({
                 </ModalBody>
 
                 <ModalFooter>
-                    <Button size="sm" variant="flat" radius="lg" onPress={onClose}>
+                    <Button size="sm" variant="flat" radius="sm" onPress={onClose}>
                         Hủy
                     </Button>
                 </ModalFooter>

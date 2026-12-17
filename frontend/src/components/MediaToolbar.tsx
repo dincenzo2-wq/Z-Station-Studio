@@ -9,16 +9,17 @@ import {
 } from '@zappicon/react'
 import { List as ListIcon, Piano as PianoIcon } from 'lucide-react'
 import type { MediaType } from '../lib/types'
+import { ASSET_DOT, type AssetTone } from './look/assetTone'
 import { TIP } from './look/tip'
 
 const fmt = (n: number) => n.toLocaleString('vi-VN')
 
-const MEDIA_TABS: { id: MediaType; label: string }[] = [
+const MEDIA_TABS: { id: MediaType; label: string; tone?: AssetTone }[] = [
     { id: 'all', label: 'Tất cả' },
-    { id: 'audio', label: 'Audio' },
-    { id: 'video', label: 'Video' },
-    { id: 'image', label: 'Ảnh' },
-    { id: 'design', label: 'Design' },
+    { id: 'audio', label: 'Audio', tone: 'magenta' },
+    { id: 'video', label: 'Video', tone: 'violet' },
+    { id: 'image', label: 'Ảnh', tone: 'orange' },
+    { id: 'design', label: 'Design', tone: 'coral' },
 ]
 
 const SEGMENTED = 'flex items-center h-8 p-0.5 rounded-lg bg-[#0f1113] ring-1 ring-inset ring-white/[0.06]'
@@ -161,8 +162,14 @@ export function MediaToolbar({
                                 variant="light"
                                 disableRipple
                                 onPress={() => onChangeMediaType(t.id)}
-                                className={cn(active ? SEGMENT_ON : SEGMENT_OFF)}
+                                className={cn(active ? SEGMENT_ON : SEGMENT_OFF, 'inline-flex items-center gap-1.5')}
                             >
+                                {t.tone && (
+                                    <span
+                                        aria-hidden="true"
+                                        className={cn('size-1.5 rounded-full shrink-0', ASSET_DOT[t.tone])}
+                                    />
+                                )}
                                 {t.label}
                             </Button>
                         )

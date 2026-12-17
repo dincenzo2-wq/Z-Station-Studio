@@ -17,6 +17,8 @@ import appIconUrl from '../assets/app-icon.png'
 import { postExternalDrop } from '../lib/bridge'
 import type { AppState, BinDropPosition, BinNode } from '../lib/types'
 import { IconTile } from './look/IconTile'
+import { AssetTile } from './look/AssetTile'
+import { assetToneOfBin } from './look/assetTone'
 import { StatusDot } from './look/Status'
 import { TIP } from './look/tip'
 
@@ -229,7 +231,11 @@ function BinTreeRow({
                     )}
                 </button>
 
-                <FolderIcon className={cn('size-4 shrink-0', active ? 'text-ink' : 'text-ink-3')} />
+                {depth === 0 ? (
+                    <AssetTile icon={FolderIcon} tone={assetToneOfBin(node)} size="sm" />
+                ) : (
+                    <FolderIcon className={cn('size-4 shrink-0', active ? 'text-ink' : 'text-ink-3')} />
+                )}
 
                 {isEditing ? (
                     <input

@@ -1,13 +1,12 @@
 import {
     Button,
+    cn,
     Input,
     Modal,
     ModalBody,
     ModalContent,
     ModalFooter,
     ModalHeader,
-    Tab,
-    Tabs,
 } from '@heroui/react'
 import { ArrowsRotate as RefreshIcon, TagSimple as ZTagIcon } from '@zappicon/react'
 import {
@@ -20,7 +19,6 @@ import {
     Plus,
     Save,
     Search,
-    Sparkles,
     Trash2,
     X,
 } from 'lucide-react'
@@ -29,6 +27,7 @@ import { invoke } from '../../lib/bridge'
 import type { AppState, TagFileStats, TagSummary } from '../../lib/types'
 import { toneButton } from '../look/buttons'
 import { IconTile } from '../look/IconTile'
+import { MODAL_BASE, MODAL_TITLE, MODAL_SUBTITLE } from '../look/modal'
 import { SectionTitle } from '../look/SectionTitle'
 import { toastError, toastSuccess } from '../toast'
 
@@ -196,50 +195,57 @@ export function TagManagerModal({
             onOpenChange={(open) => !open && onClose()}
             size="xl"
             backdrop="blur"
-            classNames={{
-                base: 'bg-[#1b1b1d] border border-white/[0.08] rounded-2xl text-foreground',
-                header: 'border-b border-white/[0.08] py-3.5',
-                footer: 'border-t border-white/[0.08] py-3',
-            }}
+            classNames={MODAL_BASE}
         >
             <ModalContent>
                 <ModalHeader className="flex items-center justify-between gap-3 pr-10">
                     <div className="flex items-center gap-3 min-w-0">
-                        <IconTile icon={ZTagIcon} tone="green" size="md" />
+                        <IconTile icon={ZTagIcon} size="md" />
                         <div className="min-w-0">
-                            <div className="text-base font-semibold">Quản lý Tag &amp; File Đồng bộ</div>
-                            <div className="text-xs font-normal text-[#a0a5ad]">
-                                {allTags.length} tag • Quản lý kho Tag và file sfx-settings-sync.json
+                            <div className={MODAL_TITLE}>Quản lý tag &amp; file đồng bộ</div>
+                            <div className={MODAL_SUBTITLE}>
+                                {allTags.length} tag · Quản lý kho tag và file sfx-settings-sync.json
                             </div>
                         </div>
                     </div>
                 </ModalHeader>
 
                 <ModalBody className="py-4 flex flex-col gap-3">
-                    <Tabs
-                        size="sm"
-                        radius="full"
-                        selectedKey={activeTab}
-                        onSelectionChange={(k) => setActiveTab(k as 'tags' | 'file')}
-                        classNames={{
-                            tabList: 'bg-[#121316] border border-white/[0.07] p-1 w-full',
-                            cursor: 'bg-[#1ed760]',
-                            tab: 'h-7 text-xs font-medium',
-                            tabContent:
-                                'text-[#a0a5ad] group-data-[selected=true]:text-black group-data-[selected=true]:font-bold',
-                        }}
+                    <div
+                        role="tablist"
+                        aria-label="Quản lý tag"
+                        className="grid grid-cols-2 gap-0.5 p-0.5 rounded-lg bg-[#0f1113] ring-1 ring-inset ring-white/[0.06]"
                     >
-                        <Tab key="tags" title={`Danh sách Tag (${allTags.length})`} />
-                        <Tab
-                            key="file"
-                            title={
-                                <span className="flex items-center gap-1.5">
-                                    <FileJson2 className="size-3.5" />
-                                    <span>File Tag &amp; Đồng bộ</span>
-                                </span>
-                            }
-                        />
-                    </Tabs>
+                        <button
+                            type="button"
+                            role="tab"
+                            aria-selected={activeTab === 'tags'}
+                            onClick={() => setActiveTab('tags')}
+                            className={cn(
+                                'h-8 rounded-md text-xs font-medium transition-colors inline-flex items-center justify-center gap-1.5',
+                                activeTab === 'tags'
+                                    ? 'bg-[#25292e] text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]'
+                                    : 'text-ink-3 hover:text-ink'
+                            )}
+                        >
+                            Danh sách tag ({allTags.length})
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            aria-selected={activeTab === 'file'}
+                            onClick={() => setActiveTab('file')}
+                            className={cn(
+                                'h-8 rounded-md text-xs font-medium transition-colors inline-flex items-center justify-center gap-1.5',
+                                activeTab === 'file'
+                                    ? 'bg-[#25292e] text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]'
+                                    : 'text-ink-3 hover:text-ink'
+                            )}
+                        >
+                            <FileJson2 className="size-3.5" />
+                            File tag &amp; đồng bộ
+                        </button>
+                    </div>
 
                     {activeTab === 'tags' ? (
                         <div className="flex flex-col gap-3">
@@ -248,11 +254,11 @@ export function TagManagerModal({
                                 <Input
                                     size="sm"
                                     variant="flat"
-                                    radius="lg"
+                                    radius="sm"
                                     value={newTagName}
                                     onValueChange={setNewTagName}
                                     onKeyDown={(e) => e.key === 'Enter' && void handleCreate()}
-                                    placeholder="Nhập tên tag mới (VD: Cinematic, Whoosh, Overlay...)"
+                                    placeholder="Nhập tên tag mới..."
                                     classNames={{
                                         inputWrapper:
                                             'bg-white/[0.05] hover:bg-white/[0.08] border border-white/[0.08]',
@@ -260,14 +266,14 @@ export function TagManagerModal({
                                 />
                                 <Button
                                     size="sm"
-                                    radius="lg"
+                                    radius="sm"
                                     isDisabled={!newTagName.trim()}
                                     isLoading={busy}
                                     className={toneButton('blue')}
                                     startContent={<Plus className="size-4" />}
                                     onPress={() => void handleCreate()}
                                 >
-                                    Thêm Tag
+                                    Thêm tag
                                 </Button>
                             </div>
 
@@ -275,11 +281,11 @@ export function TagManagerModal({
                             <Input
                                 size="sm"
                                 variant="flat"
-                                radius="lg"
+                                radius="sm"
                                 value={search}
                                 onValueChange={setSearch}
                                 placeholder="Lọc danh sách tag..."
-                                startContent={<Search className="size-3.5 text-default-400" />}
+                                startContent={<Search className="size-3.5 text-ink-3" />}
                                 classNames={{
                                     inputWrapper: 'bg-white/[0.03] border border-white/[0.06]',
                                 }}
@@ -288,7 +294,7 @@ export function TagManagerModal({
                             {/* Tag List */}
                             <div className="max-h-[320px] overflow-y-auto show-scrollbar flex flex-col gap-1.5 pr-1">
                                 {filtered.length === 0 ? (
-                                    <div className="py-10 text-center text-xs text-default-500">
+                                    <div className="py-10 text-center text-xs text-ink-2">
                                         Không tìm thấy tag nào.
                                     </div>
                                 ) : (
@@ -297,12 +303,13 @@ export function TagManagerModal({
                                         return (
                                             <div
                                                 key={t.name}
-                                                className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.05] transition-colors"
+                                                className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.05] transition-colors"
                                             >
                                                 {isEditing ? (
                                                     <div className="flex items-center gap-1.5 flex-1">
                                                         <Input
                                                             size="sm"
+                                                            radius="sm"
                                                             autoFocus
                                                             value={editValue}
                                                             onValueChange={setEditValue}
@@ -312,7 +319,7 @@ export function TagManagerModal({
                                                                 if (e.key === 'Escape') setEditingTag(null)
                                                             }}
                                                             classNames={{
-                                                                inputWrapper: 'h-7 min-h-7 bg-black/40',
+                                                                inputWrapper: 'h-7 min-h-7 bg-black/40 border border-white/[0.08]',
                                                             }}
                                                         />
                                                         <Button
@@ -336,10 +343,10 @@ export function TagManagerModal({
                                                 ) : (
                                                     <>
                                                         <div className="flex items-center gap-2.5 min-w-0">
-                                                            <span className="text-xs font-medium truncate">
+                                                            <span className="text-[13px] font-medium text-ink truncate">
                                                                 {t.name}
                                                             </span>
-                                                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/[0.06] text-default-400 tabular-nums">
+                                                            <span className="text-[11px] font-mono text-ink-3 tabular-nums shrink-0">
                                                                 {t.count} file
                                                             </span>
                                                         </div>
@@ -348,28 +355,28 @@ export function TagManagerModal({
                                                                 isIconOnly
                                                                 size="sm"
                                                                 variant="light"
-                                                                radius="lg"
+                                                                radius="sm"
                                                                 title="Đổi tên tag"
                                                                 onPress={() => {
                                                                     setEditingTag(t.name)
                                                                     setEditValue(t.name)
                                                                 }}
                                                             >
-                                                                <Pencil className="size-3.5 text-default-400" />
+                                                                <Pencil className="size-3.5 text-ink-3" />
                                                             </Button>
                                                             <Button
                                                                 isIconOnly
                                                                 size="sm"
                                                                 variant="light"
                                                                 color="danger"
-                                                                radius="lg"
+                                                                radius="sm"
                                                                 title="Xóa tag khỏi toàn bộ thư viện"
                                                                 onPress={async () => {
                                                                     await onDeleteTag(t.name)
                                                                     void loadFileStats()
                                                                 }}
                                                             >
-                                                                <Trash2 className="size-3.5 text-rose-400" />
+                                                                <Trash2 className="size-3.5 text-[#e5676c]" />
                                                             </Button>
                                                         </div>
                                                     </>
@@ -385,44 +392,44 @@ export function TagManagerModal({
                             {/* Active Sync File Card */}
                             <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06] flex flex-col gap-2">
                                 <div className="flex items-center justify-between gap-2">
-                                    <SectionTitle title="File Tag đồng bộ đang dùng" />
+                                    <SectionTitle title="File tag đồng bộ đang dùng" />
                                     <span
-                                        className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${
+                                        className={`text-[11px] px-2 py-0.5 rounded-md font-medium border ${
                                             fileStats?.exists
-                                                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30'
-                                                : 'bg-amber-500/15 text-amber-300 border border-amber-400/30'
+                                                ? 'bg-[#4cc38a]/10 text-[#4cc38a] border-[#4cc38a]/25'
+                                                : 'bg-[#d6a24a]/10 text-[#d6a24a] border-[#d6a24a]/25'
                                         }`}
                                     >
                                         {fileStats?.exists
-                                            ? `Đang liên kết • ${fileStats.fileSizeText}`
+                                            ? `Đang liên kết · ${fileStats.fileSizeText}`
                                             : 'Chưa tồn tại file'}
                                     </span>
                                 </div>
 
-                                <div className="text-xs font-mono text-default-300 bg-black/35 px-2.5 py-2 rounded-lg break-all border border-white/[0.05]">
+                                <div className="text-xs font-mono text-ink-2 bg-canvas px-2.5 py-2 rounded-lg break-all border border-white/[0.06]">
                                     {fileStats?.filePath || 'Đang tải...'}
                                 </div>
 
-                                <div className="flex items-center justify-between text-[11px] text-default-500">
+                                <div className="flex items-center justify-between text-[11px] text-ink-2">
                                     <span>Cập nhật gần nhất: {fileStats?.lastModifiedText ?? '--'}</span>
-                                    <span>{fileStats?.binCount ?? 0} Thư mục Bin</span>
+                                    <span>{fileStats?.binCount ?? 0} thư mục Bin</span>
                                 </div>
 
                                 <div className="flex flex-wrap items-center gap-2 pt-1">
                                     <Button
                                         size="sm"
-                                        radius="lg"
+                                        radius="sm"
                                         isLoading={busy}
                                         className={toneButton('blue')}
                                         startContent={!busy && <Link2 className="size-3.5" />}
                                         onPress={() => void handleLinkTagFile()}
                                     >
-                                        Chọn / Liên kết File Tag...
+                                        Chọn / liên kết file tag...
                                     </Button>
                                     <Button
                                         size="sm"
                                         variant="flat"
-                                        radius="lg"
+                                        radius="sm"
                                         isDisabled={busy}
                                         startContent={<RefreshIcon className="size-3.5" />}
                                         onPress={() => void handleSyncNow()}
@@ -432,7 +439,7 @@ export function TagManagerModal({
                                     <Button
                                         size="sm"
                                         variant="flat"
-                                        radius="lg"
+                                        radius="sm"
                                         startContent={<FolderOpen className="size-3.5" />}
                                         onPress={() => void invoke('tagfile:openLocation')}
                                     >
@@ -444,26 +451,26 @@ export function TagManagerModal({
                             {/* Stats Grid */}
                             <div className="grid grid-cols-4 gap-2.5">
                                 <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
-                                    <div className="text-[11px] text-default-500">Tag duy nhất</div>
-                                    <div className="text-base font-bold mt-0.5 tabular-nums text-[#1ed760]">
+                                    <div className="text-[11px] text-ink-2">Tag duy nhất</div>
+                                    <div className="text-base font-semibold mt-0.5 tabular-nums text-ink">
                                         {fileStats?.uniqueTagCount ?? allTags.length}
                                     </div>
                                 </div>
                                 <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
-                                    <div className="text-[11px] text-default-500">Đã gắn Tag</div>
-                                    <div className="text-base font-bold mt-0.5 tabular-nums text-emerald-400">
+                                    <div className="text-[11px] text-ink-2">Đã gắn tag</div>
+                                    <div className="text-base font-semibold mt-0.5 tabular-nums text-[#4cc38a]">
                                         {fileStats?.taggedFileCount ?? 0}
                                     </div>
                                 </div>
                                 <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
-                                    <div className="text-[11px] text-default-500">Chưa gắn Tag</div>
-                                    <div className="text-base font-bold mt-0.5 tabular-nums text-amber-400">
+                                    <div className="text-[11px] text-ink-2">Chưa gắn tag</div>
+                                    <div className="text-base font-semibold mt-0.5 tabular-nums text-[#d6a24a]">
                                         {fileStats?.untaggedFileCount ?? 0}
                                     </div>
                                 </div>
                                 <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
-                                    <div className="text-[11px] text-default-500">Bản sao lưu</div>
-                                    <div className="text-base font-bold mt-0.5 tabular-nums">
+                                    <div className="text-[11px] text-ink-2">Bản sao lưu</div>
+                                    <div className="text-base font-semibold mt-0.5 tabular-nums">
                                         {fileStats?.backupFileCount ?? 0}
                                     </div>
                                 </div>
@@ -471,14 +478,14 @@ export function TagManagerModal({
 
                             {/* Backup & Optimize Actions */}
                             <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06] flex flex-col gap-2.5">
-                                <SectionTitle title="Sao lưu & Tối ưu hóa dữ liệu" />
+                                <SectionTitle title="Sao lưu &amp; tối ưu dữ liệu" />
                                 <div className="flex flex-wrap items-center gap-2">
                                     <Button
                                         size="sm"
                                         variant="flat"
-                                        radius="lg"
+                                        radius="sm"
                                         isDisabled={busy}
-                                        startContent={<Save className="size-3.5 text-emerald-400" />}
+                                        startContent={<Save className="size-3.5" />}
                                         onPress={() => void handleBackup(false)}
                                     >
                                         Sao lưu nhanh
@@ -486,9 +493,9 @@ export function TagManagerModal({
                                     <Button
                                         size="sm"
                                         variant="flat"
-                                        radius="lg"
+                                        radius="sm"
                                         isDisabled={busy}
-                                        startContent={<Download className="size-3.5 text-[#1ed760]" />}
+                                        startContent={<Download className="size-3.5" />}
                                         onPress={() => void handleBackup(true)}
                                     >
                                         Xuất ra JSON...
@@ -496,21 +503,21 @@ export function TagManagerModal({
                                     <Button
                                         size="sm"
                                         variant="flat"
-                                        radius="lg"
+                                        radius="sm"
                                         isDisabled={busy}
-                                        startContent={<Sparkles className="size-3.5 text-violet-400" />}
+                                        startContent={<RefreshIcon className="size-3.5" />}
                                         onPress={() => void handleOptimize()}
                                     >
-                                        Tối ưu File Tag &amp; Index
+                                        Tối ưu file tag &amp; index
                                     </Button>
                                     <Button
                                         size="sm"
                                         variant="light"
-                                        radius="lg"
-                                        startContent={<FolderOpen className="size-3.5" />}
+                                        radius="sm"
+                                        startContent={<FolderOpen className="size-3.5 text-ink-3" />}
                                         onPress={() => void invoke('tagfile:openBackupsDir')}
                                     >
-                                        Mở thư mục Backup
+                                        Mở thư mục backup
                                     </Button>
                                 </div>
                             </div>
@@ -519,7 +526,7 @@ export function TagManagerModal({
                 </ModalBody>
 
                 <ModalFooter>
-                    <Button size="sm" variant="flat" radius="lg" onPress={onClose}>
+                    <Button size="sm" variant="flat" radius="sm" onPress={onClose}>
                         Đóng
                     </Button>
                 </ModalFooter>

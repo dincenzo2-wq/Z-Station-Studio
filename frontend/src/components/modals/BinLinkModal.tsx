@@ -15,6 +15,7 @@ import { invoke } from '../../lib/bridge'
 import type { BinNode } from '../../lib/types'
 import { toneButton } from '../look/buttons'
 import { IconTile } from '../look/IconTile'
+import { MODAL_BASE, MODAL_SUBTITLE, MODAL_TITLE } from '../look/modal'
 
 export function BinLinkModal({
     bin,
@@ -74,18 +75,14 @@ export function BinLinkModal({
             onOpenChange={(open) => !open && onClose()}
             size="lg"
             backdrop="blur"
-            classNames={{
-                base: 'bg-[#1b1b1d] border border-white/[0.08] rounded-2xl text-foreground',
-                header: 'border-b border-white/[0.08] py-4',
-                footer: 'border-t border-white/[0.08] py-3',
-            }}
+            classNames={MODAL_BASE}
         >
             <ModalContent>
                 <ModalHeader className="flex items-center gap-3">
-                    <IconTile icon={FolderIcon} tone="green" size="md" />
+                    <IconTile icon={FolderIcon} size="md" />
                     <div>
-                        <div className="text-base font-semibold">Cài đặt & Liên kết Thư mục Bin</div>
-                        <div className="text-xs font-normal text-default-500">
+                        <div className={MODAL_TITLE}>Cài đặt &amp; liên kết thư mục Bin</div>
+                        <div className={MODAL_SUBTITLE}>
                             Liên kết Bin với thư mục trên ổ đĩa để đồng bộ file mới chỉ với 1 click
                         </div>
                     </div>
@@ -93,7 +90,7 @@ export function BinLinkModal({
 
                 <ModalBody className="py-4 flex flex-col gap-4">
                     {bin?.linkedPath && bin.isLinkValid === false && (
-                        <div className="flex items-start gap-2.5 rounded-xl border border-[#ffa42b]/35 bg-[#ffa42b]/12 px-3.5 py-2.5 text-[12px] text-[#ffa42b]">
+                        <div className="flex items-start gap-2.5 rounded-xl border border-[#d6a24a]/35 bg-[#d6a24a]/12 px-3.5 py-2.5 text-[12px] text-[#d6a24a]">
                             <AlertTriangle className="size-4 shrink-0 mt-0.5" />
                             <div>
                                 <div className="font-semibold">
@@ -110,7 +107,7 @@ export function BinLinkModal({
                         label="Tên hiển thị của Bin"
                         labelPlacement="outside"
                         size="sm"
-                        radius="lg"
+                        radius="sm"
                         value={name}
                         onValueChange={setName}
                         classNames={{
@@ -119,13 +116,13 @@ export function BinLinkModal({
                     />
 
                     <div className="flex flex-col gap-1.5">
-                        <label className="text-xs text-default-400">
+                        <label className="text-xs text-ink-3">
                             Đường dẫn thư mục ổ đĩa liên kết
                         </label>
                         <div className="flex items-center gap-2">
                             <Input
                                 size="sm"
-                                radius="lg"
+                                radius="sm"
                                 value={linkedPath}
                                 onValueChange={setLinkedPath}
                                 placeholder="Chưa liên kết thư mục ổ đĩa..."
@@ -137,7 +134,7 @@ export function BinLinkModal({
                             <Button
                                 size="sm"
                                 variant="flat"
-                                radius="lg"
+                                radius="sm"
                                 startContent={<FolderOpen className="size-3.5" />}
                                 onPress={() => void handleBrowse()}
                             >
@@ -149,7 +146,7 @@ export function BinLinkModal({
                     <div className="flex items-center justify-between px-3.5 py-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                         <div>
                             <div className="text-xs font-medium">Bật đồng bộ tự động (Auto-Sync)</div>
-                            <div className="text-[11px] text-default-500">
+                            <div className="text-[11px] text-ink-2">
                                 Tự động quét bổ sung file mới khi nhấn Làm mới hoặc Đồng bộ
                             </div>
                         </div>
@@ -165,7 +162,7 @@ export function BinLinkModal({
                                     size="sm"
                                     variant="flat"
                                     color="danger"
-                                    radius="lg"
+                                    radius="sm"
                                     isDisabled={busy}
                                     startContent={<Unlink className="size-3.5" />}
                                     onPress={async () => {
@@ -184,7 +181,7 @@ export function BinLinkModal({
                                 <Button
                                     size="sm"
                                     variant="flat"
-                                    radius="lg"
+                                    radius="sm"
                                     isDisabled={busy}
                                     startContent={<RefreshIcon className="size-3.5" />}
                                     onPress={async () => {
@@ -203,12 +200,12 @@ export function BinLinkModal({
                         )}
                     </div>
                     <div className="flex items-center gap-2">
-                        <Button size="sm" variant="flat" radius="lg" onPress={onClose}>
+                        <Button size="sm" variant="flat" radius="sm" onPress={onClose}>
                             Hủy
                         </Button>
                         <Button
                             size="sm"
-                            radius="lg"
+                            radius="sm"
                             isLoading={busy}
                             className={toneButton('blue')}
                             onPress={() => void handleSave()}

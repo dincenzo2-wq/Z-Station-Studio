@@ -7,12 +7,14 @@ import {
     ModalFooter,
     ModalHeader,
 } from '@heroui/react'
-import { Film as FilmIcon, Image as ImageIcon, PenNib as PenNibIcon } from '@zappicon/react'
+import { Film as FilmIcon, Image as ImageIcon, Music as MusicIcon, PenNib as PenNibIcon } from '@zappicon/react'
 import { ExternalLink, FolderOpen, GripVertical } from 'lucide-react'
 import { invoke } from '../../lib/bridge'
 import type { MediaItem } from '../../lib/types'
+import { AssetTile } from '../look/AssetTile'
+import { assetToneOfMedia } from '../look/assetTone'
 import { toneButton } from '../look/buttons'
-import { IconTile } from '../look/IconTile'
+import { MODAL_BASE } from '../look/modal'
 
 export function MediaPreviewModal({
     item,
@@ -34,28 +36,26 @@ export function MediaPreviewModal({
             onOpenChange={(open) => !open && onClose()}
             size="4xl"
             backdrop="blur"
-            classNames={{
-                base: 'bg-[#161618] border border-white/[0.10] rounded-2xl text-foreground',
-                header: 'border-b border-white/[0.08] py-3.5',
-                footer: 'border-t border-white/[0.08] py-3',
-            }}
+            classNames={MODAL_BASE}
         >
             <ModalContent>
                 <ModalHeader className="flex items-center gap-3 pr-10">
-                    <IconTile
+                    <AssetTile
                         icon={
                             isVideo
                                 ? FilmIcon
                                 : item.mediaType === 'design'
                                   ? PenNibIcon
-                                  : ImageIcon
+                                  : item.mediaType === 'image'
+                                    ? ImageIcon
+                                    : MusicIcon
                         }
-                        tone={isVideo ? 'blue' : item.mediaType === 'design' ? 'violet' : 'green'}
-                        size="sm"
+                        tone={assetToneOfMedia(item.mediaType)}
+                        size="lg"
                     />
                     <div className="min-w-0">
                         <div className="text-sm font-semibold truncate">{item.fileName}</div>
-                        <div className="text-[11.5px] font-normal text-default-500 truncate">
+                        <div className="text-[11.5px] font-normal text-ink-2 truncate">
                             {item.folderName} • {item.resolutionBadge || item.extension} •{' '}
                             {item.fileSizeText}
                             {item.duration > 0 ? ` • ${item.durationText}` : ''}
@@ -82,7 +82,7 @@ export function MediaPreviewModal({
                                 className="max-w-full max-h-[62vh] object-contain"
                             />
                         ) : (
-                            <div className="text-xs text-default-500 py-16">
+                            <div className="text-xs text-ink-2 py-16">
                                 Không có bản xem trước cho định dạng {item.extension}. Bạn có thể mở bằng ứng dụng mặc định.
                             </div>
                         )}
@@ -94,10 +94,11 @@ export function MediaPreviewModal({
                                 <Chip
                                     key={t}
                                     size="sm"
+                                    radius="sm"
                                     variant="flat"
                                     classNames={{
                                         base: 'bg-white/[0.06] border border-white/[0.08] h-6',
-                                        content: 'text-[11.5px] text-default-300',
+                                        content: 'text-xs text-ink-2',
                                     }}
                                 >
                                     {t}
@@ -112,7 +113,7 @@ export function MediaPreviewModal({
                         <Button
                             size="sm"
                             variant="flat"
-                            radius="lg"
+                            radius="sm"
                             startContent={<FolderOpen className="size-3.5" />}
                             onPress={() =>
                                 void invoke('media:openLocation', { filePath: item.filePath })
@@ -123,19 +124,19 @@ export function MediaPreviewModal({
                         <Button
                             size="sm"
                             variant="flat"
-                            radius="lg"
+                            radius="sm"
                             startContent={<ExternalLink className="size-3.5" />}
                             onPress={() =>
                                 void invoke('media:openExternal', { filePath: item.filePath })
                             }
                         >
-                            Mở bằng App mặc định
+                            Mở bằng ứng dụng mặc định
                         </Button>
                     </div>
                     <div className="flex items-center gap-2">
                         <Button
                             size="sm"
-                            radius="lg"
+                            radius="sm"
                             className={toneButton('blue')}
                             startContent={<GripVertical className="size-3.5" />}
                             onPointerDown={(e) => {
@@ -144,7 +145,7 @@ export function MediaPreviewModal({
                         >
                             Kéo vào phần mềm
                         </Button>
-                        <Button size="sm" variant="flat" radius="lg" onPress={onClose}>
+                        <Button size="sm" variant="flat" radius="sm" onPress={onClose}>
                             Đóng
                         </Button>
                     </div>

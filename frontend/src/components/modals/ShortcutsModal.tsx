@@ -8,11 +8,12 @@ import {
 } from '@heroui/react'
 import { Keyboard } from 'lucide-react'
 import { IconTile } from '../look/IconTile'
+import { MODAL_BASE, MODAL_SUBTITLE, MODAL_TITLE } from '../look/modal'
 import { SectionTitle } from '../look/SectionTitle'
 
 const SHORTCUT_GROUPS = [
     {
-        title: 'Phát lại & Sóng âm',
+        title: 'Phát lại & sóng âm',
         items: [
             { keys: ['Space'], desc: 'Phát / Tạm dừng file đang chọn' },
             { keys: ['L'], desc: 'Bật / Tắt chế độ lặp (Loop)' },
@@ -21,7 +22,7 @@ const SHORTCUT_GROUPS = [
         ],
     },
     {
-        title: 'Điều hướng & Chọn nhiều',
+        title: 'Điều hướng & chọn nhiều',
         items: [
             { keys: ['↑', '↓'], desc: 'Chuyển nhanh lên / xuống từng file Media' },
             { keys: ['Ctrl', 'A'], desc: 'Chọn tất cả / Bỏ chọn tất cả trong khung' },
@@ -30,7 +31,7 @@ const SHORTCUT_GROUPS = [
         ],
     },
     {
-        title: 'Thư viện & Giao diện',
+        title: 'Thư viện & giao diện',
         items: [
             { keys: ['Ctrl', 'F'], desc: 'Nhảy nhanh vào ô tìm kiếm' },
             { keys: ['Ctrl', 'B'], desc: 'Ẩn / Hiện Sidebar trái (Thư mục & Bin)' },
@@ -56,19 +57,15 @@ export function ShortcutsModal({
             onOpenChange={(open) => !open && onClose()}
             size="2xl"
             backdrop="blur"
-            classNames={{
-                base: 'bg-[#1b1b1d] border border-white/[0.08] rounded-2xl text-foreground',
-                header: 'border-b border-white/[0.08] py-4',
-                footer: 'border-t border-white/[0.08] py-3',
-            }}
+            classNames={MODAL_BASE}
         >
             <ModalContent>
                 <ModalHeader className="flex items-center gap-3">
-                    <IconTile icon={Keyboard} tone="indigo" size="md" />
+                    <IconTile icon={Keyboard} size="md" />
                     <div>
-                        <div className="text-base font-semibold">Phím tắt Z-Station Studio</div>
-                        <div className="text-xs font-normal text-default-500">
-                            Tối ưu tốc độ duyệt SFX, Footage & kéo thả sang phần mềm dựng phim
+                        <div className={MODAL_TITLE}>Phím tắt Z-Station Studio</div>
+                        <div className={MODAL_SUBTITLE}>
+                            Tối ưu tốc độ duyệt SFX, footage &amp; kéo thả sang phần mềm dựng phim
                         </div>
                     </div>
                 </ModalHeader>
@@ -86,7 +83,7 @@ export function ShortcutsModal({
                                         key={row.desc}
                                         className="flex items-center justify-between gap-3 text-xs"
                                     >
-                                        <span className="text-default-300">{row.desc}</span>
+                                        <span className="text-ink-2">{row.desc}</span>
                                         <div className="flex items-center gap-1 shrink-0">
                                             {row.keys.map((k) => (
                                                 <kbd
@@ -105,7 +102,7 @@ export function ShortcutsModal({
                 </ModalBody>
 
                 <ModalFooter>
-                    <Button size="sm" variant="flat" radius="lg" onPress={onClose}>
+                    <Button size="sm" variant="flat" radius="sm" onPress={onClose}>
                         Đóng (Esc)
                     </Button>
                 </ModalFooter>

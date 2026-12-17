@@ -7,12 +7,13 @@ import {
     ModalHeader,
 } from '@heroui/react'
 import { ArrowsRotate as RefreshIcon, DownloadBracket as DownloadIcon } from '@zappicon/react'
-import { CheckCircle2, Sparkles } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { invoke, onBridgeEvent } from '../../lib/bridge'
 import type { UpdateCheckDto } from '../../lib/types'
 import { toneButton } from '../look/buttons'
 import { IconTile } from '../look/IconTile'
+import { MODAL_BASE, MODAL_CARD, MODAL_SUBTITLE, MODAL_TITLE } from '../look/modal'
 import { SectionTitle } from '../look/SectionTitle'
 import { toastError, toastSuccess } from '../toast'
 
@@ -84,38 +85,30 @@ export function UpdateModal({
             onOpenChange={(open) => !open && onClose()}
             size="lg"
             backdrop="blur"
-            classNames={{
-                base: 'bg-[#1b1b1d] border border-white/[0.08] rounded-2xl text-foreground',
-                header: 'border-b border-white/[0.08] py-4',
-                footer: 'border-t border-white/[0.08] py-3',
-            }}
+            classNames={MODAL_BASE}
         >
             <ModalContent>
                 <ModalHeader className="flex items-center gap-3">
-                    <IconTile
-                        icon={DownloadIcon}
-                        tone={result?.isUpdateAvailable ? 'green' : 'blue'}
-                        size="md"
-                    />
+                    <IconTile icon={DownloadIcon} size="md" />
                     <div>
-                        <div className="text-base font-semibold">Cập nhật Z-Station Studio</div>
-                        <div className="text-xs font-normal text-default-500">
-                            Tự động tải & cài đặt phiên bản mới từ GitHub Releases
+                        <div className={MODAL_TITLE}>Cập nhật Z-Station Studio</div>
+                        <div className={MODAL_SUBTITLE}>
+                            Tự động tải &amp; cài đặt phiên bản mới từ GitHub Releases
                         </div>
                     </div>
                 </ModalHeader>
 
                 <ModalBody className="py-4 flex flex-col gap-4">
                     <div className="grid grid-cols-2 gap-3">
-                        <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                        <div className={`p-3.5 ${MODAL_CARD}`}>
                             <SectionTitle title="Phiên bản hiện tại" />
-                            <div className="text-lg font-bold mt-1 tabular-nums">
+                            <div className="text-lg font-semibold mt-1 tabular-nums text-ink">
                                 v{result?.currentVersion || currentVersion}
                             </div>
                         </div>
-                        <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                        <div className={`p-3.5 ${MODAL_CARD}`}>
                             <SectionTitle title="Phiên bản mới nhất" />
-                            <div className="text-lg font-bold mt-1 tabular-nums text-[#1ed760]">
+                            <div className="text-lg font-semibold mt-1 tabular-nums text-[#4cc38a]">
                                 {checking
                                     ? 'Đang kiểm tra...'
                                     : result?.latestVersion
@@ -128,14 +121,14 @@ export function UpdateModal({
                     {progress && (
                         <div className="p-3.5 rounded-xl bg-[#1ed760]/10 border border-[#1ed760]/30 flex flex-col gap-2">
                             <div className="flex items-center justify-between text-xs">
-                                <span className="font-medium text-white">{progress.message}</span>
-                                <span className="font-mono font-bold text-[#1ed760] tabular-nums">
+                                <span className="font-medium text-ink">{progress.message}</span>
+                                <span className="font-mono font-semibold text-[#1ed760] tabular-nums">
                                     {progress.percent}%
                                 </span>
                             </div>
                             <div className="h-2 w-full rounded-full bg-black/40 overflow-hidden">
                                 <div
-                                    className="h-full bg-[#1ed760] transition-all duration-200 rounded-full"
+                                    className="h-full bg-[#1ed760] transition-[width] duration-200 rounded-full"
                                     style={{ width: `${Math.min(100, Math.max(0, progress.percent))}%` }}
                                 />
                             </div>
@@ -145,16 +138,16 @@ export function UpdateModal({
                     {result && !checking && (
                         <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06] flex flex-col gap-2">
                             {!result.isSuccess ? (
-                                <div className="text-xs text-rose-400">
+                                <div className="text-xs text-[#e5676c]">
                                     Không thể kiểm tra cập nhật: {result.errorMessage || 'Lỗi mạng'}
                                 </div>
                             ) : result.isUpdateAvailable ? (
-                                <div className="flex items-center gap-2 text-sm font-semibold text-emerald-400">
-                                    <Sparkles className="size-4" />
-                                    <span>Đã có phiên bản mới v{result.latestVersion} sẵn sàng cài đặt!</span>
+                                <div className="flex items-center gap-2 text-sm font-semibold text-[#4cc38a]">
+                                    <DownloadIcon className="size-4" />
+                                    <span>Đã có phiên bản mới v{result.latestVersion} sẵn sàng cài đặt</span>
                                 </div>
                             ) : (
-                                <div className="flex items-center gap-2 text-sm font-medium text-emerald-400">
+                                <div className="flex items-center gap-2 text-sm font-medium text-[#4cc38a]">
                                     <CheckCircle2 className="size-4" />
                                     <span>Bạn đang sử dụng phiên bản mới nhất.</span>
                                 </div>
@@ -163,7 +156,7 @@ export function UpdateModal({
                             {result.releaseNotes && (
                                 <div className="mt-1 pt-2 border-t border-white/[0.06]">
                                     <SectionTitle title="Ghi chú phát hành" />
-                                    <pre className="mt-1.5 text-xs text-default-300 whitespace-pre-wrap font-sans leading-relaxed max-h-40 overflow-y-auto show-scrollbar">
+                                    <pre className="mt-1.5 text-xs text-ink-2 whitespace-pre-wrap font-sans leading-relaxed max-h-40 overflow-y-auto show-scrollbar">
                                         {result.releaseNotes}
                                     </pre>
                                 </div>
@@ -176,7 +169,7 @@ export function UpdateModal({
                     <Button
                         size="sm"
                         variant="flat"
-                        radius="lg"
+                        radius="sm"
                         isLoading={checking}
                         startContent={!checking && <RefreshIcon className="size-3.5" />}
                         onPress={() => void checkNow()}
@@ -187,16 +180,16 @@ export function UpdateModal({
                         {result?.isUpdateAvailable && (
                             <Button
                                 size="sm"
-                                radius="lg"
+                                radius="sm"
                                 isLoading={installing}
                                 className={toneButton('green')}
                                 startContent={!installing && <DownloadIcon className="size-3.5" />}
                                 onPress={() => void handleInstall()}
                             >
-                                Tải & Cài đặt ngay
+                                Tải &amp; cài đặt ngay
                             </Button>
                         )}
-                        <Button size="sm" variant="flat" radius="lg" onPress={onClose}>
+                        <Button size="sm" variant="flat" radius="sm" onPress={onClose}>
                             Đóng
                         </Button>
                     </div>

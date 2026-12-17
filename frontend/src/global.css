@@ -23,8 +23,15 @@
     --color-hover: #25292e;
     --color-ink: #e9ebee;
     --color-ink-2: #a0a5ad;
-    --color-ink-3: #7a8088;
+    --color-ink-3: #858a93;
     --color-signal: #1ed760;
+
+    /* Asset palette — signature hues for asset marks only, never for chrome. */
+    --color-asset-magenta: #d946ef;
+    --color-asset-violet: #7c63ff;
+    --color-asset-orange: #e0751a;
+    --color-asset-coral: #ef4f64;
+    --color-asset-sky: #0ba5ff;
 
     --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
     --animate-fade-in-up: fade-in-up 420ms cubic-bezier(0.22, 1, 0.36, 1);

@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react'
 import type { AppState, CacheStats } from '../../lib/types'
 import { invoke } from '../../lib/bridge'
 import { IconTile } from '../look/IconTile'
+import { MODAL_BASE, MODAL_CARD, MODAL_SUBTITLE, MODAL_TITLE } from '../look/modal'
 import { SectionTitle } from '../look/SectionTitle'
 import { toastError, toastSuccess } from '../toast'
 
@@ -97,29 +98,25 @@ export function CacheManagerModal({
             onOpenChange={(open) => !open && onClose()}
             size="lg"
             backdrop="blur"
-            classNames={{
-                base: 'bg-[#1b1b1d] border border-white/[0.08] rounded-2xl text-foreground',
-                header: 'border-b border-white/[0.08] py-4',
-                footer: 'border-t border-white/[0.08] py-3',
-            }}
+            classNames={MODAL_BASE}
         >
             <ModalContent>
                 <ModalHeader className="flex items-center gap-3">
-                    <IconTile icon={HardDriveIcon} tone="orange" size="md" />
+                    <IconTile icon={HardDriveIcon} size="md" />
                     <div>
-                        <div className="text-base font-semibold text-white">Quản lý Bộ nhớ đệm (Cache)</div>
-                        <div className="text-xs font-normal text-[#a0a5ad]">
-                            Lưu trữ sóng âm Waveform, khung hình Video & chỉ mục khởi động tức thì
+                        <div className={MODAL_TITLE}>Quản lý bộ nhớ đệm (cache)</div>
+                        <div className={MODAL_SUBTITLE}>
+                            Lưu trữ sóng âm waveform, khung hình video &amp; chỉ mục khởi động tức thì
                         </div>
                     </div>
                 </ModalHeader>
 
                 <ModalBody className="py-4 flex flex-col gap-4">
                     {/* Cache Location */}
-                    <div className="flex flex-col gap-2 p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                    <div className={`flex flex-col gap-2 p-3.5 ${MODAL_CARD}`}>
                         <div className="flex items-center justify-between gap-2">
-                            <SectionTitle title="Vị trí thư mục Cache" />
-                            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/[0.08] text-[#e9ebee]">
+                            <SectionTitle title="Vị trí thư mục cache" />
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.08] text-ink-2">
                                 {stats?.isCustomDirectory ? 'Tùy chỉnh' : 'Mặc định (AppData)'}
                             </span>
                         </div>
@@ -133,7 +130,7 @@ export function CacheManagerModal({
                             <Button
                                 size="sm"
                                 variant="flat"
-                                radius="lg"
+                                radius="sm"
                                 isDisabled={busy}
                                 startContent={<FolderOpen className="size-3.5" />}
                                 onPress={() => void handleChangeDir(true)}
@@ -143,7 +140,7 @@ export function CacheManagerModal({
                             <Button
                                 size="sm"
                                 variant="flat"
-                                radius="lg"
+                                radius="sm"
                                 onPress={() => void invoke('cache:openDir')}
                             >
                                 Mở Explorer
@@ -152,7 +149,7 @@ export function CacheManagerModal({
                                 <Button
                                     size="sm"
                                     variant="light"
-                                    radius="lg"
+                                    radius="sm"
                                     isDisabled={busy}
                                     startContent={<RotateCcw className="size-3.5" />}
                                     onPress={() => void handleChangeDir(false)}
@@ -163,28 +160,28 @@ export function CacheManagerModal({
                         </div>
                     </div>
 
-                    {/* Storage Bar */}
-                    <div className="flex flex-col gap-2.5 p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
-                        <div className="flex items-baseline justify-between">
+                    {/* Storage Bar: waveform = audio hue, video scrub = video hue, index stays graphite */}
+                    <div className={`flex flex-col gap-2.5 p-3.5 ${MODAL_CARD}`}>
+                        <div className="flex items-baseline justify-between gap-3">
                             <SectionTitle title="Tổng dung lượng chiếm dụng" />
-                            <span className="text-base font-bold text-foreground tabular-nums">
+                            <span className="text-base font-semibold text-ink tabular-nums whitespace-nowrap">
                                 {stats?.totalSizeText ?? '0 KB'}
                             </span>
                         </div>
 
-                        <div className="h-2.5 w-full rounded-full bg-white/[0.06] overflow-hidden flex gap-0.5">
+                        <div className="h-2 w-full rounded-full bg-white/[0.06] overflow-hidden flex gap-0.5">
                             {wfPct > 0 && (
                                 <div
-                                    className="h-full bg-[#1ed760] rounded-l-full"
+                                    className="h-full bg-[#d946ef] rounded-l-full"
                                     style={{ width: `${wfPct}%` }}
                                 />
                             )}
                             {vidPct > 0 && (
-                                <div className="h-full bg-violet-400" style={{ width: `${vidPct}%` }} />
+                                <div className="h-full bg-[#7c63ff]" style={{ width: `${vidPct}%` }} />
                             )}
                             {idxPct > 0 && (
                                 <div
-                                    className="h-full bg-emerald-400 rounded-r-full"
+                                    className="h-full bg-[#7a8088] rounded-r-full"
                                     style={{ width: `${idxPct}%` }}
                                 />
                             )}
@@ -192,18 +189,20 @@ export function CacheManagerModal({
 
                         <div className="grid grid-cols-1 gap-2 pt-1">
                             <div className="flex items-center justify-between text-xs px-2.5 py-2 rounded-lg bg-white/[0.025]">
-                                <div className="flex items-center gap-2">
-                                    <span className="size-2.5 rounded-full bg-[#1ed760]" />
-                                    <span className="font-medium">Sóng âm Waveform</span>
-                                    <span className="text-default-500">
-                                        ({stats?.waveformFileCount ?? 0} file • {stats?.waveformSizeText ?? '0 KB'})
+                                <div className="flex items-center gap-2 min-w-0">
+                                    <span className="size-2 rounded-full bg-[#d946ef] shrink-0" />
+                                    <span className="font-medium text-ink">Sóng âm waveform</span>
+                                    <span className="text-ink-2 font-mono text-[11px] tabular-nums truncate">
+                                        {stats?.waveformFileCount ?? 0} file · {stats?.waveformSizeText ?? '0 KB'}
                                     </span>
                                 </div>
                                 <Button
                                     size="sm"
                                     variant="light"
                                     color="danger"
+                                    radius="sm"
                                     isDisabled={busy}
+                                    className="text-xs font-medium"
                                     onPress={() =>
                                         void handleClear(true, false, false, 'Cache Sóng âm')
                                     }
@@ -213,18 +212,20 @@ export function CacheManagerModal({
                             </div>
 
                             <div className="flex items-center justify-between text-xs px-2.5 py-2 rounded-lg bg-white/[0.025]">
-                                <div className="flex items-center gap-2">
-                                    <span className="size-2.5 rounded-full bg-violet-400" />
-                                    <span className="font-medium">Ảnh & Scrub Video</span>
-                                    <span className="text-default-500">
-                                        ({stats?.videoFileCount ?? 0} file • {stats?.videoSizeText ?? '0 KB'})
+                                <div className="flex items-center gap-2 min-w-0">
+                                    <span className="size-2 rounded-full bg-[#7c63ff] shrink-0" />
+                                    <span className="font-medium text-ink">Ảnh &amp; scrub video</span>
+                                    <span className="text-ink-2 font-mono text-[11px] tabular-nums truncate">
+                                        {stats?.videoFileCount ?? 0} file · {stats?.videoSizeText ?? '0 KB'}
                                     </span>
                                 </div>
                                 <Button
                                     size="sm"
                                     variant="light"
                                     color="danger"
+                                    radius="sm"
                                     isDisabled={busy}
+                                    className="text-xs font-medium"
                                     onPress={() =>
                                         void handleClear(false, true, false, 'Cache Video Preview')
                                     }
@@ -234,18 +235,20 @@ export function CacheManagerModal({
                             </div>
 
                             <div className="flex items-center justify-between text-xs px-2.5 py-2 rounded-lg bg-white/[0.025]">
-                                <div className="flex items-center gap-2">
-                                    <span className="size-2.5 rounded-full bg-emerald-400" />
-                                    <span className="font-medium">Chỉ mục Thư viện</span>
-                                    <span className="text-default-500">
-                                        ({stats?.indexEntryCount ?? 0} mục • {stats?.indexSizeText ?? '0 KB'})
+                                <div className="flex items-center gap-2 min-w-0">
+                                    <span className="size-2 rounded-full bg-[#7a8088] shrink-0" />
+                                    <span className="font-medium text-ink">Chỉ mục thư viện</span>
+                                    <span className="text-ink-2 font-mono text-[11px] tabular-nums truncate">
+                                        {stats?.indexEntryCount ?? 0} mục · {stats?.indexSizeText ?? '0 KB'}
                                     </span>
                                 </div>
                                 <Button
                                     size="sm"
                                     variant="light"
                                     color="danger"
+                                    radius="sm"
                                     isDisabled={busy}
+                                    className="text-xs font-medium"
                                     onPress={() =>
                                         void handleClear(false, false, true, 'Chỉ mục Thư viện')
                                     }
@@ -262,14 +265,14 @@ export function CacheManagerModal({
                         size="sm"
                         color="danger"
                         variant="flat"
-                        radius="lg"
+                        radius="sm"
                         isLoading={busy}
                         startContent={<Trash2 className="size-3.5" />}
                         onPress={() => void handleClear(true, true, true, 'toàn bộ Cache')}
                     >
                         Xóa toàn bộ Cache
                     </Button>
-                    <Button size="sm" variant="flat" radius="lg" onPress={onClose}>
+                    <Button size="sm" variant="flat" radius="sm" onPress={onClose}>
                         Đóng
                     </Button>
                 </ModalFooter>

@@ -15,11 +15,15 @@ import {
     FileQuestion,
     FolderOpen,
     Link2,
-    Sparkles,
     Unlink,
 } from 'lucide-react'
+import { Folder as FolderIcon } from '@zappicon/react'
 import { invoke } from '../../lib/bridge'
 import type { AppState, BinNode, SmartRelinkScanResult } from '../../lib/types'
+import { AssetTile } from '../look/AssetTile'
+import { assetToneOfBin } from '../look/assetTone'
+import { IconTile } from '../look/IconTile'
+import { MODAL_BASE, MODAL_SUBTITLE, MODAL_TITLE } from '../look/modal'
 import { toastError, toastSuccess } from '../toast'
 
 interface FlatBinEntry {
@@ -203,30 +207,27 @@ export function RelinkBinsModal({
             scrollBehavior="inside"
             backdrop="blur"
             classNames={{
-                base: 'bg-[#17191c] border border-white/[0.08] rounded-2xl text-white shadow-[0_16px_48px_rgba(0,0,0,0.75)]',
-                header: 'border-b border-white/[0.06] px-6 py-4',
+                ...MODAL_BASE,
+                header: 'border-b border-white/[0.08] px-6 py-4',
                 body: 'px-6 py-5 gap-3',
-                footer: 'border-t border-white/[0.06] px-6 py-3',
-                closeButton:
-                    'text-[#a0a5ad] hover:text-white hover:bg-[#272b30] rounded-full top-3.5 right-3.5',
+                footer: 'border-t border-white/[0.08] px-6 py-3',
+                closeButton: 'text-ink-3 hover:text-ink hover:bg-white/[0.06] rounded-lg top-3.5 right-3.5',
             }}
         >
             <ModalContent>
                 <ModalHeader className="flex items-center justify-between gap-3 pr-12">
-                    <div className="flex items-center gap-3">
-                        <div className="flex size-9 items-center justify-center rounded-full bg-[#1ed760] text-black">
-                            <Link2 className="size-4 stroke-[2.4]" />
-                        </div>
-                        <div className="flex flex-col">
-                            <span className="text-[15px] font-bold text-white">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <IconTile icon={Link2} size="md" />
+                        <div className="flex flex-col min-w-0">
+                            <span className={MODAL_TITLE}>
                                 {scanResult
-                                    ? 'Kết quả Smart Relink Engine'
-                                    : `Smart Relink Thư mục (${items.length})`}
+                                    ? 'Kết quả Smart Relink'
+                                    : `Smart Relink thư mục (${items.length})`}
                             </span>
-                            <span className="text-[11px] font-normal text-[#a0a5ad]">
+                            <span className={MODAL_SUBTITLE}>
                                 {scanResult
-                                    ? `Đã lập chỉ mục ${scanResult.indexedFileCount.toLocaleString()} file & ${scanResult.indexedDirCount.toLocaleString()} thư mục trong ${scanResult.elapsedMs}ms`
-                                    : 'Quét 1 lượt (Single-Pass) • Loang vết dầu • Khớp 4 vòng an toàn cho ổ Cloud'}
+                                    ? `Đã lập chỉ mục ${scanResult.indexedFileCount.toLocaleString('vi-VN')} file & ${scanResult.indexedDirCount.toLocaleString('vi-VN')} thư mục trong ${scanResult.elapsedMs}ms`
+                                    : 'Quét 1 lượt (single-pass) · Loang vết dầu · Khớp 4 vòng an toàn cho ổ cloud'}
                             </span>
                         </div>
                     </div>
@@ -234,11 +235,11 @@ export function RelinkBinsModal({
                     {!scanResult && (
                         <Button
                             size="sm"
-                            radius="full"
+                            radius="sm"
                             isLoading={scanning && !busyId}
                             onPress={() => void runSmartScan(null)}
-                            startContent={!(scanning && !busyId) && <Sparkles className="size-3.5" />}
-                            className="bg-[#1ed760] font-bold text-black shrink-0"
+                            startContent={!(scanning && !busyId) && <Link2 className="size-3.5" />}
+                            className="h-8 bg-[#1ed760] text-[#04140a] text-xs font-semibold hover:bg-[#3ae278] transition-colors shrink-0"
                         >
                             Quét &amp; Relink...
                         </Button>
@@ -248,13 +249,13 @@ export function RelinkBinsModal({
                 <ModalBody>
                     {!scanResult ? (
                         items.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center py-10 text-center gap-2 text-[#a0a5ad]">
-                                <CheckCircle2 className="size-8 text-[#1ed760]" />
-                                <div className="text-sm font-semibold text-white">
-                                    Tất cả thư mục đều đã liên kết đầy đủ!
+                            <div className="flex flex-col items-center justify-center py-10 text-center gap-2">
+                                <CheckCircle2 className="size-7 text-[#4cc38a]" />
+                                <div className="text-sm font-medium text-ink">
+                                    Tất cả thư mục đều đã liên kết đầy đủ
                                 </div>
-                                <div className="text-xs text-[#a0a5ad]">
-                                    Bạn vẫn có thể bấm <strong>Quét &amp; Relink...</strong> để quét file Offline bị mất.
+                                <div className="text-xs text-ink-2">
+                                    Bạn vẫn có thể bấm <strong className="font-medium text-ink">Quét &amp; Relink...</strong> để quét file offline bị mất.
                                 </div>
                             </div>
                         ) : (
@@ -264,44 +265,53 @@ export function RelinkBinsModal({
                                     return (
                                         <div
                                             key={bin.id}
-                                            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-[#121316] px-4 py-2.5"
+                                            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-canvas px-4 py-2.5"
                                         >
-                                            <div className="min-w-0 flex-1">
-                                                <div className="flex items-center gap-2">
-                                                    <span
-                                                        className={`inline-block size-2 rounded-full shrink-0 ${
-                                                            isBroken ? 'bg-[#ffa42b]' : 'bg-[#7c7c7c]'
+                                            <div className="flex items-start gap-3 min-w-0 flex-1">
+                                                <AssetTile
+                                                    icon={FolderIcon}
+                                                    tone={assetToneOfBin({ id: bin.id, name: bin.name })}
+                                                    size="sm"
+                                                    className="mt-0.5"
+                                                />
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="text-[13px] font-medium text-ink truncate">
+                                                            {breadcrumb}
+                                                        </span>
+                                                        <span className="text-[11px] font-mono text-ink-3 shrink-0 tabular-nums">
+                                                            ({bin.totalCount})
+                                                        </span>
+                                                        {isBroken && (
+                                                            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#d6a24a] shrink-0">
+                                                                <span className="size-1.5 rounded-full bg-[#d6a24a]" />
+                                                                Mất link
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <div
+                                                        className={`mt-0.5 font-mono text-[11px] truncate ${
+                                                            isBroken ? 'text-[#d6a24a]' : 'text-ink-3'
                                                         }`}
-                                                    />
-                                                    <span className="text-[13px] font-semibold text-white truncate">
-                                                        {breadcrumb}
-                                                    </span>
-                                                    <span className="text-[11px] text-[#a0a5ad] shrink-0 tabular-nums">
-                                                        ({bin.totalCount})
-                                                    </span>
-                                                </div>
-                                                <div
-                                                    className={`mt-0.5 pl-4 font-mono text-[11px] truncate ${
-                                                        isBroken ? 'text-[#ffa42b]' : 'text-[#7a8088]'
-                                                    }`}
-                                                    title={bin.linkedPath || undefined}
-                                                >
-                                                    {isBroken
-                                                        ? `Mất link: ${bin.linkedPath}`
-                                                        : 'Chưa liên kết thư mục ổ đĩa'}
+                                                        title={bin.linkedPath || undefined}
+                                                    >
+                                                        {isBroken
+                                                            ? bin.linkedPath
+                                                            : 'Chưa liên kết thư mục ổ đĩa'}
+                                                    </div>
                                                 </div>
                                             </div>
 
                                             <div className="flex items-center gap-1.5 shrink-0">
                                                 <Button
                                                     size="sm"
-                                                    radius="full"
+                                                    radius="sm"
                                                     isLoading={busy}
                                                     onPress={() => void runSmartScan(bin.id)}
                                                     startContent={
                                                         !busy && <FolderOpen className="size-3.5" />
                                                     }
-                                                    className="h-7 bg-[#1e2125] hover:bg-[#1ed760] hover:text-black text-white px-3 text-[11.5px] font-semibold transition-colors"
+                                                    className="h-8 bg-white/[0.06] hover:bg-white/[0.10] text-ink px-3 text-xs font-medium border border-white/[0.08] transition-colors"
                                                 >
                                                     Relink...
                                                 </Button>
@@ -310,12 +320,12 @@ export function RelinkBinsModal({
                                                     <Button
                                                         isIconOnly
                                                         size="sm"
-                                                        radius="full"
+                                                        radius="sm"
                                                         variant="flat"
                                                         isDisabled={busy}
                                                         onPress={() => void handleQuickUnlink(bin)}
                                                         title="Hủy liên kết Bin này (giữ nguyên Bin con)"
-                                                        className="h-7 w-7 bg-[#f3727f]/15 text-[#f3727f] hover:bg-[#f3727f]/25"
+                                                        className="size-8 min-w-8 bg-[#e5676c]/12 text-[#e5676c] hover:bg-[#e5676c]/20"
                                                     >
                                                         <Unlink className="size-3.5" />
                                                     </Button>
@@ -328,45 +338,51 @@ export function RelinkBinsModal({
                         )
                     ) : (
                         <div className="flex flex-col gap-3">
-                            {/* Step 4 Filter Pills */}
-                            <div className="flex flex-wrap items-center gap-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setFilter('matched')}
-                                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
-                                        filter === 'matched'
-                                            ? 'bg-[#1ed760] text-black'
-                                            : 'bg-[#22262a] text-[#e9ebee] hover:bg-[#2e3339]'
-                                    }`}
-                                >
-                                    <CheckCircle2 className="size-3.5" />
-                                    Khớp tự động (
-                                    {scanResult.matchedBins.length + scanResult.matchedFiles.length})
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setFilter('ambiguous')}
-                                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
-                                        filter === 'ambiguous'
-                                            ? 'bg-[#ffa42b] text-black'
-                                            : 'bg-[#22262a] text-[#e9ebee] hover:bg-[#2e3339]'
-                                    }`}
-                                >
-                                    <AlertTriangle className="size-3.5" />
-                                    Cần xác nhận ({scanResult.ambiguousFiles.length})
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setFilter('unmatched')}
-                                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
-                                        filter === 'unmatched'
-                                            ? 'bg-[#f3727f] text-black'
-                                            : 'bg-[#22262a] text-[#e9ebee] hover:bg-[#2e3339]'
-                                    }`}
-                                >
-                                    <FileQuestion className="size-3.5" />
-                                    Không tìm thấy ({scanResult.unmatchedFiles.length})
-                                </button>
+                            {/* Step 4 review filter: one quiet segmented control */}
+                            <div
+                                role="tablist"
+                                aria-label="Lọc kết quả relink"
+                                className="inline-flex flex-wrap items-center gap-0.5 p-0.5 rounded-lg bg-[#0f1113] ring-1 ring-inset ring-white/[0.06] self-start"
+                            >
+                                {(
+                                    [
+                                        {
+                                            id: 'matched' as const,
+                                            icon: CheckCircle2,
+                                            label: `Khớp tự động (${scanResult.matchedBins.length + scanResult.matchedFiles.length})`,
+                                        },
+                                        {
+                                            id: 'ambiguous' as const,
+                                            icon: AlertTriangle,
+                                            label: `Cần xác nhận (${scanResult.ambiguousFiles.length})`,
+                                        },
+                                        {
+                                            id: 'unmatched' as const,
+                                            icon: FileQuestion,
+                                            label: `Không tìm thấy (${scanResult.unmatchedFiles.length})`,
+                                        },
+                                    ]
+                                ).map((tab) => {
+                                    const TabIcon = tab.icon
+                                    const active = filter === tab.id
+                                    return (
+                                        <button
+                                            key={tab.id}
+                                            type="button"
+                                            role="tab"
+                                            aria-selected={active}
+                                            onClick={() => setFilter(tab.id)}
+                                            className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                                                active
+                                                    ? 'bg-[#25292e] text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]'
+                                                    : 'text-ink-3 hover:text-ink'
+                                            }`}
+                                        >
+                                            <TabIcon className="size-3.5" />
+                                            {tab.label}
+                                        </button>
+                                    )
+                                })}
                             </div>
 
                             {/* Matched Tab */}
@@ -382,7 +398,7 @@ export function RelinkBinsModal({
                                             {scanResult.matchedBins.map((b) => (
                                                 <div
                                                     key={b.binId}
-                                                    className="flex items-start gap-3 rounded-xl border border-[#1ed760]/25 bg-[#121316] px-3.5 py-2.5"
+                                                    className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-canvas px-3.5 py-2.5"
                                                 >
                                                     <Checkbox
                                                         size="sm"
@@ -396,14 +412,14 @@ export function RelinkBinsModal({
                                                     />
                                                     <div className="min-w-0 flex-1">
                                                         <div className="flex flex-wrap items-center gap-2">
-                                                            <span className="text-[12.5px] font-semibold text-white">
+                                                            <span className="text-[13px] font-medium text-ink">
                                                                 [Bin] {b.binName}
                                                             </span>
-                                                            <span className="rounded-full bg-[#1ed760]/15 px-2 py-0.5 text-[10px] font-semibold text-[#1ed760]">
+                                                            <span className="rounded-md bg-white/[0.06] border border-white/[0.08] px-1.5 py-0.5 text-[11px] font-mono text-ink-2">
                                                                 {b.matchMethod}
                                                             </span>
                                                         </div>
-                                                        <div className="mt-0.5 font-mono text-[11px] text-[#1ed760] truncate">
+                                                        <div className="mt-0.5 font-mono text-[11px] text-ink-2 truncate">
                                                             → {b.newPath}
                                                         </div>
                                                     </div>
@@ -413,7 +429,7 @@ export function RelinkBinsModal({
                                             {scanResult.matchedFiles.map((f) => (
                                                 <div
                                                     key={f.oldPath}
-                                                    className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-[#121316] px-3.5 py-2.5"
+                                                    className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-canvas px-3.5 py-2.5"
                                                 >
                                                     <Checkbox
                                                         size="sm"
@@ -427,14 +443,14 @@ export function RelinkBinsModal({
                                                     />
                                                     <div className="min-w-0 flex-1">
                                                         <div className="flex flex-wrap items-center gap-2">
-                                                            <span className="text-[12.5px] font-semibold text-white truncate">
+                                                            <span className="text-[13px] font-medium text-ink truncate">
                                                                 {f.fileName}
                                                             </span>
-                                                            <span className="rounded-full bg-[#1ed760]/15 px-2 py-0.5 text-[10px] font-semibold text-[#1ed760]">
+                                                            <span className="rounded-md bg-white/[0.06] border border-white/[0.08] px-1.5 py-0.5 text-[11px] font-mono text-ink-2">
                                                                 {f.matchMethod}
                                                             </span>
                                                         </div>
-                                                        <div className="mt-0.5 font-mono text-[11px] text-[#a0a5ad] truncate">
+                                                        <div className="mt-0.5 font-mono text-[11px] text-ink-2 truncate">
                                                             → {selectedFileMap[f.oldPath]}
                                                         </div>
                                                     </div>
@@ -456,7 +472,7 @@ export function RelinkBinsModal({
                                         scanResult.ambiguousFiles.map((f) => (
                                             <div
                                                 key={f.oldPath}
-                                                className="flex flex-col gap-2 rounded-xl border border-[#ffa42b]/30 bg-[#121316] p-3.5"
+                                                className="flex flex-col gap-2 rounded-xl border border-[#d6a24a]/25 bg-canvas p-3.5"
                                             >
                                                 <div className="flex items-center justify-between gap-2">
                                                     <div className="flex items-center gap-2 min-w-0">
@@ -472,11 +488,11 @@ export function RelinkBinsModal({
                                                                 }))
                                                             }
                                                         />
-                                                        <span className="text-[12.5px] font-semibold text-white truncate">
+                                                        <span className="text-[13px] font-medium text-ink truncate">
                                                             {f.fileName}
                                                         </span>
                                                     </div>
-                                                    <span className="rounded-full bg-[#ffa42b]/15 px-2 py-0.5 text-[10px] font-semibold text-[#ffa42b] shrink-0">
+                                                    <span className="rounded-md bg-[#d6a24a]/12 border border-[#d6a24a]/25 px-1.5 py-0.5 text-[11px] font-mono text-[#d6a24a] shrink-0">
                                                         {f.matchMethod}
                                                     </span>
                                                 </div>
@@ -500,15 +516,15 @@ export function RelinkBinsModal({
                                                                 }}
                                                                 className={`flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[11px] border transition-colors cursor-pointer ${
                                                                     active
-                                                                        ? 'bg-[#1ed760]/15 border-[#1ed760]/50 text-white'
-                                                                        : 'bg-[#1c1c1c] border-white/[0.06] text-[#a0a5ad] hover:text-white'
+                                                                        ? 'bg-[#1ed760]/12 border-[#1ed760]/40 text-ink'
+                                                                        : 'bg-white/[0.03] border-white/[0.06] text-ink-2 hover:text-ink hover:border-white/[0.12]'
                                                                 }`}
                                                             >
                                                                 <span className="font-mono truncate">
                                                                     {c.path}
                                                                 </span>
-                                                                <span className="shrink-0 text-[10px] text-[#a0a5ad] tabular-nums">
-                                                                    {c.sizeText} • {c.modifiedText}
+                                                                <span className="shrink-0 text-[11px] font-mono text-ink-3 tabular-nums">
+                                                                    {c.sizeText} · {c.modifiedText}
                                                                 </span>
                                                             </button>
                                                         )
@@ -524,8 +540,8 @@ export function RelinkBinsModal({
                             {filter === 'unmatched' && (
                                 <div className="flex flex-col gap-2">
                                     {scanResult.unmatchedFiles.length === 0 ? (
-                                        <div className="py-8 text-center text-xs text-[#a0a5ad]">
-                                            Không có file nào bị bỏ sót!
+                                        <div className="py-8 text-center text-xs text-ink-2">
+                                            Không có file nào bị bỏ sót
                                         </div>
                                     ) : (
                                         scanResult.unmatchedFiles.map((f) => {
@@ -533,13 +549,13 @@ export function RelinkBinsModal({
                                             return (
                                                 <div
                                                     key={f.oldPath}
-                                                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-[#121316] px-3.5 py-2.5"
+                                                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-canvas px-3.5 py-2.5"
                                                 >
                                                     <div className="min-w-0 flex-1">
-                                                        <div className="text-[12.5px] font-semibold text-white truncate">
+                                                        <div className="text-[13px] font-medium text-ink truncate">
                                                             {f.fileName}
                                                         </div>
-                                                        <div className="font-mono text-[11px] text-[#7a8088] truncate">
+                                                        <div className="font-mono text-[11px] text-ink-3 truncate">
                                                             {forcedPath
                                                                 ? `→ Force Link: ${forcedPath}`
                                                                 : `Cũ: ${f.oldPath}`}
@@ -547,7 +563,7 @@ export function RelinkBinsModal({
                                                     </div>
                                                     <Button
                                                         size="sm"
-                                                        radius="full"
+                                                        radius="sm"
                                                         onPress={() =>
                                                             void handleForceLink(
                                                                 f.oldPath,
@@ -556,8 +572,8 @@ export function RelinkBinsModal({
                                                         }
                                                         className={
                                                             forcedPath
-                                                                ? 'h-7 bg-[#1ed760] text-black font-bold text-[11px]'
-                                                                : 'h-7 bg-[#1e2125] hover:bg-[#2a2e33] text-white text-[11px]'
+                                                                ? 'h-8 bg-[#1ed760] hover:bg-[#3ae278] text-[#04140a] font-semibold text-xs px-3'
+                                                                : 'h-8 bg-white/[0.06] hover:bg-white/[0.10] text-ink text-xs font-medium px-3 border border-white/[0.08]'
                                                         }
                                                     >
                                                         {forcedPath ? 'Đổi file...' : 'Force Link...'}
@@ -576,22 +592,22 @@ export function RelinkBinsModal({
                     <ModalFooter className="flex items-center justify-between gap-3">
                         <Button
                             size="sm"
-                            radius="full"
+                            radius="sm"
                             variant="flat"
                             onPress={() => setScanResult(null)}
                             startContent={<ArrowLeft className="size-3.5" />}
-                            className="bg-[#1e2125] text-[#c9cdd3] hover:text-white"
+                            className="h-8 bg-white/[0.06] hover:bg-white/[0.10] text-ink-2 hover:text-ink text-xs font-medium border border-white/[0.08] transition-colors"
                         >
                             Quay lại danh sách
                         </Button>
 
                         <Button
                             size="sm"
-                            radius="full"
+                            radius="sm"
                             isLoading={applying}
                             isDisabled={totalSelectedCount === 0}
                             onPress={() => void handleApplyRelink()}
-                            className="bg-[#1ed760] px-5 font-bold text-black"
+                            className="h-8 bg-[#1ed760] hover:bg-[#3ae278] px-4 text-xs font-semibold text-[#04140a] transition-colors"
                         >
                             Áp dụng Relink ({totalSelectedCount} mục)
                         </Button>

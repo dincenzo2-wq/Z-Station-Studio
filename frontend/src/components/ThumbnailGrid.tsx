@@ -9,6 +9,8 @@ import {
 import { Cloud } from 'lucide-react'
 import { type MouseEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from 'react'
 import type { MediaItem } from '../lib/types'
+import { AssetTile } from './look/AssetTile'
+import { assetToneOfMedia } from './look/assetTone'
 import { SURFACE, SURFACE_HOVER } from './look/Panel'
 
 function formatScrubTime(sec: number): string {
@@ -167,11 +169,20 @@ function ThumbnailCard({
                         className="w-full h-full object-cover"
                     />
                 ) : (
-                    <div className="flex items-center justify-center w-full h-full bg-white/[0.03] text-ink-3">
-                        {item.mediaType === 'video' && <FilmIcon className="size-7" />}
-                        {item.mediaType === 'image' && <ImageIcon className="size-7" />}
-                        {item.mediaType === 'design' && <PenNibIcon className="size-7" />}
-                        {item.mediaType === 'audio' && <MusicIcon className="size-7" />}
+                    <div className="flex items-center justify-center w-full h-full bg-white/[0.02]">
+                        <AssetTile
+                            icon={
+                                item.mediaType === 'video'
+                                    ? FilmIcon
+                                    : item.mediaType === 'image'
+                                      ? ImageIcon
+                                      : item.mediaType === 'design'
+                                        ? PenNibIcon
+                                        : MusicIcon
+                            }
+                            tone={assetToneOfMedia(item.mediaType)}
+                            size="xl"
+                        />
                     </div>
                 )}
 

@@ -16,6 +16,8 @@ import { Cloud } from 'lucide-react'
 import { type MouseEvent, type PointerEvent, useRef } from 'react'
 import type { BinNode, MediaItem, SortField } from '../lib/types'
 import { IconTile } from './look/IconTile'
+import { AssetTile } from './look/AssetTile'
+import { ASSET_TINT, assetToneOfBin, assetToneOfMedia } from './look/assetTone'
 
 const ROW_HEIGHT = 48
 const FOLDER_COLS = 'grid-cols-[minmax(0,1fr)_132px_112px_40px]'
@@ -159,7 +161,7 @@ export function MediaList({
                                 )}
                             >
                                 <span className="flex items-center gap-2.5 min-w-0 pr-3">
-                                    <FolderIcon className="size-4 text-ink-3 shrink-0" />
+                                    <AssetTile icon={FolderIcon} tone={assetToneOfBin(sf)} size="md" />
                                     <span className="text-sm font-medium truncate text-ink">{sf.name}</span>
                                     {sf.linkedPath ? (
                                         sf.isLinkValid === false ? (
@@ -314,7 +316,12 @@ export function MediaList({
                                             variant="light"
                                             onPress={() => onTogglePlayItem(item)}
                                             aria-label="Phát"
-                                            className="size-8 min-w-8 rounded-md bg-white/[0.05] hover:bg-white/[0.09] text-ink-2"
+                                            className={cn(
+                                                'size-8 min-w-8 rounded-md transition-colors',
+                                                isActivePlaying
+                                                    ? 'bg-signal/15 text-signal hover:bg-signal/20'
+                                                    : ASSET_TINT[assetToneOfMedia(item.mediaType)]
+                                            )}
                                         >
                                             {renderTypeIcon(item, isActivePlaying)}
                                         </Button>

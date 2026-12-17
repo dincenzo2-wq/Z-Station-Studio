@@ -5,10 +5,12 @@ import {
     Play as PlayIcon,
     Repeat as RepeatIcon,
 } from '@zappicon/react'
-import { Film, Volume2, VolumeX } from 'lucide-react'
+import { Film, Image as ImageIcon, PenTool as PenToolIcon, Volume2, VolumeX } from 'lucide-react'
 import type { PointerEvent } from 'react'
 import type { MediaItem, PlayerState } from '../lib/types'
 import { IconTile } from './look/IconTile'
+import { AssetTile } from './look/AssetTile'
+import { ASSET_INK, assetToneOfMedia } from './look/assetTone'
 import { Panel } from './look/Panel'
 import { TIP } from './look/tip'
 import { WaveformCanvas } from './WaveformCanvas'
@@ -66,7 +68,23 @@ export function PlayerDock({
             {/* Row 0: Now Playing Header */}
             <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2.5 min-w-0">
-                    <IconTile icon={MusicIcon} tone="green" size="sm" />
+                    {selectedItem ? (
+                        <AssetTile
+                            icon={
+                                selectedItem.mediaType === 'video'
+                                    ? Film
+                                    : selectedItem.mediaType === 'image'
+                                      ? ImageIcon
+                                      : selectedItem.mediaType === 'design'
+                                        ? PenToolIcon
+                                        : MusicIcon
+                            }
+                            tone={assetToneOfMedia(selectedItem.mediaType)}
+                            size="lg"
+                        />
+                    ) : (
+                        <IconTile icon={MusicIcon} size="sm" />
+                    )}
                     <div className="flex items-baseline gap-2.5 min-w-0">
                         <span className="text-sm font-medium truncate text-ink">
                             {selectedItem ? selectedItem.fileName : 'Chưa chọn media'}
@@ -105,6 +123,7 @@ export function PlayerDock({
                                 currentTime={playerState.currentTime}
                                 inSec={playerState.inSec}
                                 outSec={playerState.outSec}
+                                accentColor={ASSET_INK[assetToneOfMedia(selectedItem.mediaType)]}
                                 onSeek={onSeek}
                                 onSelectionChange={onSelectionChange}
                             />

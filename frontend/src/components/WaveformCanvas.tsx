@@ -7,12 +7,21 @@ function formatTime(sec: number): string {
     return `${String(m).padStart(2, '0')}:${rem < 10 ? '0' : ''}${rem.toFixed(1)}`
 }
 
+function hexToRgba(hex: string, alpha: number): string {
+    const clean = hex.replace('#', '')
+    const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean
+    const n = parseInt(full, 16)
+    if (!Number.isFinite(n)) return `rgba(30, 215, 96, ${alpha})`
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`
+}
+
 export function WaveformCanvas({
     peaks,
     duration,
     currentTime,
     inSec,
     outSec,
+    accentColor = '#1ed760',
     onSeek,
     onSelectionChange,
 }: {
@@ -21,6 +30,7 @@ export function WaveformCanvas({
     currentTime: number
     inSec: number
     outSec: number
+    accentColor?: string
     onSeek: (sec: number) => void
     onSelectionChange: (inSec: number, outSec: number) => void
 }) {
@@ -81,7 +91,7 @@ export function WaveformCanvas({
         if (hasSel) {
             const x1 = (inSec / safeDur) * w
             const x2 = (outSec / safeDur) * w
-            ctx.fillStyle = 'rgba(30, 215, 96, 0.10)'
+            ctx.fillStyle = hexToRgba(accentColor, 0.1)
             ctx.fillRect(x1, 0, Math.max(1, x2 - x1), h)
         }
 
@@ -100,14 +110,14 @@ export function WaveformCanvas({
                 const amp = Math.min(1, Math.max(0.05, peaks[peakIdx] ?? 0.1))
                 const barH = Math.max(2, amp * (h - 10))
                 const top = midY - barH / 2
-                ctx.fillStyle = x <= playheadX ? '#1ed760' : '#3a3f45'
+                ctx.fillStyle = x <= playheadX ? accentColor : '#3a3f45'
                 ctx.beginPath()
                 ctx.roundRect(x, top, barW, barH, 1)
                 ctx.fill()
             }
         } else {
             // Subtle progress bar if peaks not ready yet
-            ctx.fillStyle = '#1ed760'
+            ctx.fillStyle = accentColor
             ctx.fillRect(0, midY - 1, playheadX, 2)
         }
 
@@ -115,14 +125,14 @@ export function WaveformCanvas({
         if (hasSel) {
             const x1 = (inSec / safeDur) * w
             const x2 = (outSec / safeDur) * w
-            ctx.strokeStyle = '#1ed760'
+            ctx.strokeStyle = accentColor
             ctx.lineWidth = 2
             ctx.beginPath()
             ctx.moveTo(x1, 0)
             ctx.lineTo(x1, h)
             ctx.stroke()
 
-            ctx.strokeStyle = '#1ed760'
+            ctx.strokeStyle = accentColor
             ctx.beginPath()
             ctx.moveTo(x2, 0)
             ctx.lineTo(x2, h)
@@ -169,7 +179,7 @@ export function WaveformCanvas({
             ctx.textBaseline = 'middle'
             ctx.fillText(label, px + 5, py + ph / 2 + 0.5)
         }
-    }, [peaks, duration, currentTime, inSec, outSec, hoverX, size])
+    }, [peaks, duration, currentTime, inSec, outSec, hoverX, size, accentColor])
 
     const secFromClientX = useCallback(
         (clientX: number) => {

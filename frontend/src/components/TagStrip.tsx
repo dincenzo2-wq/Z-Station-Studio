@@ -5,7 +5,7 @@ import type { TagSummary } from '../lib/types'
 
 const fmt = (n: number) => n.toLocaleString('vi-VN')
 
-const CHIP = 'h-7 min-w-0 px-2.5 text-xs font-medium rounded-md transition-colors'
+const CHIP = 'h-8 min-w-0 px-3 text-xs font-medium rounded-md transition-colors'
 const CHIP_ACTIVE =
     'bg-white/[0.08] text-ink ring-1 ring-inset ring-white/[0.12] shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]'
 const CHIP_IDLE = 'text-ink-2 hover:text-ink hover:bg-white/[0.04]'
@@ -48,7 +48,7 @@ export function TagStrip({
                 <div
                     className={cn(
                         'flex-1 min-w-0 flex flex-wrap items-center gap-2',
-                        !expanded && 'max-h-7 overflow-hidden'
+                        !expanded && 'max-h-8 overflow-hidden'
                     )}
                 >
                     <Button
@@ -66,7 +66,7 @@ export function TagStrip({
                         onPress={onToggleUntagged}
                         className={cn(CHIP, untaggedOnly ? CHIP_ACTIVE : CHIP_IDLE)}
                     >
-                        Chưa tag <span className="ml-1 font-mono text-[11px] tabular-nums opacity-70">{fmt(untaggedCount)}</span>
+                        Chưa tag <span className="ml-1 font-mono text-xs tabular-nums opacity-70">{fmt(untaggedCount)}</span>
                     </Button>
 
                     {orderedTags.map((tag) => {
@@ -90,12 +90,12 @@ export function TagStrip({
                         <Button
                             size="sm"
                             variant="light"
-                            className="h-7 min-w-0 px-2 text-xs font-medium rounded-md text-ink-3 hover:text-ink hover:bg-white/[0.04]"
+                            className="h-8 min-w-0 px-2 text-xs font-medium rounded-md text-ink-3 hover:text-ink hover:bg-white/[0.04]"
                             endContent={
                                 expanded ? (
-                                    <AngleUpSmallIcon className="size-3.5" />
+                                    <AngleUpSmallIcon className="size-4" />
                                 ) : (
-                                    <AngleDownSmallIcon className="size-3.5" />
+                                    <AngleDownSmallIcon className="size-4" />
                                 )
                             }
                             onPress={() => setExpanded((v) => !v)}
@@ -107,11 +107,11 @@ export function TagStrip({
                     <Button
                         size="sm"
                         variant="light"
-                        className="h-7 min-w-0 px-2.5 text-xs font-medium rounded-md bg-white/[0.03] text-ink-2 hover:text-ink hover:bg-white/[0.06] ring-1 ring-inset ring-white/[0.07]"
+                        className="h-8 min-w-0 px-3 text-xs font-medium rounded-md bg-white/[0.03] text-ink-2 hover:text-ink hover:bg-white/[0.06] ring-1 ring-inset ring-white/[0.07]"
                         onPress={onToggleLogic}
                     >
                         <span className="text-ink-3">Lọc</span>
-                        <span className="ml-1.5 font-mono text-[11px] tabular-nums text-ink">
+                        <span className="ml-1.5 font-mono text-xs tabular-nums text-ink">
                             {tagLogicAnd ? 'VÀ' : 'HOẶC'}
                         </span>
                     </Button>

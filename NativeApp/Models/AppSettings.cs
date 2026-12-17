@@ -42,6 +42,8 @@ namespace ZStationStudio.Models
         public string? CacheDirectory { get; set; }
         public string? CustomTagSyncFilePath { get; set; }
         public string ThemeMode { get; set; } = "Dark";
+        public string UiScaleMode { get; set; } = "auto";
+        public double UiZoomFactor { get; set; } = 1.0;
     }
 
     public class CachedMediaEntry

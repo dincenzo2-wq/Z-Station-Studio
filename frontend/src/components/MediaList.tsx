@@ -17,10 +17,10 @@ import { type MouseEvent, type PointerEvent, useRef } from 'react'
 import type { BinNode, MediaItem, SortField } from '../lib/types'
 import { IconTile } from './look/IconTile'
 
-const ROW_HEIGHT = 44
-const FOLDER_COLS = 'grid-cols-[minmax(0,1fr)_128px_112px_40px]'
+const ROW_HEIGHT = 48
+const FOLDER_COLS = 'grid-cols-[minmax(0,1fr)_132px_112px_40px]'
 const FILE_COLS =
-    'grid-cols-[32px_minmax(120px,1.6fr)_92px_minmax(72px,1fr)_108px_60px_56px_68px]'
+    'grid-cols-[32px_minmax(180px,1.7fr)_112px_minmax(120px,1fr)_120px_68px_68px_84px] max-[1119px]:grid-cols-[32px_minmax(150px,1fr)_104px_112px_64px_64px_80px]'
 
 const fmt = (n: number) => n.toLocaleString('vi-VN')
 
@@ -98,17 +98,17 @@ export function MediaList({
 
     const renderTypeIcon = (item: MediaItem, activeRow: boolean) => {
         if (activeRow && isPlaying && (item.mediaType === 'audio' || item.mediaType === 'video')) {
-            return <PauseIcon className="size-3.5 text-signal" />
+            return <PauseIcon className="size-4 text-signal" />
         }
         switch (item.mediaType) {
             case 'video':
-                return <FilmIcon className="size-3.5" />
+                return <FilmIcon className="size-4" />
             case 'image':
-                return <ImageIcon className="size-3.5" />
+                return <ImageIcon className="size-4" />
             case 'design':
-                return <PenNibIcon className="size-3.5" />
+                return <PenNibIcon className="size-4" />
             default:
-                return <PlayIcon className="size-3.5" />
+                return <PlayIcon className="size-4" />
         }
     }
 
@@ -116,8 +116,8 @@ export function MediaList({
         return (
             <div className="flex flex-col items-center justify-center flex-1 py-16 px-6 text-center">
                 <IconTile icon={MusicIcon} size="xl" className="mb-4" />
-                <h2 className="text-[15px] font-medium text-ink">Không tìm thấy media phù hợp</h2>
-                <p className="text-[13px] leading-5 text-ink-2 max-w-md mt-1.5">
+                <h2 className="text-base font-medium text-ink">Không tìm thấy media phù hợp</h2>
+                <p className="text-sm leading-6 text-ink-2 max-w-md mt-2">
                     Thử đổi từ khóa tìm kiếm, chọn thư mục Bin khác hoặc kéo thả file trực tiếp từ Windows Explorer vào đây.
                 </p>
             </div>
@@ -138,7 +138,7 @@ export function MediaList({
                 >
                     <div
                         className={cn(
-                            'grid items-center gap-2 h-8 px-3 text-[11px] font-medium text-ink-3 border-b border-white/[0.06]',
+                            'grid items-center gap-2 h-9 px-3 text-xs font-medium text-ink-3 border-b border-white/[0.06]',
                             FOLDER_COLS
                         )}
                     >
@@ -154,18 +154,18 @@ export function MediaList({
                                 type="button"
                                 onClick={() => onSelectSubfolder(sf.id)}
                                 className={cn(
-                                    'grid items-center gap-2 h-11 px-3 rounded-lg border-b border-white/[0.04] last:border-b-0 hover:bg-white/[0.035] transition-colors cursor-pointer text-left',
+                                    'grid items-center gap-2 h-12 px-3 rounded-lg border-b border-white/[0.04] last:border-b-0 hover:bg-white/[0.035] transition-colors cursor-pointer text-left',
                                     FOLDER_COLS
                                 )}
                             >
                                 <span className="flex items-center gap-2.5 min-w-0 pr-3">
                                     <FolderIcon className="size-4 text-ink-3 shrink-0" />
-                                    <span className="text-[13px] font-medium truncate text-ink">{sf.name}</span>
+                                    <span className="text-sm font-medium truncate text-ink">{sf.name}</span>
                                     {sf.linkedPath ? (
                                         sf.isLinkValid === false ? (
                                             <span
                                                 title={`Không tìm thấy: ${sf.linkedPath}`}
-                                                className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#d6a24a] shrink-0"
+                                                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#d6a24a] shrink-0"
                                             >
                                                 <span className="size-1.5 rounded-full bg-[#d6a24a]" aria-hidden="true" />
                                                 Mất link
@@ -180,13 +180,13 @@ export function MediaList({
                                             </span>
                                         )
                                     ) : (
-                                        <span className="text-[11px] text-ink-3 shrink-0">Chưa link</span>
+                                        <span className="text-xs text-ink-3 shrink-0">Chưa link</span>
                                     )}
                                 </span>
-                                <span className="text-[11px] font-mono tabular-nums text-ink-3">
+                                <span className="text-xs font-mono tabular-nums text-ink-3">
                                     {fmt(sf.children.length)} thư mục con
                                 </span>
-                                <span className="text-[11px] font-mono tabular-nums text-ink-3">
+                                <span className="text-xs font-mono tabular-nums text-ink-3">
                                     {fmt(sf.totalCount)} media
                                 </span>
                                 <span className="flex justify-end text-ink-3">
@@ -204,7 +204,7 @@ export function MediaList({
                     {/* Column Headers */}
                     <div
                         className={cn(
-                            'grid items-center gap-1.5 h-8 px-4 text-[11px] font-medium text-ink-3 border-b border-white/[0.06] shrink-0',
+                            'grid items-center gap-1.5 h-9 px-4 text-xs font-medium text-ink-3 border-b border-white/[0.06] shrink-0',
                             FILE_COLS
                         )}
                     >
@@ -225,7 +225,7 @@ export function MediaList({
                             <span>Thư mục</span>
                             <SortIndicator field="folder" />
                         </button>
-                        <span className="truncate">Đường dẫn</span>
+                        <span className="truncate max-[1119px]:hidden">Đường dẫn</span>
                         <button
                             type="button"
                             onClick={() => onSort('created')}
@@ -314,19 +314,19 @@ export function MediaList({
                                             variant="light"
                                             onPress={() => onTogglePlayItem(item)}
                                             aria-label="Phát"
-                                            className="size-7 min-w-7 rounded-md bg-white/[0.05] hover:bg-white/[0.09] text-ink-2"
+                                            className="size-8 min-w-8 rounded-md bg-white/[0.05] hover:bg-white/[0.09] text-ink-2"
                                         >
                                             {renderTypeIcon(item, isActivePlaying)}
                                         </Button>
 
                                         <div className="flex items-center gap-2 min-w-0">
-                                            <span className="text-[13px] font-medium truncate text-ink">
+                                            <span className="text-sm font-medium truncate text-ink">
                                                 {item.fileName}
                                             </span>
                                             {item.musicalKeyLabel && (
                                                 <span
                                                     title={`Gam: ${item.musicalKeyLabel}`}
-                                                    className="inline-flex items-center px-1.5 py-0.5 rounded bg-white/[0.06] text-[10px] font-mono font-medium text-ink-2 shrink-0 tabular-nums"
+                                                    className="inline-flex items-center px-1.5 py-0.5 rounded bg-white/[0.06] text-[11px] font-mono font-medium text-ink-2 shrink-0 tabular-nums"
                                                 >
                                                     {item.musicalKeyLabel}
                                                 </span>
@@ -336,50 +336,50 @@ export function MediaList({
                                                     title="File đang trên Cloud — bấm để tự động tải về và phát"
                                                     className="inline-flex items-center p-1 rounded bg-white/[0.05] text-ink-3 shrink-0"
                                                 >
-                                                    <Cloud className="size-3" />
+                                                    <Cloud className="size-3.5" />
                                                 </span>
                                             )}
                                             {item.tags.slice(0, 2).map((tag) => (
                                                 <span
                                                     key={tag}
-                                                    className="inline-flex items-center h-5 px-1.5 rounded-md bg-white/[0.05] text-[11px] text-ink-2 shrink-0"
+                                                    className="inline-flex items-center h-6 px-2 rounded-md bg-white/[0.05] text-xs text-ink-2 shrink-0"
                                                 >
                                                     {tag}
                                                 </span>
                                             ))}
                                             {item.tags.length > 2 && (
-                                                <span className="text-[11px] font-mono text-ink-3 shrink-0">
+                                                <span className="text-xs font-mono text-ink-3 shrink-0">
                                                     +{item.tags.length - 2}
                                                 </span>
                                             )}
                                         </div>
 
-                                        <span className="text-xs text-ink-3 truncate">
+                                        <span className="text-[13px] text-ink-3 truncate">
                                             {item.folderName}
                                         </span>
 
                                         <span
                                             title={item.filePath}
-                                            className="font-mono text-[11px] text-ink-3 truncate"
+                                            className="font-mono text-xs text-ink-3 truncate max-[1119px]:hidden"
                                         >
                                             {item.filePath}
                                         </span>
 
-                                        <span className="text-[11px] font-mono text-ink-3 tabular-nums truncate">
+                                        <span className="text-xs font-mono text-ink-3 tabular-nums truncate">
                                             {item.createdDateText}
                                         </span>
 
-                                        <span className="text-[11px] font-mono text-ink-2 tabular-nums text-right">
+                                        <span className="text-xs font-mono text-ink-2 tabular-nums text-right">
                                             {item.durationText}
                                         </span>
 
                                         <span>
-                                            <span className="inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-white/[0.05] text-ink-3">
+                                            <span className="inline-block px-1.5 py-0.5 text-[11px] font-mono rounded bg-white/[0.05] text-ink-3">
                                                 {item.extension}
                                             </span>
                                         </span>
 
-                                        <span className="text-[11px] font-mono text-ink-3 tabular-nums text-right">
+                                        <span className="text-xs font-mono text-ink-3 tabular-nums text-right">
                                             {item.fileSizeText}
                                         </span>
                                     </div>

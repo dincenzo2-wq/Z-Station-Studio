@@ -63,6 +63,11 @@ export interface AppState {
     volume: number
     isMuted: boolean
     isLooping: boolean
+    uiScaleMode?: 'auto' | 'manual'
+    uiZoomFactor?: number
+    effectiveZoomFactor?: number
+    displayLabel?: string
+    displayDpiPercent?: number
     cacheSizeText: string
     hasUpdateAvailable: boolean
     latestVersion?: string

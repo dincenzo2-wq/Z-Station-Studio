@@ -21,10 +21,10 @@ const MEDIA_TABS: { id: MediaType; label: string }[] = [
     { id: 'design', label: 'Design' },
 ]
 
-const SEGMENTED = 'flex items-center h-7 p-0.5 rounded-lg bg-[#0f1113] ring-1 ring-inset ring-white/[0.06]'
-const SEGMENT_ON = 'h-6 min-w-0 px-2.5 text-xs rounded-md bg-[#25292e] text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] transition-colors'
-const SEGMENT_OFF = 'h-6 min-w-0 px-2.5 text-xs rounded-md text-ink-3 hover:text-ink transition-colors'
-const QUIET_BUTTON = 'h-7 min-w-0 px-2.5 text-xs font-medium rounded-md text-ink-2 hover:text-ink hover:bg-white/[0.04] transition-colors'
+const SEGMENTED = 'flex items-center h-8 p-0.5 rounded-lg bg-[#0f1113] ring-1 ring-inset ring-white/[0.06]'
+const SEGMENT_ON = 'h-7 min-w-0 px-2.5 text-xs rounded-md bg-[#25292e] text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] transition-colors'
+const SEGMENT_OFF = 'h-7 min-w-0 px-2.5 text-xs rounded-md text-ink-3 hover:text-ink transition-colors'
+const QUIET_BUTTON = 'h-8 min-w-0 px-2.5 text-xs font-medium rounded-md text-ink-2 hover:text-ink hover:bg-white/[0.04] transition-colors'
 
 export function MediaToolbar({
     filteredCount,
@@ -73,16 +73,16 @@ export function MediaToolbar({
             : `${fmt(filteredCount)} media`
 
     return (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-white/[0.06] shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-4 py-2 border-b border-white/[0.06] shrink-0">
             {/* Left: Count + Selection / Refresh Actions */}
-            <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <span className="text-xs font-mono tabular-nums text-ink-3 whitespace-nowrap mr-1">
+            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                <span className="text-xs font-mono tabular-nums text-ink-3 whitespace-nowrap mr-0.5">
                     {countLabel}
                 </span>
 
                 <Tooltip {...TIP} content="Tự động phát khi chọn file">
-                    <label className="flex items-center gap-1.5 h-7 px-1 text-xs text-ink-2">
-                        <BoltIcon className="size-3.5 text-ink-3" />
+                    <label className="flex items-center gap-1.5 h-8 px-1 text-xs text-ink-2">
+                        <BoltIcon className="size-4 text-ink-3" />
                         <span>Auto</span>
                         <Switch
                             size="sm"
@@ -100,9 +100,9 @@ export function MediaToolbar({
                         variant="light"
                         radius="md"
                         onPress={onToggleSelectAll}
-                        startContent={<CheckIcon className="size-3.5" />}
+                        startContent={<CheckIcon className="size-4" />}
                         className={cn(
-                            'h-7 min-w-0 px-2.5 text-xs font-medium rounded-md transition-colors',
+                            'h-8 min-w-0 px-2.5 text-xs font-medium rounded-md transition-colors',
                             allSelected
                                 ? 'bg-white/[0.08] text-ink ring-1 ring-inset ring-white/[0.12]'
                                 : 'text-ink-2 hover:text-ink hover:bg-white/[0.04]'
@@ -118,7 +118,7 @@ export function MediaToolbar({
                         variant="light"
                         radius="md"
                         onPress={onRefreshView}
-                        startContent={<ArrowsRotateIcon className="size-3.5" />}
+                        startContent={<ArrowsRotateIcon className="size-4" />}
                         className={QUIET_BUTTON}
                     >
                         Làm mới
@@ -132,8 +132,8 @@ export function MediaToolbar({
                             variant="light"
                             radius="md"
                             onPress={onAddSelectionToBin}
-                            startContent={<FolderPlusIcon className="size-3.5 text-ink-3" />}
-                            className="h-7 min-w-0 px-2.5 text-xs font-medium rounded-md bg-white/[0.05] text-ink hover:bg-white/[0.08] ring-1 ring-inset ring-white/[0.06]"
+                            startContent={<FolderPlusIcon className="size-4 text-ink-3" />}
+                            className="h-8 min-w-0 px-2.5 text-xs font-medium rounded-md bg-white/[0.05] text-ink hover:bg-white/[0.08] ring-1 ring-inset ring-white/[0.06]"
                         >
                             Cho vào Bin ({selectedCount})
                         </Button>
@@ -142,8 +142,8 @@ export function MediaToolbar({
                             variant="light"
                             radius="md"
                             onPress={onDeleteSelection}
-                            startContent={<TrashIcon className="size-3.5" />}
-                            className="h-7 min-w-0 px-2.5 text-xs font-medium rounded-md text-[#e5676c] hover:bg-[#e5676c]/10"
+                            startContent={<TrashIcon className="size-4" />}
+                            className="h-8 min-w-0 px-2.5 text-xs font-medium rounded-md text-[#e5676c] hover:bg-[#e5676c]/10"
                         >
                             Xóa ({selectedCount})
                         </Button>
@@ -176,9 +176,9 @@ export function MediaToolbar({
                         variant="light"
                         radius="md"
                         onPress={onTogglePiano}
-                        startContent={<PianoIcon className="size-3.5" />}
+                        startContent={<PianoIcon className="size-4" />}
                         className={cn(
-                            'h-7 min-w-0 px-2.5 text-xs font-medium rounded-md ring-1 ring-inset transition-colors',
+                            'h-8 min-w-0 px-2.5 text-xs font-medium rounded-md ring-1 ring-inset transition-colors',
                             activeKeyLabel
                                 ? 'bg-signal/[0.10] text-signal ring-signal/25'
                                 : pianoOpen
@@ -192,9 +192,9 @@ export function MediaToolbar({
             </div>
 
             {/* Right: Thumbnail Size Slider + View Mode Switcher */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 ml-auto">
                 {isThumbnailMode && (
-                    <div className="flex items-center gap-2 h-7 px-2 text-xs text-ink-3">
+                    <div className="flex items-center gap-2 h-8 px-2 text-xs text-ink-3">
                         <span>Cỡ khung</span>
                         <Slider
                             size="sm"
@@ -215,7 +215,7 @@ export function MediaToolbar({
                         size="sm"
                         variant="light"
                         disableRipple
-                        startContent={<ListIcon className="size-3.5" />}
+                        startContent={<ListIcon className="size-4" />}
                         onPress={() => onChangeViewMode(false)}
                         className={cn(!isThumbnailMode ? SEGMENT_ON : SEGMENT_OFF, 'inline-flex items-center gap-1.5')}
                     >
@@ -225,7 +225,7 @@ export function MediaToolbar({
                         size="sm"
                         variant="light"
                         disableRipple
-                        startContent={<Layout1Icon className="size-3.5" />}
+                        startContent={<Layout1Icon className="size-4" />}
                         onPress={() => onChangeViewMode(true)}
                         className={cn(isThumbnailMode ? SEGMENT_ON : SEGMENT_OFF, 'inline-flex items-center gap-1.5')}
                     >

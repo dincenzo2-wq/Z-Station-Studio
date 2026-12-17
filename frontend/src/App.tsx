@@ -300,6 +300,22 @@ export default function App() {
                 setKeyScanProgress(p)
             }),
             onBridgeEvent<{
+                uiScaleMode: 'auto' | 'manual'
+                uiZoomFactor: number
+                effectiveZoomFactor: number
+                displayLabel: string
+                displayDpiPercent: number
+            }>('app:displayScaleChanged', (ds) => {
+                setAppState((prev) => ({
+                    ...prev,
+                    uiScaleMode: ds.uiScaleMode,
+                    uiZoomFactor: ds.uiZoomFactor,
+                    effectiveZoomFactor: ds.effectiveZoomFactor,
+                    displayLabel: ds.displayLabel,
+                    displayDpiPercent: ds.displayDpiPercent,
+                }))
+            }),
+            onBridgeEvent<{
                 processed: number
                 total: number
                 detected: number
@@ -501,6 +517,31 @@ export default function App() {
         await invoke('player:setLoop', { looping: next })
     }, [appState.isLooping])
 
+    const handleSetDisplayScale = useCallback(
+        async (mode: 'auto' | 'manual', zoomFactor?: number) => {
+            try {
+                const res = await invoke<{
+                    uiScaleMode: 'auto' | 'manual'
+                    uiZoomFactor: number
+                    effectiveZoomFactor: number
+                    displayLabel: string
+                    displayDpiPercent: number
+                }>('app:setDisplayScale', { mode, zoomFactor })
+                setAppState((prev) => ({
+                    ...prev,
+                    uiScaleMode: res.uiScaleMode,
+                    uiZoomFactor: res.uiZoomFactor,
+                    effectiveZoomFactor: res.effectiveZoomFactor,
+                    displayLabel: res.displayLabel,
+                    displayDpiPercent: res.displayDpiPercent,
+                }))
+            } catch (err) {
+                toastError('Kh?ng th? ??i t? l? hi?n th?', String(err))
+            }
+        },
+        []
+    )
+
     // Global Keyboard Shortcuts
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
@@ -509,6 +550,26 @@ export default function App() {
                 target?.tagName === 'INPUT' ||
                 target?.tagName === 'TEXTAREA' ||
                 target?.isContentEditable
+
+            if (e.ctrlKey && (e.key === '=' || e.key === '+')) {
+                e.preventDefault()
+                const cur = appState.effectiveZoomFactor ?? 1
+                const next = Math.min(1.75, Math.round((cur + 0.05) * 20) / 20)
+                void handleSetDisplayScale('manual', next)
+                return
+            }
+            if (e.ctrlKey && e.key === '-') {
+                e.preventDefault()
+                const cur = appState.effectiveZoomFactor ?? 1
+                const next = Math.max(0.85, Math.round((cur - 0.05) * 20) / 20)
+                void handleSetDisplayScale('manual', next)
+                return
+            }
+            if (e.ctrlKey && e.key === '0') {
+                e.preventDefault()
+                void handleSetDisplayScale('auto')
+                return
+            }
 
             if (e.ctrlKey && e.key.toLowerCase() === 'f') {
                 e.preventDefault()
@@ -590,6 +651,8 @@ export default function App() {
         queryResult.items,
         activeItemPath,
         appState.autoPreview,
+        appState.effectiveZoomFactor,
+        handleSetDisplayScale,
         handleRefreshView,
         handleTogglePlayerPlay,
         handleToggleLoop,
@@ -1009,6 +1072,10 @@ export default function App() {
                     alwaysOnTop={appState.alwaysOnTop}
                     quickTagOpen={quickTagOpen}
                     rescanning={rescanning}
+                    uiScaleMode={appState.uiScaleMode ?? 'auto'}
+                    effectiveZoomFactor={appState.effectiveZoomFactor ?? 1}
+                    displayLabel={appState.displayLabel ?? ''}
+                    displayDpiPercent={appState.displayDpiPercent ?? 100}
                     onSearchChange={setSearch}
                     onToggleSidebar={() => setSidebarOpen((v) => !v)}
                     onTogglePin={async () => {
@@ -1034,6 +1101,7 @@ export default function App() {
                     onToggleQuickTag={() => setQuickTagOpen((v) => !v)}
                     onOpenDownloader={() => setDownloaderModalOpen(true)}
                     onSelectBreadcrumb={(id) => setSelectedBinId(id)}
+                    onSetDisplayScale={(mode, z) => void handleSetDisplayScale(mode, z)}
                 />
 
                 {/* Floating Media Panel */}
@@ -1145,11 +1213,11 @@ export default function App() {
                                                 setSelectedBinId(sf.id)
                                                 setSelectedPaths(new Set())
                                             }}
-                                            className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md bg-white/[0.04] hover:bg-white/[0.08] ring-1 ring-inset ring-white/[0.06] text-xs font-medium text-ink-2 hover:text-ink transition-colors cursor-pointer"
+                                            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-white/[0.04] hover:bg-white/[0.08] ring-1 ring-inset ring-white/[0.06] text-xs font-medium text-ink-2 hover:text-ink transition-colors cursor-pointer"
                                         >
-                                            <FolderOpen className="size-3.5 text-ink-3 shrink-0" />
+                                            <FolderOpen className="size-4 text-ink-3 shrink-0" />
                                             <span className="truncate max-w-[180px]">{sf.name}</span>
-                                            <span className="text-[11px] font-mono text-ink-3 tabular-nums">
+                                            <span className="text-xs font-mono text-ink-3 tabular-nums">
                                                 {sf.totalCount}
                                             </span>
                                         </button>
@@ -1400,8 +1468,8 @@ export default function App() {
                 <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs">
                     <Panel className="flex flex-col items-center gap-3 px-10 py-8">
                         <IconTile icon={FolderPlusIcon} tone="green" size="xl" />
-                        <div className="text-lg font-medium text-ink">Th? th? m?c ho?c t?p v?o ?? nh?p</div>
-                        <div className="text-[13px] text-ink-2">
+                        <div className="text-xl font-medium text-ink">Th? th? m?c ho?c t?p v?o ?? nh?p</div>
+                        <div className="text-sm text-ink-2">
                             T? ??ng gi? c?u tr?c th? m?c con v? b?t Auto-Sync
                         </div>
                     </Panel>

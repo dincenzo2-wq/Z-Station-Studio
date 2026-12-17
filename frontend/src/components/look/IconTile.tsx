@@ -3,10 +3,10 @@ import type { ComponentType } from 'react'
 import type { Tone } from './tones'
 
 const SIZES = {
-    xs: 'size-6 rounded-md [&>svg]:size-3.5',
-    sm: 'size-7 rounded-md [&>svg]:size-4',
-    md: 'size-8 rounded-lg [&>svg]:size-4',
-    lg: 'size-10 rounded-[10px] [&>svg]:size-5',
+    xs: 'size-7 rounded-md [&>svg]:size-4',
+    sm: 'size-8 rounded-md [&>svg]:size-4',
+    md: 'size-9 rounded-lg [&>svg]:size-[18px]',
+    lg: 'size-10 rounded-[10px] [&>svg]:size-[18px]',
     xl: 'size-12 rounded-xl [&>svg]:size-5',
     '2xl': 'size-16 rounded-2xl [&>svg]:size-7',
 } as const

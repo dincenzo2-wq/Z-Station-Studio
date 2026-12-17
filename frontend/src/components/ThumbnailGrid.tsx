@@ -176,7 +176,7 @@ function ThumbnailCard({
                 )}
 
                 {/* Top-Left Format / Resolution Badge */}
-                <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-black/65 text-[10px] font-mono font-medium text-ink/90 backdrop-blur-xs">
+                <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-black/65 text-[11px] font-mono font-medium text-ink/90 backdrop-blur-xs">
                     {item.resolutionBadge || item.extension}
                 </span>
 
@@ -184,7 +184,7 @@ function ThumbnailCard({
                 {item.isCloudOnly && (
                     <span
                         title="File đang trên Cloud — bấm để tự động tải về và phát"
-                        className="absolute top-2 right-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/65 text-[10px] font-medium text-ink/90 backdrop-blur-xs"
+                        className="absolute top-2 right-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/65 text-[11px] font-mono font-medium text-ink/90 backdrop-blur-xs"
                     >
                         <Cloud className="size-3 text-ink-2" />
                         <span>Cloud</span>
@@ -192,7 +192,7 @@ function ThumbnailCard({
                 )}
 
                 {/* Bottom-Right Duration / Size Badge */}
-                <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/65 text-[10px] font-mono font-medium text-ink/90 tabular-nums">
+                <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/65 text-[11px] font-mono font-medium text-ink/90 tabular-nums">
                     {item.duration > 0 ? item.durationText : item.fileSizeText}
                 </span>
 
@@ -200,7 +200,7 @@ function ThumbnailCard({
                 {item.mediaType === 'video' && !item.isCloudOnly && hoverRatio !== null && (
                     <>
                         {item.duration > 0 && (
-                            <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-ink text-[10px] font-mono font-semibold text-[#0e0f11] tabular-nums">
+                            <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-ink text-[11px] font-mono font-semibold text-[#0e0f11] tabular-nums">
                                 {formatScrubTime(hoverRatio * item.duration)}
                             </span>
                         )}
@@ -220,10 +220,10 @@ function ThumbnailCard({
 
             {/* Footer */}
             <div className="px-3 py-2 flex flex-col gap-1">
-                <div className="text-[13px] font-medium truncate text-ink">
+                <div className="text-sm font-medium truncate text-ink">
                     {item.fileName}
                 </div>
-                <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-ink-3">
+                <div className="flex items-center justify-between gap-2 text-xs font-mono text-ink-3">
                     <span className="truncate">{item.folderName}</span>
                     <span className="tabular-nums shrink-0">{item.fileSizeText}</span>
                 </div>

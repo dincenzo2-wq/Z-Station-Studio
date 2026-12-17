@@ -196,7 +196,7 @@ function BinTreeRow({
                 }}
                 style={{ paddingLeft: `${8 + depth * 12}px` }}
                 className={cn(
-                    'group relative flex items-center gap-1.5 pr-2 h-8 rounded-lg text-[13px] font-medium transition-colors cursor-pointer',
+                    'group relative flex items-center gap-1.5 pr-2 h-9 rounded-lg text-sm font-medium transition-colors cursor-pointer',
                     active
                         ? 'bg-[#1d2024] text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]'
                         : 'text-ink-2 hover:text-ink hover:bg-white/[0.035]',
@@ -223,9 +223,9 @@ function BinTreeRow({
                     )}
                 >
                     {node.isOpen ? (
-                        <AngleDownSmallIcon className="size-3.5" />
+                        <AngleDownSmallIcon className="size-4" />
                     ) : (
-                        <AngleRightSmallIcon className="size-3.5" />
+                        <AngleRightSmallIcon className="size-4" />
                     )}
                 </button>
 
@@ -242,13 +242,13 @@ function BinTreeRow({
                             else if (e.key === 'Escape') setEditingBinId(null)
                         }}
                         onClick={(e) => e.stopPropagation()}
-                        className="flex-1 min-w-0 px-1.5 py-0.5 text-xs rounded-md bg-canvas border border-signal/60 text-ink outline-none"
+                        className="flex-1 min-w-0 px-1.5 py-0.5 text-sm rounded-md bg-canvas border border-signal/60 text-ink outline-none"
                     />
                 ) : (
                     <span className="flex-1 min-w-0 truncate">{node.name}</span>
                 )}
 
-                <span className="text-[11px] font-mono tabular-nums text-ink-3 shrink-0">
+                <span className="text-xs font-mono tabular-nums text-ink-3 shrink-0">
                     {fmt(count)}
                 </span>
             </div>
@@ -341,12 +341,12 @@ export function Sidebar({
     }
 
     const sidebarAction =
-        'h-8 min-w-0 px-2 text-xs font-medium bg-white/[0.04] text-ink-2 hover:bg-white/[0.08] hover:text-ink ring-1 ring-inset ring-white/[0.06] transition-colors'
+        'h-9 min-w-0 px-1.5 text-xs font-medium bg-white/[0.04] text-ink-2 hover:bg-white/[0.08] hover:text-ink ring-1 ring-inset ring-white/[0.06] transition-colors'
     const dockRow =
-        'flex items-center justify-between gap-2 px-2 h-8 rounded-lg text-xs font-medium text-ink-2 hover:bg-white/[0.04] hover:text-ink transition-colors cursor-pointer text-left'
+        'flex items-center justify-between gap-2 px-2 h-9 rounded-lg text-sm font-medium text-ink-2 hover:bg-white/[0.04] hover:text-ink transition-colors cursor-pointer text-left'
 
     return (
-        <aside className="flex flex-col w-60 shrink-0 h-full border-r border-white/[0.06] bg-rail px-3 py-4 justify-between">
+        <aside className="flex flex-col w-[268px] shrink-0 h-full border-r border-white/[0.06] bg-rail px-3 py-4 justify-between">
             {/* Top + Scrollable Tree */}
             <div className="flex flex-col flex-1 min-h-0 gap-4">
                 {/* Brand Block */}
@@ -354,10 +354,10 @@ export function Sidebar({
                     <img
                         src={appIconUrl}
                         alt="Z-Station Studio"
-                        className="size-9 rounded-lg shrink-0 object-cover"
+                        className="size-10 rounded-[10px] shrink-0 object-cover"
                     />
                     <div className="min-w-0">
-                        <div className="text-[15px] font-semibold tracking-tight truncate text-ink">
+                        <div className="text-base font-semibold tracking-tight truncate text-ink">
                             Z-Station Studio
                         </div>
                         <div className="text-xs text-ink-3 truncate">Audio &amp; Media Pool</div>
@@ -373,7 +373,7 @@ export function Sidebar({
                                 radius="md"
                                 variant="light"
                                 className={sidebarAction}
-                                startContent={<FolderPlusIcon className="size-3.5 text-ink-3 shrink-0" />}
+                                startContent={<FolderPlusIcon className="size-4 text-ink-3 shrink-0" />}
                                 onPress={onCreateBin}
                             >
                                 Bin
@@ -385,7 +385,7 @@ export function Sidebar({
                                 radius="md"
                                 variant="light"
                                 className={sidebarAction}
-                                startContent={<FolderIcon className="size-3.5 text-ink-3 shrink-0" />}
+                                startContent={<FolderIcon className="size-4 text-ink-3 shrink-0" />}
                                 onPress={onImportFolder}
                             >
                                 Thư mục
@@ -397,7 +397,7 @@ export function Sidebar({
                                 radius="md"
                                 variant="light"
                                 className={sidebarAction}
-                                startContent={<FileSimplePlusIcon className="size-3.5 text-ink-3 shrink-0" />}
+                                startContent={<FileSimplePlusIcon className="size-4 text-ink-3 shrink-0" />}
                                 onPress={onImportFiles}
                             >
                                 Tệp
@@ -406,7 +406,7 @@ export function Sidebar({
                     </div>
 
                     <div className="flex items-center justify-between px-1 pt-0.5">
-                        <span className="text-xs text-ink-2">Gồm thư mục con</span>
+                        <span className="text-[13px] text-ink-2">Gồm thư mục con</span>
                         <Switch
                             size="sm"
                             color="primary"
@@ -445,7 +445,7 @@ export function Sidebar({
                             }
                         }}
                         className={cn(
-                            'flex items-center justify-between w-full h-9 px-2 rounded-lg text-[13px] font-medium transition-colors cursor-pointer text-left shrink-0',
+                            'flex items-center justify-between w-full h-10 px-2 rounded-lg text-sm font-medium transition-colors cursor-pointer text-left shrink-0',
                             selectedBinId === null
                                 ? 'bg-[#1d2024] text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]'
                                 : 'text-ink-2 hover:text-ink hover:bg-white/[0.035]',
@@ -461,20 +461,20 @@ export function Sidebar({
                             />
                             <span className="truncate">Thư viện gốc</span>
                         </span>
-                        <span className="text-[11px] font-mono text-ink-3 tabular-nums shrink-0">
+                        <span className="text-xs font-mono text-ink-3 tabular-nums shrink-0">
                             {fmt(appState.totalFiles)}
                         </span>
                     </button>
 
                     <div className="px-2 pt-4 pb-2 flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-medium text-ink-3">Thư mục &amp; Bin</span>
+                        <span className="text-xs font-medium text-ink-3">Thư mục &amp; Bin</span>
                         {(linkIssues.broken > 0 || linkIssues.unlinked > 0) && (
                             <button
                                 type="button"
                                 onClick={onOpenRelinkModal}
                                 title="Kiểm tra & Relink thư mục lỗi / chưa liên kết"
                                 className={cn(
-                                    'inline-flex items-center gap-1 text-[11px] font-medium transition-colors cursor-pointer tabular-nums',
+                                    'inline-flex items-center gap-1 text-xs font-medium transition-colors cursor-pointer tabular-nums',
                                     linkIssues.broken > 0
                                         ? 'text-[#d6a24a] hover:text-[#e8bb6a]'
                                         : 'text-ink-3 hover:text-ink'
@@ -525,7 +525,7 @@ export function Sidebar({
                     <button
                         type="button"
                         onClick={onQuickInstallUpdate}
-                        className="flex items-center justify-between gap-2 px-2 h-8 rounded-lg text-xs font-medium text-signal bg-signal/[0.08] hover:bg-signal/[0.12] ring-1 ring-inset ring-signal/20 transition-colors cursor-pointer"
+                        className="flex items-center justify-between gap-2 px-2 h-9 rounded-lg text-[13px] font-medium text-signal bg-signal/[0.08] hover:bg-signal/[0.12] ring-1 ring-inset ring-signal/20 transition-colors cursor-pointer"
                     >
                         <span className="flex items-center gap-2 min-w-0">
                             <DownloadBracketIcon className="size-4 shrink-0" />
@@ -547,7 +547,7 @@ export function Sidebar({
                         <IconTile icon={HardDriveIcon} size="xs" />
                         <span className="truncate">Quản lý cache</span>
                     </span>
-                    <span className="text-[11px] font-mono text-ink-3 tabular-nums shrink-0">
+                    <span className="text-xs font-mono text-ink-3 tabular-nums shrink-0">
                         {appState.cacheSizeText}
                     </span>
                 </button>
@@ -557,7 +557,7 @@ export function Sidebar({
                         <IconTile icon={GearIcon} size="xs" />
                         <span className="truncate">Kiểm tra cập nhật</span>
                     </span>
-                    <span className="text-[11px] font-mono text-ink-3 tabular-nums shrink-0">
+                    <span className="text-xs font-mono text-ink-3 tabular-nums shrink-0">
                         v{appState.version}
                     </span>
                 </button>
@@ -567,7 +567,7 @@ export function Sidebar({
                         <IconTile icon={KeyboardIcon} size="xs" />
                         <span className="truncate">Bảng phím tắt</span>
                     </span>
-                    <kbd className="text-[10.5px] font-mono text-ink-3 px-1.5 py-0.5 rounded border border-white/[0.08] bg-white/[0.03]">
+                    <kbd className="text-[11px] font-mono text-ink-3 px-1.5 py-0.5 rounded border border-white/[0.08] bg-white/[0.03]">
                         F1
                     </kbd>
                 </button>

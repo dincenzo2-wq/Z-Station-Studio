@@ -68,7 +68,7 @@ export function PlayerDock({
                 <div className="flex items-center gap-2.5 min-w-0">
                     <IconTile icon={MusicIcon} tone="green" size="sm" />
                     <div className="flex items-baseline gap-2.5 min-w-0">
-                        <span className="text-[13px] font-medium truncate text-ink">
+                        <span className="text-sm font-medium truncate text-ink">
                             {selectedItem ? selectedItem.fileName : 'Chưa chọn media'}
                         </span>
                         {selectedItem && (
@@ -123,14 +123,14 @@ export function PlayerDock({
                         onPress={onTogglePlay}
                         className={
                             canPlay
-                                ? 'h-8 bg-signal text-[#04140a] font-semibold hover:bg-[#3ae278] transition-colors px-4'
-                                : 'h-8 bg-white/[0.04] text-ink-3 ring-1 ring-inset ring-white/[0.06] px-4'
+                                ? 'h-9 bg-signal text-[#04140a] text-[13px] font-semibold hover:bg-[#3ae278] transition-colors px-4'
+                                : 'h-9 bg-white/[0.04] text-ink-3 text-[13px] ring-1 ring-inset ring-white/[0.06] px-4'
                         }
                         startContent={
                             playerState.isPlaying ? (
-                                <PauseIcon className="size-3.5" />
+                                <PauseIcon className="size-4" />
                             ) : (
-                                <PlayIcon className="size-3.5" />
+                                <PlayIcon className="size-4" />
                             )
                         }
                     >
@@ -143,20 +143,20 @@ export function PlayerDock({
                         variant="light"
                         onPress={onToggleLoop}
                         className={cn(
-                            'h-8 px-3 text-xs font-medium rounded-md transition-colors',
+                            'h-9 px-3 text-[13px] font-medium rounded-md transition-colors',
                             isLooping
                                 ? 'bg-white/[0.09] text-ink ring-1 ring-inset ring-white/[0.12]'
                                 : 'text-ink-2 hover:text-ink hover:bg-white/[0.04]'
                         )}
                         startContent={
-                            <RepeatIcon className={cn('size-3.5', isLooping ? 'text-signal' : 'text-ink-3')} />
+                            <RepeatIcon className={cn('size-4', isLooping ? 'text-signal' : 'text-ink-3')} />
                         }
                     >
                         Lặp (L)
                     </Button>
 
                     {hasTrim && (
-                        <span className="inline-flex items-center h-6 px-2 rounded-md bg-white/[0.05] text-[11px] font-mono text-ink-2 tabular-nums">
+                        <span className="inline-flex items-center h-7 px-2 rounded-md bg-white/[0.05] text-xs font-mono text-ink-2 tabular-nums">
                             Trim {formatTime(playerState.inSec)} – {formatTime(playerState.outSec)}
                         </span>
                     )}
@@ -171,7 +171,7 @@ export function PlayerDock({
                             variant="light"
                             onPress={onToggleMute}
                             aria-label="Mute"
-                            className="text-ink-2 hover:text-ink hover:bg-white/[0.05]"
+                            className="size-9 min-w-9 rounded-md text-ink-2 hover:text-ink hover:bg-white/[0.05]"
                         >
                             {isMuted || volume === 0 ? (
                                 <VolumeX className="size-4" />
@@ -200,9 +200,9 @@ export function PlayerDock({
                             type="button"
                             disabled={!selectedItem}
                             onPointerDown={handleDragPointerDown}
-                            className="flex items-center gap-2 h-8 px-3 rounded-md bg-white/[0.05] hover:bg-white/[0.08] ring-1 ring-inset ring-white/[0.07] text-xs font-medium text-ink disabled:opacity-40 transition-colors cursor-grab active:cursor-grabbing"
+                            className="flex items-center gap-2 h-9 px-3 rounded-md bg-white/[0.05] hover:bg-white/[0.08] ring-1 ring-inset ring-white/[0.07] text-[13px] font-medium text-ink disabled:opacity-40 transition-colors cursor-grab active:cursor-grabbing"
                         >
-                            <Film className="size-3.5 text-ink-3" />
+                            <Film className="size-4 text-ink-3" />
                             <span>Kéo file vào phần mềm</span>
                             <span className="text-ink-3 font-normal">
                                 {hasTrim ? '(Đoạn chọn)' : '(Toàn bộ)'}

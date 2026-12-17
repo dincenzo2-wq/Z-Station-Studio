@@ -8,9 +8,9 @@
         MinWidth="1020"
         MinHeight="640"
         WindowStartupLocation="CenterScreen"
-        Background="#121212"
+        Background="#121316"
         Icon="app.ico">
-    <Grid Background="#121212">
+    <Grid Background="#121316">
         <wv2:WebView2 x:Name="StudioWebView" />
     </Grid>
 </Window>

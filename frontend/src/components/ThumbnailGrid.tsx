@@ -2,16 +2,19 @@ import { cn } from '@heroui/react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import {
     Film as FilmIcon,
+    Folder as FolderIcon,
     Image as ImageIcon,
     Music as MusicIcon,
     PenNib as PenNibIcon,
 } from '@zappicon/react'
 import { Cloud } from 'lucide-react'
 import { type MouseEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from 'react'
-import type { MediaItem } from '../lib/types'
+import type { BinNode, MediaItem } from '../lib/types'
 import { AssetTile } from './look/AssetTile'
-import { assetToneOfMedia } from './look/assetTone'
+import { assetToneOfBin, assetToneOfMedia } from './look/assetTone'
 import { SURFACE, SURFACE_HOVER } from './look/Panel'
+
+const fmt = (n: number) => n.toLocaleString('vi-VN')
 
 function formatScrubTime(sec: number): string {
     const s = Math.max(0, sec)
@@ -243,11 +246,75 @@ function ThumbnailCard({
     )
 }
 
+function FolderCard({
+    folder,
+    cardWidth,
+    onClick,
+}: {
+    folder: BinNode
+    cardWidth: number
+    onClick: (id: string) => void
+}) {
+    const thumbHeight = Math.round((cardWidth * 9) / 16)
+
+    return (
+        <button
+            type="button"
+            style={{ width: `${cardWidth}px` }}
+            onClick={() => onClick(folder.id)}
+            className={cn(
+                'flex flex-col overflow-hidden text-left transition-colors cursor-pointer select-none',
+                SURFACE,
+                SURFACE_HOVER
+            )}
+        >
+            {/* 16:9 Folder Preview Box */}
+            <div
+                style={{ height: `${thumbHeight}px` }}
+                className="relative w-full flex items-center justify-center bg-[#0e0f11] overflow-hidden"
+            >
+                <AssetTile icon={FolderIcon} tone={assetToneOfBin(folder)} size="xl" />
+            </div>
+
+            {/* Footer */}
+            <div className="px-3 py-2 flex flex-col gap-1">
+                <div className="text-sm font-medium truncate text-ink">{folder.name}</div>
+                <div className="flex items-center justify-between gap-2 text-xs font-mono text-ink-3">
+                    <span className="inline-flex items-center gap-1.5 min-w-0">
+                        <span className="truncate">{fmt(folder.children.length)} thư mục con</span>
+                        {folder.linkedPath ? (
+                            folder.isLinkValid === false ? (
+                                <span
+                                    title={`Không tìm thấy: ${folder.linkedPath}`}
+                                    className="inline-flex items-center gap-1 text-[#d6a24a] shrink-0"
+                                >
+                                    <span className="size-1.5 rounded-full bg-[#d6a24a]" aria-hidden="true" />
+                                    Mất link
+                                </span>
+                            ) : (
+                                <span title="Đã liên kết" className="inline-flex items-center shrink-0">
+                                    <span className="size-1.5 rounded-full bg-signal" aria-hidden="true" />
+                                    <span className="sr-only">Đã liên kết</span>
+                                </span>
+                            )
+                        ) : (
+                            <span className="shrink-0">Chưa link</span>
+                        )}
+                    </span>
+                    <span className="tabular-nums shrink-0">{fmt(folder.totalCount)} media</span>
+                </div>
+            </div>
+        </button>
+    )
+}
+
 export function ThumbnailGrid({
     items,
+    subfolders,
     thumbSize,
     selectedPaths,
     activeFilePath,
+    onSelectSubfolder,
     onItemClick,
     onItemDoubleClick,
     onRequestThumb,
@@ -256,9 +323,11 @@ export function ThumbnailGrid({
     onItemContextMenu,
 }: {
     items: MediaItem[]
+    subfolders: BinNode[]
     thumbSize: number
     selectedPaths: Set<string>
     activeFilePath: string | null
+    onSelectSubfolder: (id: string) => void
     onItemClick: (item: MediaItem, index: number, ev: MouseEvent) => void
     onItemDoubleClick: (item: MediaItem) => void
     onRequestThumb: (filePath: string) => void
@@ -284,17 +353,29 @@ export function ThumbnailGrid({
     const paddingX = 32
     const usableW = Math.max(thumbSize, containerWidth - paddingX)
     const cols = Math.max(1, Math.floor((usableW + gap) / (thumbSize + gap)))
-    const rowCount = Math.ceil(items.length / cols)
+    const totalCells = subfolders.length + items.length
+    const rowCount = Math.ceil(totalCells / cols)
     const cardHeight = Math.round((thumbSize * 9) / 16) + 56 + gap
 
     const rows = useMemo(() => {
-        const out: { startIdx: number; slice: MediaItem[] }[] = []
+        const out: { startIdx: number; folders: BinNode[]; media: { item: MediaItem; index: number }[] }[] = []
         for (let r = 0; r < rowCount; r++) {
             const startIdx = r * cols
-            out.push({ startIdx, slice: items.slice(startIdx, startIdx + cols) })
+            const folders: BinNode[] = []
+            const media: { item: MediaItem; index: number }[] = []
+            for (let c = 0; c < cols; c++) {
+                const cell = startIdx + c
+                if (cell < subfolders.length) {
+                    folders.push(subfolders[cell])
+                } else if (cell < totalCells) {
+                    const index = cell - subfolders.length
+                    media.push({ item: items[index], index })
+                }
+            }
+            out.push({ startIdx, folders, media })
         }
         return out
-    }, [items, cols, rowCount])
+    }, [items, subfolders, cols, rowCount, totalCells])
 
     const virtualizer = useVirtualizer({
         count: rows.length,
@@ -327,11 +408,19 @@ export function ThumbnailGrid({
                             }}
                             className="flex items-start gap-3"
                         >
-                            {row.slice.map((item, offset) => (
+                            {row.folders.map((sf) => (
+                                <FolderCard
+                                    key={sf.id}
+                                    folder={sf}
+                                    cardWidth={thumbSize}
+                                    onClick={onSelectSubfolder}
+                                />
+                            ))}
+                            {row.media.map(({ item, index }) => (
                                 <ThumbnailCard
                                     key={item.filePath}
                                     item={item}
-                                    index={row.startIdx + offset}
+                                    index={index}
                                     cardWidth={thumbSize}
                                     selected={selectedPaths.has(item.filePath)}
                                     isActive={activeFilePath === item.filePath}

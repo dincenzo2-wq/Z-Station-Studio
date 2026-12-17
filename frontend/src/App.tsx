@@ -1201,42 +1201,25 @@ export default function App() {
                         />
                     )}
 
-                    {isThumbnailMode && queryResult.items.length > 0 ? (
-                        <div className="flex flex-col flex-1 min-h-0">
-                            {queryResult.subfolders.length > 0 && (
-                                <div className="shrink-0 flex flex-wrap items-center gap-1.5 px-4 py-2.5 border-b border-white/[0.06] max-h-28 overflow-y-auto show-scrollbar">
-                                    {queryResult.subfolders.map((sf) => (
-                                        <button
-                                            key={sf.id}
-                                            type="button"
-                                            onClick={() => {
-                                                setSelectedBinId(sf.id)
-                                                setSelectedPaths(new Set())
-                                            }}
-                                            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-white/[0.04] hover:bg-white/[0.08] ring-1 ring-inset ring-white/[0.06] text-xs font-medium text-ink-2 hover:text-ink transition-colors cursor-pointer"
-                                        >
-                                            <FolderOpen className="size-4 text-ink-3 shrink-0" />
-                                            <span className="truncate max-w-[180px]">{sf.name}</span>
-                                            <span className="text-xs font-mono text-ink-3 tabular-nums">
-                                                {sf.totalCount}
-                                            </span>
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-                            <ThumbnailGrid
-                                items={queryResult.items}
-                                thumbSize={thumbSize}
-                                selectedPaths={selectedPaths}
-                                activeFilePath={activeItemPath}
-                                onItemClick={handleItemClick}
-                                onItemDoubleClick={handleItemDoubleClick}
-                                onRequestThumb={(fp) => void invoke('media:requestThumb', { filePath: fp })}
-                                onRequestStrip={(fp) => void invoke('media:requestStrip', { filePath: fp })}
-                                onStartDrag={(it) => handleStartDrag(it)}
-                                onItemContextMenu={openItemContextMenu}
-                            />
-                        </div>
+                    {isThumbnailMode &&
+                    (queryResult.items.length > 0 || queryResult.subfolders.length > 0) ? (
+                        <ThumbnailGrid
+                            items={queryResult.items}
+                            subfolders={queryResult.subfolders}
+                            thumbSize={thumbSize}
+                            selectedPaths={selectedPaths}
+                            activeFilePath={activeItemPath}
+                            onSelectSubfolder={(id) => {
+                                setSelectedBinId(id)
+                                setSelectedPaths(new Set())
+                            }}
+                            onItemClick={handleItemClick}
+                            onItemDoubleClick={handleItemDoubleClick}
+                            onRequestThumb={(fp) => void invoke('media:requestThumb', { filePath: fp })}
+                            onRequestStrip={(fp) => void invoke('media:requestStrip', { filePath: fp })}
+                            onStartDrag={(it) => handleStartDrag(it)}
+                            onItemContextMenu={openItemContextMenu}
+                        />
                     ) : (
                         <MediaList
                             items={queryResult.items}

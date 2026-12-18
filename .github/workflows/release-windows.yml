@@ -18,6 +18,10 @@ on:
         description: 'Release version (leave blank to auto-bump patch from latest release)'
         required: false
         default: ''
+      release_notes:
+        description: 'Release notes (leave blank to auto-generate from commits since previous tag)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -106,10 +110,13 @@ jobs:
 
       - name: Build Windows NSIS Setup & Auto-Update Feed
         shell: pwsh
+        env:
+          RELEASE_NOTES: ${{ inputs.release_notes }}
         run: |
           .\build_release.ps1 `
             -Version "${{ steps.ver.outputs.version }}" `
-            -Repo "${{ github.repository }}"
+            -Repo "${{ github.repository }}" `
+            -ReleaseNotes "$env:RELEASE_NOTES"
 
       - name: Publish GitHub Release
         shell: pwsh

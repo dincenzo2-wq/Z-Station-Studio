@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory = $true)]
     [string]$Version,
 
@@ -71,20 +71,66 @@ $sha256 = (Get-FileHash -Path $builtExe -Algorithm SHA256).Hash
 $ticks = (Get-Item $builtExe).LastWriteTimeUtc.Ticks
 Write-Host "EXE SHA256: $sha256"
 
-# Resolve release notes from parameter or app_version.json
+function Get-GitReleaseNotes {
+    param([string]$ReleaseVersion)
+    try {
+        $gitCmd = Get-Command git -ErrorAction SilentlyContinue
+        if (-not $gitCmd) { return "" }
+
+        $currentTag = "v$($ReleaseVersion.Trim().TrimStart('v'))"
+        $safeDirArg = "safe.directory=$baseDir"
+        $headTags = @(& git -c $safeDirArg tag --points-at HEAD 2>$null)
+        $prevTag = $null
+        if ($headTags -contains $currentTag) {
+            $prevTag = (& git -c $safeDirArg describe --tags --abbrev=0 HEAD^ 2>$null | Select-Object -First 1)
+        } else {
+            $prevTag = (& git -c $safeDirArg describe --tags --abbrev=0 HEAD 2>$null | Select-Object -First 1)
+        }
+        $prevTag = if ($null -ne $prevTag) { "$prevTag".Trim() } else { "" }
+        if ($prevTag -eq $currentTag) { $prevTag = "" }
+
+        $range = if ([string]::IsNullOrWhiteSpace($prevTag)) { "HEAD" } else { "$prevTag..HEAD" }
+        $subjects = @(& git -c $safeDirArg -c i18n.logOutputEncoding=utf-8 log $range --no-merges --pretty=format:"%s" --reverse 2>$null)
+        $lines = @()
+        foreach ($s in $subjects) {
+            if ([string]::IsNullOrWhiteSpace($s)) { continue }
+            $clean = "$s".Trim()
+            if ($clean -match '^Merge\b') { continue }
+            if ($clean -match '^chore(\([^)]+\))?:\s*(bump|release|version|update version)') { continue }
+            $lines += "• $clean"
+        }
+        return ($lines -join "`n")
+    }
+    catch {
+        return ""
+    }
+}
+
+# Resolve release notes:
+# 1) explicit -ReleaseNotes parameter
+# 2) curated notes in app_version.json when its Version matches this release
+# 3) git commit subjects since the previous release tag
+# 4) generic fallback
 if ([string]::IsNullOrWhiteSpace($ReleaseNotes)) {
     $appVerPath = Join-Path $baseDir "app_version.json"
     if (Test-Path $appVerPath) {
         try {
             $existing = Get-Content $appVerPath -Raw -Encoding UTF8 | ConvertFrom-Json
-            if (-not [string]::IsNullOrWhiteSpace($existing.ReleaseNotes)) {
-                $ReleaseNotes = $existing.ReleaseNotes
+            $existingVer = "$($existing.Version)".Trim().TrimStart("v")
+            if ($existingVer -eq $Version -and -not [string]::IsNullOrWhiteSpace($existing.ReleaseNotes)) {
+                $ReleaseNotes = "$($existing.ReleaseNotes)"
             }
         } catch { }
     }
 }
 if ([string]::IsNullOrWhiteSpace($ReleaseNotes)) {
+    $ReleaseNotes = Get-GitReleaseNotes -ReleaseVersion $Version
+}
+if ([string]::IsNullOrWhiteSpace($ReleaseNotes)) {
     $ReleaseNotes = "Z-Station Studio v$Version — cập nhật tự động qua GitHub Releases."
+}
+if (-not [string]::IsNullOrWhiteSpace($ReleaseNotes)) {
+    $ReleaseNotes = $ReleaseNotes.Trim()
 }
 
 $manifestUrl = "https://github.com/$Repo/releases/latest/download/version.json"

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
@@ -23,6 +24,7 @@ namespace ZStationStudio.Controls
         private const int DwmwaUseImmersiveDarkModeFallback = 19;
         private const int DwmwaCaptionColor = 35;
         private const string EmbeddedUrl = "https://artlist.io/royalty-free-music";
+        private const string TokenExtractScript = """(()=>{const pat=/Bearer\s+(eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)/i;const show=t=>{console.log('%cĐã lấy Artlist token!','color:#1ed760;font-weight:bold');console.log(t);let ok=false;try{if(typeof copy==='function'){copy(t);ok=true}}catch{}if(!ok&&navigator.clipboard){navigator.clipboard.writeText(t).then(()=>console.log('Đã copy token vào clipboard!')).catch(()=>{})}try{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();if(document.execCommand('copy'))ok=true;ta.remove()}catch{}if(!ok){try{prompt('Copy token Artlist (Ctrl+C):',t)}catch{}}};const done=v=>{const m=String(v||'').match(pat);if(!m)return false;show(m[1]);return true};const scan=hs=>{if(!hs)return false;if(hs instanceof Headers)return done(hs.get('Authorization'));if(Array.isArray(hs)){for(const x of hs)if(String(x[0]).toLowerCase()==='authorization'&&done(x[1]))return true}else if(typeof hs==='object'){for(const k of Object.keys(hs))if(k.toLowerCase()==='authorization'&&done(hs[k]))return true}return false};const of=window.fetch;window.fetch=function(i,init){try{if(i instanceof Request&&scan(i.headers))return of.apply(this,arguments);scan(init&&init.headers)}catch{}return of.apply(this,arguments)};const os=XMLHttpRequest.prototype.setRequestHeader;XMLHttpRequest.prototype.setRequestHeader=function(k,v){try{if(String(k).toLowerCase()==='authorization')done(v)}catch{}return os.apply(this,arguments)};console.log('Đã cài bẫy token — hãy gõ từ khóa tìm kiếm hoặc đổi bộ lọc để trang gọi API, token sẽ tự hiện và được copy.');})()""";
 
         [DllImport("dwmapi.dll", PreserveSig = true)]
         private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
@@ -30,6 +32,8 @@ namespace ZStationStudio.Controls
         private readonly WebView2 _webView = new();
         private readonly TextBlock _statusText;
         private readonly TextBlock _externalStatusText;
+        private readonly TextBox _manualTokenBox;
+        private readonly TextBlock _manualFeedbackText;
         private readonly Border _urlBarBorder;
         private readonly Border _externalPanel;
         private readonly Button _switchExternalBtn;
@@ -44,10 +48,10 @@ namespace ZStationStudio.Controls
         public ArtlistLoginWindow(Window? owner)
         {
             Title = "Đăng nhập Artlist — Tự động lấy Token";
-            Width = 720;
-            Height = 440;
-            MinWidth = 560;
-            MinHeight = 340;
+            Width = 820;
+            Height = 700;
+            MinWidth = 620;
+            MinHeight = 560;
             WindowStartupLocation = owner != null ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen;
             if (owner != null) Owner = owner;
             Background = new SolidColorBrush(Color.FromRgb(0x12, 0x12, 0x14));
@@ -184,10 +188,10 @@ namespace ZStationStudio.Controls
             // External browser status panel (default mode)
             var panelStack = new StackPanel
             {
-                VerticalAlignment = VerticalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Top,
                 HorizontalAlignment = HorizontalAlignment.Center,
-                MaxWidth = 560,
-                Margin = new Thickness(24)
+                MaxWidth = 640,
+                Margin = new Thickness(24, 20, 24, 20)
             };
 
             var extTitle = new TextBlock
@@ -257,15 +261,149 @@ namespace ZStationStudio.Controls
             btnStack.Children.Add(retryExternalBtn);
             btnStack.Children.Add(useEmbeddedBtn);
 
+            // Quick manual token guide (uses the user's default browser profile)
+            var manualCard = new Border
+            {
+                Background = new SolidColorBrush(Color.FromRgb(0x18, 0x18, 0x1C)),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF)),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(8),
+                Padding = new Thickness(16, 14, 16, 14),
+                Margin = new Thickness(0, 18, 0, 0)
+            };
+
+            var manualStack = new StackPanel();
+
+            var manualTitle = new TextBlock
+            {
+                Text = "Lấy token nhanh từ trình duyệt mặc định (đã đăng nhập sẵn)",
+                Foreground = Brushes.White,
+                FontSize = 14,
+                FontWeight = FontWeights.SemiBold,
+                Margin = new Thickness(0, 0, 0, 8)
+            };
+
+            var manualSteps = new TextBlock
+            {
+                Text = "1. Mở artlist.io trong trình duyệt mặc định của bạn (nơi đã đăng nhập sẵn).\n" +
+                       "2. Nhấn F12 → tab Console → bấm “Copy script lấy token” rồi Ctrl+V vào Console → Enter.\n" +
+                       "3. Gõ từ khóa tìm kiếm hoặc đổi bộ lọc để trang gọi API — token sẽ tự hiện và được copy.\n" +
+                       "4. Quay lại đây, Ctrl+V token vào ô bên dưới rồi bấm “Dùng token này”.",
+                Foreground = new SolidColorBrush(Color.FromRgb(0xB8, 0xB8, 0xC4)),
+                FontSize = 12.5,
+                TextWrapping = TextWrapping.Wrap,
+                LineHeight = 19,
+                Margin = new Thickness(0, 0, 0, 12)
+            };
+
+            var manualBtnRow = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Margin = new Thickness(0, 0, 0, 4)
+            };
+
+            var copyScriptBtn = new Button
+            {
+                Content = "Copy script lấy token",
+                Padding = new Thickness(12, 6, 12, 6),
+                Background = new SolidColorBrush(Color.FromRgb(0x1E, 0xD7, 0x60)),
+                Foreground = Brushes.Black,
+                FontWeight = FontWeights.Bold,
+                FontSize = 12,
+                BorderThickness = new Thickness(0),
+                Cursor = System.Windows.Input.Cursors.Hand
+            };
+            copyScriptBtn.Click += (_, _) =>
+            {
+                try
+                {
+                    Clipboard.SetText(TokenExtractScript);
+                    SetManualFeedback("Đã copy script. Sang trình duyệt: F12 → Console → Ctrl+V → Enter → gõ tìm kiếm/đổi bộ lọc.", false);
+                }
+                catch (Exception ex)
+                {
+                    SetManualFeedback($"Không thể copy script: {ex.Message}", true);
+                }
+            };
+
+            manualBtnRow.Children.Add(copyScriptBtn);
+
+            var tokenRow = new DockPanel
+            {
+                LastChildFill = true,
+                Margin = new Thickness(0, 10, 0, 0)
+            };
+
+            var useTokenBtn = new Button
+            {
+                Content = "Dùng token này",
+                Padding = new Thickness(12, 5, 12, 5),
+                Margin = new Thickness(8, 0, 0, 0),
+                Background = new SolidColorBrush(Color.FromRgb(0x1E, 0xD7, 0x60)),
+                Foreground = Brushes.Black,
+                FontWeight = FontWeights.Bold,
+                FontSize = 12,
+                BorderThickness = new Thickness(0),
+                Cursor = System.Windows.Input.Cursors.Hand
+            };
+            useTokenBtn.Click += (_, _) => UseManualToken();
+            DockPanel.SetDock(useTokenBtn, Dock.Right);
+            tokenRow.Children.Add(useTokenBtn);
+
+            _manualTokenBox = new TextBox
+            {
+                Background = new SolidColorBrush(Color.FromRgb(0x20, 0x20, 0x26)),
+                Foreground = Brushes.White,
+                CaretBrush = Brushes.White,
+                BorderBrush = new SolidColorBrush(Color.FromArgb(0x28, 0xFF, 0xFF, 0xFF)),
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(10, 4, 10, 4),
+                FontSize = 12,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                ToolTip = "Dán token bắt đầu bằng eyJ... (có chữ Bearer phía trước cũng được)"
+            };
+            _manualTokenBox.KeyDown += (_, ke) =>
+            {
+                if (ke.Key == System.Windows.Input.Key.Enter)
+                {
+                    UseManualToken();
+                    ke.Handled = true;
+                }
+            };
+            tokenRow.Children.Add(_manualTokenBox);
+
+            _manualFeedbackText = new TextBlock
+            {
+                Text = string.Empty,
+                Foreground = new SolidColorBrush(Color.FromRgb(0x1E, 0xD7, 0x60)),
+                FontSize = 12,
+                TextWrapping = TextWrapping.Wrap,
+                LineHeight = 18,
+                Margin = new Thickness(0, 8, 0, 0)
+            };
+
+            manualStack.Children.Add(manualTitle);
+            manualStack.Children.Add(manualSteps);
+            manualStack.Children.Add(manualBtnRow);
+            manualStack.Children.Add(tokenRow);
+            manualStack.Children.Add(_manualFeedbackText);
+            manualCard.Child = manualStack;
+
             panelStack.Children.Add(extTitle);
             panelStack.Children.Add(_externalStatusText);
             panelStack.Children.Add(extHint);
             panelStack.Children.Add(btnStack);
+            panelStack.Children.Add(manualCard);
 
             _externalPanel = new Border
             {
                 Background = new SolidColorBrush(Color.FromRgb(0x12, 0x12, 0x14)),
-                Child = panelStack
+                Child = new ScrollViewer
+                {
+                    VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                    HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                    Content = panelStack
+                }
             };
             Grid.SetRow(_externalPanel, 2);
             root.Children.Add(_externalPanel);
@@ -371,14 +509,55 @@ namespace ZStationStudio.Controls
         private void ApplyExternalLayout()
         {
             _externalMode = true;
-            Width = 720;
-            Height = 440;
-            MinWidth = 560;
-            MinHeight = 340;
+            Width = 820;
+            Height = 700;
+            MinWidth = 620;
+            MinHeight = 560;
             _externalPanel.Visibility = Visibility.Visible;
             _webView.Visibility = Visibility.Collapsed;
             _urlBarBorder.Visibility = Visibility.Collapsed;
             _switchExternalBtn.Visibility = Visibility.Collapsed;
+        }
+
+        private void SetManualFeedback(string message, bool isError)
+        {
+            try
+            {
+                _manualFeedbackText.Text = message;
+                _manualFeedbackText.Foreground = isError
+                    ? new SolidColorBrush(Color.FromRgb(0xFF, 0x6B, 0x6B))
+                    : new SolidColorBrush(Color.FromRgb(0x1E, 0xD7, 0x60));
+            }
+            catch { }
+        }
+
+        private void UseManualToken()
+        {
+            try
+            {
+                string raw = (_manualTokenBox.Text ?? string.Empty).Trim();
+                if (raw.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                {
+                    raw = raw[7..].Trim();
+                }
+                raw = new string(raw.Where(c => !char.IsWhiteSpace(c)).ToArray()).Trim('"', '\'', ',', ';');
+
+                if (!raw.StartsWith("eyJ", StringComparison.Ordinal) ||
+                    raw.Length <= 40 ||
+                    raw.Count(c => c == '.') < 2)
+                {
+                    SetManualFeedback("Token không đúng định dạng (phải bắt đầu bằng eyJ... và có 2 dấu chấm). Hãy copy lại từ Console.", true);
+                    return;
+                }
+
+                _captured = true;
+                _tcs.TrySetResult(raw);
+                Close();
+            }
+            catch (Exception ex)
+            {
+                SetManualFeedback($"Lỗi dùng token: {ex.Message}", true);
+            }
         }
 
         private async void SwitchToEmbeddedAsync()

@@ -613,6 +613,7 @@ let mockAutoPreview = true
 let mockVolume = 1
 let mockMuted = false
 let mockLooping = false
+let mockSettingsSaveDelaySeconds = 2
 
 function collectBinIds(node: BinNode, out: Set<string>) {
     out.add(node.id)
@@ -654,6 +655,7 @@ function buildMockAppState(): AppState {
         volume: mockVolume,
         isMuted: mockMuted,
         isLooping: mockLooping,
+        settingsSaveDelaySeconds: mockSettingsSaveDelaySeconds,
         cacheSizeText: '22.7 MB',
         hasUpdateAvailable: false,
         totalFiles: mockItems.length,
@@ -801,6 +803,13 @@ async function handleMockInvoke(method: string, params?: Record<string, unknown>
         case 'app:setAutoPreview':
             mockAutoPreview = Boolean(params?.value)
             return { autoPreview: mockAutoPreview }
+        case 'app:setSettingsSaveDelay': {
+            const raw = Number(params?.seconds)
+            mockSettingsSaveDelaySeconds = Number.isFinite(raw)
+                ? Math.max(0, Math.min(120, Math.round(raw)))
+                : mockSettingsSaveDelaySeconds
+            return { settingsSaveDelaySeconds: mockSettingsSaveDelaySeconds }
+        }
         case 'app:rescan':
         case 'app:refreshView': {
             const q = (params?.query as QueryParams) ?? {

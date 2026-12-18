@@ -126,7 +126,7 @@ namespace ZStationStudio.WebHost
                 {
                     if (_keyService.ExportToSettings(_dataManager.Settings.MusicalKeys) > 0)
                     {
-                        _ = _dataManager.SaveSettingsAsync();
+                        _dataManager.ScheduleSaveSettings();
                     }
                 }
 
@@ -514,7 +514,7 @@ namespace ZStationStudio.WebHost
                     bool val = GetBoolParam(paramsEl, "value");
                     await _window.Dispatcher.InvokeAsync(() => _window.Topmost = val);
                     _dataManager.Settings.AlwaysOnTop = val;
-                    _ = _dataManager.SaveSettingsAsync();
+                    _dataManager.ScheduleSaveSettings();
                     return new { alwaysOnTop = val };
                 }
 
@@ -522,8 +522,18 @@ namespace ZStationStudio.WebHost
                 {
                     bool val = GetBoolParam(paramsEl, "value");
                     _dataManager.Settings.AutoPreview = val;
-                    _ = _dataManager.SaveSettingsAsync();
+                    _dataManager.ScheduleSaveSettings();
                     return new { autoPreview = val };
+                }
+
+                case "app:setSettingsSaveDelay":
+                {
+                    int current = _dataManager.GetSettingsSaveDelaySeconds();
+                    int seconds = (int)Math.Round(GetDoubleParam(paramsEl, "seconds", current));
+                    seconds = DataManager.ClampSettingsSaveDelaySeconds(seconds);
+                    _dataManager.Settings.SettingsSaveDelaySeconds = seconds;
+                    _dataManager.ScheduleSaveSettings();
+                    return new { settingsSaveDelaySeconds = seconds };
                 }
 
                 case "app:setDisplayScale":
@@ -549,7 +559,7 @@ namespace ZStationStudio.WebHost
                         });
                     }
 
-                    _ = _dataManager.SaveSettingsAsync();
+                    _dataManager.ScheduleSaveSettings();
                     return new
                     {
                         uiScaleMode = mode,
@@ -910,7 +920,7 @@ namespace ZStationStudio.WebHost
                     _audioPlayer.IsMuted = vol <= 0.0;
                     _dataManager.Settings.Volume = vol;
                     _dataManager.Settings.IsMuted = _audioPlayer.IsMuted;
-                    _ = _dataManager.SaveSettingsAsync();
+                    _dataManager.ScheduleSaveSettings();
                     return new { ok = true };
                 }
 
@@ -919,7 +929,7 @@ namespace ZStationStudio.WebHost
                     bool muted = GetBoolParam(paramsEl, "muted");
                     _audioPlayer.IsMuted = muted;
                     _dataManager.Settings.IsMuted = muted;
-                    _ = _dataManager.SaveSettingsAsync();
+                    _dataManager.ScheduleSaveSettings();
                     return new { ok = true };
                 }
 
@@ -928,7 +938,7 @@ namespace ZStationStudio.WebHost
                     bool looping = GetBoolParam(paramsEl, "looping");
                     _audioPlayer.IsLooping = looping;
                     _dataManager.Settings.IsLooping = looping;
-                    _ = _dataManager.SaveSettingsAsync();
+                    _dataManager.ScheduleSaveSettings();
                     return new { ok = true };
                 }
 
@@ -1080,7 +1090,7 @@ namespace ZStationStudio.WebHost
                         }
 
                         _dataManager.RebuildFastTagIndex();
-                        _dataManager.ScheduleSaveSettings(800);
+                        _dataManager.ScheduleSaveSettings();
                         return new { appState = BuildAppState(), updatedItems };
                     }
 
@@ -1099,7 +1109,7 @@ namespace ZStationStudio.WebHost
                             _dataManager.Settings.CustomTags.Add(name);
                         }
                         _dataManager.RebuildFastTagIndex();
-                        await _dataManager.SaveSettingsAsync().ConfigureAwait(false);
+                        _dataManager.ScheduleSaveSettings();
                     }
                     return new { appState = BuildAppState() };
                 }
@@ -1155,7 +1165,7 @@ namespace ZStationStudio.WebHost
                         }
 
                         _dataManager.RebuildFastTagIndex();
-                        await _dataManager.SaveSettingsAsync().ConfigureAwait(false);
+                        _dataManager.ScheduleSaveSettings();
                     }
                     return new { appState = BuildAppState() };
                 }
@@ -1196,7 +1206,7 @@ namespace ZStationStudio.WebHost
                         }
 
                         _dataManager.RebuildFastTagIndex();
-                        await _dataManager.SaveSettingsAsync().ConfigureAwait(false);
+                        _dataManager.ScheduleSaveSettings();
                     }
                     return new { appState = BuildAppState() };
                 }
@@ -2303,7 +2313,7 @@ namespace ZStationStudio.WebHost
                     _dataManager.Settings.Tags.Remove(dead);
                     _dataManager.Settings.Tags.Remove(dead.Replace('/', '\\'));
                 }
-                _ = _dataManager.SaveSettingsAsync();
+                _dataManager.ScheduleSaveSettings();
                 _ = _dataManager.SaveLibraryIndexCacheAsync(_allFiles);
             }
 
@@ -2473,6 +2483,7 @@ namespace ZStationStudio.WebHost
                 IsLooping = _audioPlayer.IsLooping,
                 UiScaleMode = string.IsNullOrWhiteSpace(_dataManager.Settings.UiScaleMode) ? "auto" : _dataManager.Settings.UiScaleMode,
                 UiZoomFactor = _dataManager.Settings.UiZoomFactor,
+                SettingsSaveDelaySeconds = _dataManager.GetSettingsSaveDelaySeconds(),
                 EffectiveZoomFactor = _effectiveZoomFactor,
                 DisplayLabel = _displayLabel,
                 DisplayDpiPercent = _displayDpiPercent,
@@ -2856,7 +2867,7 @@ namespace ZStationStudio.WebHost
                         _dataManager.Settings.MusicalKeys ??= new Dictionary<string, string>();
                         if (_keyService.ExportToSettings(_dataManager.Settings.MusicalKeys) > 0)
                         {
-                            _ = _dataManager.SaveSettingsAsync();
+                            _dataManager.ScheduleSaveSettings();
                         }
                     }
                     catch { }
@@ -3231,6 +3242,7 @@ namespace ZStationStudio.WebHost
         private void OnTagSyncFileChangedFromDropbox(object sender, FileSystemEventArgs e)
         {
             if (_disposed) return;
+            if (_dataManager.HasPendingSettingsSave) return;
             if ((DateTime.UtcNow - _dataManager.LastLocalSaveUtc).TotalSeconds < 3.5) return;
 
             _ = _window.Dispatcher.BeginInvoke(() =>
@@ -3246,6 +3258,7 @@ namespace ZStationStudio.WebHost
                     {
                         _tagSyncDebounceTimer.Stop();
                         if (_disposed) return;
+                        if (_dataManager.HasPendingSettingsSave) return;
                         if ((DateTime.UtcNow - _dataManager.LastLocalSaveUtc).TotalSeconds < 3.5) return;
 
                         try

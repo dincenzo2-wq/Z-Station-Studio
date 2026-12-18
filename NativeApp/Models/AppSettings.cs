@@ -44,6 +44,11 @@ namespace ZStationStudio.Models
         public string ThemeMode { get; set; } = "Dark";
         public string UiScaleMode { get; set; } = "auto";
         public double UiZoomFactor { get; set; } = 1.0;
+        /// <summary>
+        /// Number of seconds to wait after the last tag/settings change before writing
+        /// the settings file. Local machine preference (0 = write immediately).
+        /// </summary>
+        public int SettingsSaveDelaySeconds { get; set; } = 2;
     }
 
     public class CachedMediaEntry

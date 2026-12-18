@@ -39,6 +39,8 @@ export function TagManagerModal({
     onRenameTag,
     onDeleteTag,
     onLibraryReloaded,
+    settingsSaveDelaySeconds,
+    onSettingsSaveDelayChange,
 }: {
     isOpen: boolean
     onClose: () => void
@@ -47,6 +49,8 @@ export function TagManagerModal({
     onRenameTag: (oldName: string, newName: string) => Promise<void>
     onDeleteTag: (name: string) => Promise<void>
     onLibraryReloaded: (nextState: AppState) => void
+    settingsSaveDelaySeconds: number
+    onSettingsSaveDelayChange: (seconds: number) => Promise<void>
 }) {
     const [activeTab, setActiveTab] = useState<'tags' | 'file'>('tags')
     const [search, setSearch] = useState('')
@@ -54,6 +58,8 @@ export function TagManagerModal({
     const [editingTag, setEditingTag] = useState<string | null>(null)
     const [editValue, setEditValue] = useState('')
     const [busy, setBusy] = useState(false)
+    const [delayDraft, setDelayDraft] = useState(String(settingsSaveDelaySeconds))
+    const [delayBusy, setDelayBusy] = useState(false)
     const [fileStats, setFileStats] = useState<TagFileStats | null>(null)
 
     const loadFileStats = async () => {
@@ -68,8 +74,32 @@ export function TagManagerModal({
     useEffect(() => {
         if (isOpen) {
             void loadFileStats()
+            setDelayDraft(String(settingsSaveDelaySeconds))
         }
-    }, [isOpen])
+    }, [isOpen, settingsSaveDelaySeconds])
+
+    const handleApplySaveDelay = async (overrideSeconds?: number) => {
+        const parsed = overrideSeconds !== undefined ? overrideSeconds : Number(delayDraft)
+        if (!Number.isFinite(parsed)) {
+            toastError('Thời gian không hợp lệ', 'Nhập số giây từ 0 đến 120.')
+            return
+        }
+        const seconds = Math.max(0, Math.min(120, Math.round(parsed)))
+        setDelayDraft(String(seconds))
+        setDelayBusy(true)
+        try {
+            await onSettingsSaveDelayChange(seconds)
+            toastSuccess(
+                seconds > 0
+                    ? `Đã đặt thời gian chờ ghi file: ${seconds} giây`
+                    : 'Đã đặt ghi file setting ngay lập tức'
+            )
+        } catch (err) {
+            toastError('Không lưu được thời gian ghi file', String(err))
+        } finally {
+            setDelayBusy(false)
+        }
+    }
 
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase()
@@ -445,6 +475,76 @@ export function TagManagerModal({
                                     >
                                         Mở vị trí file
                                     </Button>
+                                </div>
+                            </div>
+
+                            {/* Settings save debounce delay */}
+                            <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06] flex flex-col gap-2.5">
+                                <div className="flex items-center justify-between gap-2">
+                                    <SectionTitle title="Thời gian chờ ghi file setting" />
+                                    <span className="text-[11px] text-ink-3">
+                                        Gộp thay đổi liên tiếp để giảm lag
+                                    </span>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <Input
+                                        aria-label="Thời gian chờ ghi file setting (giây)"
+                                        type="number"
+                                        min={0}
+                                        max={120}
+                                        size="sm"
+                                        radius="sm"
+                                        value={delayDraft}
+                                        onValueChange={setDelayDraft}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') void handleApplySaveDelay()
+                                        }}
+                                        className="w-28"
+                                        endContent={
+                                            <span className="text-[11px] text-ink-3">giây</span>
+                                        }
+                                        classNames={{
+                                            inputWrapper:
+                                                'bg-white/[0.05] hover:bg-white/[0.08] border border-white/[0.08]',
+                                            input: 'text-xs text-ink tabular-nums',
+                                        }}
+                                    />
+                                    <Button
+                                        size="sm"
+                                        radius="sm"
+                                        isLoading={delayBusy}
+                                        className={toneButton('blue')}
+                                        onPress={() => void handleApplySaveDelay()}
+                                    >
+                                        Áp dụng
+                                    </Button>
+                                    <div className="flex items-center gap-1">
+                                        {[1, 2, 5, 10, 30].map((s) => (
+                                            <button
+                                                key={s}
+                                                type="button"
+                                                disabled={delayBusy}
+                                                onClick={() => void handleApplySaveDelay(s)}
+                                                className={cn(
+                                                    'h-7 px-2 rounded-md text-[11px] font-mono tabular-nums border transition-colors cursor-pointer disabled:opacity-50',
+                                                    settingsSaveDelaySeconds === s
+                                                        ? 'bg-signal/[0.10] text-signal border-signal/30'
+                                                        : 'bg-white/[0.03] text-ink-2 border-white/[0.06] hover:bg-white/[0.06] hover:text-ink'
+                                                )}
+                                            >
+                                                {s}s
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div className="text-[11px] text-ink-3 leading-relaxed">
+                                    Khi gắn tag hoặc đổi cài đặt, app sẽ chờ{' '}
+                                    <span className="text-ink-2 font-medium">
+                                        {settingsSaveDelaySeconds} giây
+                                    </span>{' '}
+                                    sau thao tác cuối rồi mới ghi 1 lần vào
+                                    sfx-settings-sync.json. App luôn ghi ngay khi đóng. Đặt 0 để
+                                    ghi ngay (có thể lag nếu gắn nhiều tag).
                                 </div>
                             </div>
 

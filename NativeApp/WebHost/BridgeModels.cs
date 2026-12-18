@@ -99,6 +99,7 @@ namespace ZStationStudio.WebHost
         public bool IsLooping { get; set; }
         public string UiScaleMode { get; set; } = "auto";
         public double UiZoomFactor { get; set; } = 1.0;
+        public int SettingsSaveDelaySeconds { get; set; } = 2;
         public double EffectiveZoomFactor { get; set; } = 1.0;
         public string DisplayLabel { get; set; } = string.Empty;
         public int DisplayDpiPercent { get; set; } = 100;

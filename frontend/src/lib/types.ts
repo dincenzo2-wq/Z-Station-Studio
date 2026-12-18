@@ -65,6 +65,7 @@ export interface AppState {
     isLooping: boolean
     uiScaleMode?: 'auto' | 'manual'
     uiZoomFactor?: number
+    settingsSaveDelaySeconds?: number
     effectiveZoomFactor?: number
     displayLabel?: string
     displayDpiPercent?: number

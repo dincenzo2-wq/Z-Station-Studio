@@ -635,7 +635,7 @@ namespace ZStationStudio.Services
                             Settings.Tags.Remove(fn);
                         }
                     }
-                    _ = SaveSettingsAsync();
+                    ScheduleSaveSettings();
                 }
             });
 
@@ -1013,6 +1013,7 @@ namespace ZStationStudio.Services
                                         master.UiScaleMode = local.UiScaleMode;
                                     if (local.UiZoomFactor >= 0.85 && local.UiZoomFactor <= 1.75)
                                         master.UiZoomFactor = local.UiZoomFactor;
+                                    master.SettingsSaveDelaySeconds = ClampSettingsSaveDelaySeconds(local.SettingsSaveDelaySeconds);
                                     if (local.MusicalKeys != null && local.MusicalKeys.Count > 0)
                                     {
                                         master.MusicalKeys ??= new Dictionary<string, string>();
@@ -1464,6 +1465,18 @@ namespace ZStationStudio.Services
         private readonly System.Threading.SemaphoreSlim _saveSemaphore = new(1, 1);
         public DateTime LastLocalSaveUtc { get; private set; } = DateTime.MinValue;
 
+        public const int MinSettingsSaveDelaySeconds = 0;
+        public const int MaxSettingsSaveDelaySeconds = 120;
+        public const int DefaultSettingsSaveDelaySeconds = 2;
+
+        public static int ClampSettingsSaveDelaySeconds(int seconds) =>
+            Math.Clamp(seconds, MinSettingsSaveDelaySeconds, MaxSettingsSaveDelaySeconds);
+
+        public int GetSettingsSaveDelaySeconds() =>
+            ClampSettingsSaveDelaySeconds(Settings.SettingsSaveDelaySeconds);
+
+        public int GetSettingsSaveDelayMs() => GetSettingsSaveDelaySeconds() * 1000;
+
         public static async Task WriteTextWithRetryAsync(string filePath, string content, int maxRetries = 5, int delayMs = 200)
         {
             for (int attempt = 1; attempt <= maxRetries; attempt++)
@@ -1498,12 +1511,12 @@ namespace ZStationStudio.Services
         public async Task SaveSettingsAsync()
         {
             RebuildFastTagIndex();
-            LastLocalSaveUtc = DateTime.UtcNow;
 
             await _saveSemaphore.WaitAsync().ConfigureAwait(false);
             try
             {
                 LastLocalSaveUtc = DateTime.UtcNow;
+                long savingVersion = Interlocked.Read(ref _settingsChangeVersion);
                 string json = JsonSerializer.Serialize(Settings, _jsonSaveOptions);
                 await WriteTextWithRetryAsync(SettingsFile, json).ConfigureAwait(false);
 
@@ -1519,6 +1532,9 @@ namespace ZStationStudio.Services
                         LastLocalSaveUtc = DateTime.UtcNow;
                     }
                 }
+
+                Interlocked.Exchange(ref _settingsSavedVersion, savingVersion);
+                LastLocalSaveUtc = DateTime.UtcNow;
             }
             catch (Exception ex)
             {
@@ -1532,16 +1548,30 @@ namespace ZStationStudio.Services
 
         private readonly object _debounceSaveLock = new();
         private CancellationTokenSource? _debounceSaveCts;
+        private long _settingsChangeVersion;
+        private long _settingsSavedVersion;
+
+        /// <summary>
+        /// True when in-memory tag/settings changes have not been written to disk yet.
+        /// </summary>
+        public bool HasPendingSettingsSave =>
+            Interlocked.Read(ref _settingsChangeVersion) > Interlocked.Read(ref _settingsSavedVersion);
 
         /// <summary>
         /// Coalesces rapid tag/setting edits into a single background JSON + Dropbox write
         /// so the UI responds instantaneously without Dropbox file-lock contention.
+        /// When delayMs is null, uses the user-configured "Settings save delay" value.
         /// </summary>
-        public void ScheduleSaveSettings(int delayMs = 800)
+        public void ScheduleSaveSettings(int? delayMs = null)
         {
+            int effectiveDelayMs = delayMs.HasValue
+                ? Math.Clamp(delayMs.Value, 0, MaxSettingsSaveDelaySeconds * 1000)
+                : GetSettingsSaveDelayMs();
+
             CancellationToken token;
             lock (_debounceSaveLock)
             {
+                Interlocked.Increment(ref _settingsChangeVersion);
                 _debounceSaveCts?.Cancel();
                 _debounceSaveCts?.Dispose();
                 _debounceSaveCts = new CancellationTokenSource();
@@ -1552,7 +1582,10 @@ namespace ZStationStudio.Services
             {
                 try
                 {
-                    await Task.Delay(delayMs, token).ConfigureAwait(false);
+                    if (effectiveDelayMs > 0)
+                    {
+                        await Task.Delay(effectiveDelayMs, token).ConfigureAwait(false);
+                    }
                     if (!token.IsCancellationRequested)
                     {
                         await SaveSettingsAsync().ConfigureAwait(false);
@@ -1592,6 +1625,8 @@ namespace ZStationStudio.Services
                         LastLocalSaveUtc = DateTime.UtcNow;
                     }
                 }
+
+                Interlocked.Exchange(ref _settingsSavedVersion, Interlocked.Read(ref _settingsChangeVersion));
             }
             catch (Exception ex)
             {
@@ -1623,6 +1658,7 @@ namespace ZStationStudio.Services
                         master.CacheDirectory = Settings.CacheDirectory;
                     if (!string.IsNullOrWhiteSpace(Settings.CustomTagSyncFilePath))
                         master.CustomTagSyncFilePath = Settings.CustomTagSyncFilePath;
+                    master.SettingsSaveDelaySeconds = ClampSettingsSaveDelaySeconds(Settings.SettingsSaveDelaySeconds);
 
                     // Union deleted IDs and paths so deletions are never forgotten
                     if (Settings.DeletedFolderIds != null)
@@ -1854,7 +1890,7 @@ namespace ZStationStudio.Services
             if (vf != null && vf.IsOpen != isOpen)
             {
                 vf.IsOpen = isOpen;
-                _ = SaveSettingsAsync();
+                ScheduleSaveSettings();
             }
         }
 

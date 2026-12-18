@@ -70,6 +70,7 @@ const EMPTY_APP_STATE: AppState = {
     volume: 1,
     isMuted: false,
     isLooping: false,
+    settingsSaveDelaySeconds: 2,
     cacheSizeText: '0 KB',
     hasUpdateAvailable: false,
     totalFiles: 0,
@@ -1317,6 +1318,17 @@ export default function App() {
                 onLibraryReloaded={(nextState) => {
                     setAppState(nextState)
                     void runQuery(currentQuery)
+                }}
+                settingsSaveDelaySeconds={appState.settingsSaveDelaySeconds ?? 2}
+                onSettingsSaveDelayChange={async (seconds) => {
+                    const res = await invoke<{ settingsSaveDelaySeconds: number }>(
+                        'app:setSettingsSaveDelay',
+                        { seconds }
+                    )
+                    setAppState((prev) => ({
+                        ...prev,
+                        settingsSaveDelaySeconds: res.settingsSaveDelaySeconds,
+                    }))
                 }}
             />
 

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
     Button,
-    Chip,
     Input,
     Modal,
     ModalBody,
@@ -15,7 +14,6 @@ import {
 import {
     AlertTriangle,
     Check,
-    CheckCircle2,
     Copy,
     Download,
     FolderOpen,
@@ -720,11 +718,11 @@ export function DownloaderModal({
                             {/* Tool Status Card */}
                             <div className="flex flex-col gap-3 rounded-xl border border-white/[0.06] bg-canvas p-4">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <div>
-                                        <h4 className="text-[13px] font-semibold text-ink">
+                                    <div className="min-w-0">
+                                        <h4 className="text-sm font-medium leading-5 text-ink">
                                             Bộ công cụ tải nhạc
                                         </h4>
-                                        <p className="mt-0.5 text-[11.5px] font-mono text-ink-3 break-all">
+                                        <p className="mt-0.5 text-xs font-mono text-ink-3 break-words">
                                             {state?.toolStatus.toolsDir ||
                                                 '%LOCALAPPDATA%\\Z-Station_Studio\\Tools'}
                                         </p>
@@ -732,18 +730,19 @@ export function DownloaderModal({
                                     <Button
                                         size="sm"
                                         radius="sm"
+                                        variant="flat"
                                         isLoading={isInstallingTools}
                                         onPress={handleInstallTools}
                                         startContent={
                                             !isInstallingTools && <Wrench className="size-3.5" />
                                         }
-                                        className="h-8 bg-[#1ed760] hover:bg-[#3ae278] px-3 text-xs font-semibold text-[#04140a] transition-colors shrink-0"
+                                        className="h-8 border border-white/[0.08] bg-white/[0.06] px-3 text-xs font-medium text-ink hover:bg-white/[0.10] transition-colors shrink-0"
                                     >
                                         Cài / cập nhật tự động
                                     </Button>
                                 </div>
 
-                                <div className="flex flex-wrap gap-2">
+                                <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                                     {[
                                         {
                                             name: 'yt-dlp.exe',
@@ -758,28 +757,20 @@ export function DownloaderModal({
                                             ok: Boolean(state?.toolStatus.ffmpegOk),
                                         },
                                     ].map((tool) => (
-                                        <Chip
+                                        <div
                                             key={tool.name}
-                                            size="sm"
-                                            radius="sm"
-                                            variant="flat"
-                                            startContent={
-                                                tool.ok ? (
-                                                    <CheckCircle2 className="size-3.5" />
-                                                ) : (
-                                                    <AlertTriangle className="size-3.5" />
-                                                )
-                                            }
-                                            classNames={{
-                                                base:
-                                                    tool.ok
-                                                        ? 'bg-[#4cc38a]/12 text-[#4cc38a] border border-[#4cc38a]/25 h-7 rounded-md'
-                                                        : 'bg-[#d6a24a]/12 text-[#d6a24a] border border-[#d6a24a]/25 h-7 rounded-md',
-                                                content: 'text-xs font-mono',
-                                            }}
+                                            className="inline-flex items-center gap-2 text-xs font-mono"
                                         >
-                                            {tool.name}: {tool.ok ? 'Sẵn sàng' : 'Chưa có'}
-                                        </Chip>
+                                            <span
+                                                className={`size-1.5 rounded-full shrink-0 ${
+                                                    tool.ok ? 'bg-[#4cc38a]' : 'bg-[#d6a24a]'
+                                                }`}
+                                            />
+                                            <span className="text-ink-2">{tool.name}</span>
+                                            <span className="text-ink-3">
+                                                {tool.ok ? 'Sẵn sàng' : 'Chưa có'}
+                                            </span>
+                                        </div>
                                     ))}
                                 </div>
 
@@ -792,8 +783,8 @@ export function DownloaderModal({
                                         classNames={{
                                             indicator: 'bg-[#1ed760]',
                                             track: 'bg-[#25292e]',
-                                            label: 'text-[11.5px] text-ink-2',
-                                            value: 'text-[11.5px] font-mono text-[#1ed760]',
+                                            label: 'text-xs text-ink-2',
+                                            value: 'text-xs font-mono text-ink-2 tabular-nums',
                                         }}
                                     />
                                 )}
@@ -809,8 +800,9 @@ export function DownloaderModal({
                                         onValueChange={setDraftSaveDir}
                                         size="sm"
                                         radius="sm"
+                                        title={draftSaveDir}
                                         classNames={{
-                                            label: 'text-[11.5px] text-ink-2',
+                                            label: 'text-xs text-ink-2',
                                             inputWrapper: 'bg-white/[0.05] border border-white/[0.08]',
                                             input: 'text-xs text-ink',
                                         }}
@@ -834,8 +826,9 @@ export function DownloaderModal({
                                             onValueChange={setDraftYtDlpPath}
                                             size="sm"
                                             radius="sm"
+                                            title={draftYtDlpPath}
                                             classNames={{
-                                                label: 'text-[11.5px] text-ink-2',
+                                                label: 'text-xs text-ink-2',
                                                 inputWrapper:
                                                     'bg-white/[0.05] border border-white/[0.08]',
                                                 input: 'text-xs text-ink',
@@ -847,7 +840,7 @@ export function DownloaderModal({
                                             onPress={() => handleBrowseTool('ytdlp')}
                                             className="h-8 bg-white/[0.06] text-ink hover:bg-white/[0.10] text-xs font-medium border border-white/[0.08] transition-colors shrink-0"
                                         >
-                                            Chọn
+                                            Chọn...
                                         </Button>
                                     </div>
                                     <div className="flex items-end gap-2">
@@ -858,8 +851,9 @@ export function DownloaderModal({
                                             onValueChange={setDraftSpotdlPath}
                                             size="sm"
                                             radius="sm"
+                                            title={draftSpotdlPath}
                                             classNames={{
-                                                label: 'text-[11.5px] text-ink-2',
+                                                label: 'text-xs text-ink-2',
                                                 inputWrapper:
                                                     'bg-white/[0.05] border border-white/[0.08]',
                                                 input: 'text-xs text-ink',
@@ -871,7 +865,7 @@ export function DownloaderModal({
                                             onPress={() => handleBrowseTool('spotdl')}
                                             className="h-8 bg-white/[0.06] text-ink hover:bg-white/[0.10] text-xs font-medium border border-white/[0.08] transition-colors shrink-0"
                                         >
-                                            Chọn
+                                            Chọn...
                                         </Button>
                                     </div>
                                 </div>
@@ -881,7 +875,7 @@ export function DownloaderModal({
                             <div className="flex flex-col gap-4 rounded-xl border border-white/[0.06] bg-canvas p-4">
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                     <div className="flex flex-col gap-1.5">
-                                        <span className="text-[11.5px] text-ink-2">Định dạng Spotify</span>
+                                        <span className="text-xs text-ink-2">Định dạng Spotify</span>
                                         <Select
                                             aria-label="Định dạng Spotify"
                                             size="sm"
@@ -903,7 +897,7 @@ export function DownloaderModal({
                                         </Select>
                                     </div>
                                     <div className="flex flex-col gap-1.5">
-                                        <span className="text-[11.5px] text-ink-2">Bitrate</span>
+                                        <span className="text-xs text-ink-2">Bitrate</span>
                                         <Select
                                             aria-label="Bitrate"
                                             size="sm"
@@ -917,16 +911,16 @@ export function DownloaderModal({
                                                 value: 'text-xs text-ink',
                                             }}
                                         >
-                                            <SelectItem key="auto">Tự động (Auto)</SelectItem>
+                                            <SelectItem key="auto">Tự động</SelectItem>
                                             <SelectItem key="320k">320k</SelectItem>
                                             <SelectItem key="256k">256k</SelectItem>
                                             <SelectItem key="192k">192k</SelectItem>
                                             <SelectItem key="128k">128k</SelectItem>
-                                            <SelectItem key="disable">Gốc (Disable)</SelectItem>
+                                            <SelectItem key="disable">Gốc</SelectItem>
                                         </Select>
                                     </div>
                                     <div className="flex flex-col gap-1.5">
-                                        <span className="text-[11.5px] text-ink-2">Khi trùng file</span>
+                                        <span className="text-xs text-ink-2">Khi trùng file</span>
                                         <Select
                                             aria-label="Khi trùng file"
                                             size="sm"
@@ -940,8 +934,8 @@ export function DownloaderModal({
                                                 value: 'text-xs text-ink',
                                             }}
                                         >
-                                            <SelectItem key="skip">Bỏ qua (Skip)</SelectItem>
-                                            <SelectItem key="force">Ghi đè (Force)</SelectItem>
+                                            <SelectItem key="skip">Bỏ qua</SelectItem>
+                                            <SelectItem key="force">Ghi đè</SelectItem>
                                             <SelectItem key="metadata">Chỉ cập nhật tag</SelectItem>
                                         </Select>
                                     </div>
@@ -949,7 +943,7 @@ export function DownloaderModal({
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div className="flex flex-col gap-1.5 min-w-0">
-                                        <span className="text-[11.5px] text-ink-2">
+                                        <span className="text-xs text-ink-2">
                                             Artlist token (tự động lấy khi đăng nhập)
                                         </span>
                                         <div className="flex items-center gap-2">
@@ -969,6 +963,7 @@ export function DownloaderModal({
                                             <Button
                                                 size="sm"
                                                 radius="sm"
+                                                variant="flat"
                                                 isLoading={artlistLoggingIn}
                                                 onPress={async () => {
                                                     setArtlistLoggingIn(true)
@@ -996,55 +991,52 @@ export function DownloaderModal({
                                                         setArtlistLoggingIn(false)
                                                     }
                                                 }}
-                                                className="h-8 px-3 text-xs font-semibold bg-[#1ed760] text-[#04140a] hover:bg-[#3ae278] transition-colors shrink-0"
+                                                className="h-8 px-3 text-xs font-medium shrink-0"
                                             >
                                                 {draftArtlistToken ? 'Làm mới token' : 'Đăng nhập Artlist'}
                                             </Button>
                                         </div>
                                     </div>
-                                    <div className="flex flex-col gap-2 min-w-0">
-                                        <div className="flex flex-col gap-1.5">
-                                            <span className="text-[11.5px] text-ink-2">Musicbed token (tuỳ chọn)</span>
-                                            <Input
-                                                aria-label="Musicbed token"
-                                                type="password"
-                                                value={draftMusicbedToken}
-                                                onValueChange={setDraftMusicbedToken}
-                                                size="sm"
-                                                radius="sm"
-                                                placeholder="Chưa có token"
-                                                classNames={{
-                                                    inputWrapper: 'bg-white/[0.05] border border-white/[0.08]',
-                                                    input: 'text-xs text-ink placeholder:text-ink-3',
-                                                }}
-                                            />
-                                        </div>
-                                        <div className="flex items-center h-8">
-                                            <Switch
-                                                size="sm"
-                                                isSelected={draftLyrics}
-                                                onValueChange={setDraftLyrics}
-                                                classNames={{
-                                                    wrapper: 'group-data-[selected=true]:bg-[#1ed760]',
-                                                    label: 'text-xs text-ink-2',
-                                                }}
-                                            >
-                                                Tải lời bài hát
-                                            </Switch>
-                                        </div>
+                                    <div className="flex flex-col gap-1.5 min-w-0">
+                                        <span className="text-xs text-ink-2">Musicbed token (tuỳ chọn)</span>
+                                        <Input
+                                            aria-label="Musicbed token"
+                                            type="password"
+                                            value={draftMusicbedToken}
+                                            onValueChange={setDraftMusicbedToken}
+                                            size="sm"
+                                            radius="sm"
+                                            placeholder="Chưa có token"
+                                            classNames={{
+                                                inputWrapper: 'bg-white/[0.05] border border-white/[0.08]',
+                                                input: 'text-xs text-ink placeholder:text-ink-3',
+                                            }}
+                                        />
                                     </div>
+                                </div>
+
+                                <div className="flex items-center h-8">
+                                    <Switch
+                                        size="sm"
+                                        isSelected={draftLyrics}
+                                        onValueChange={setDraftLyrics}
+                                        classNames={{
+                                            wrapper: 'group-data-[selected=true]:bg-[#1ed760]',
+                                            label: 'text-xs text-ink-2',
+                                        }}
+                                    >
+                                        Tải lời bài hát
+                                    </Switch>
                                 </div>
                             </div>
 
                             {/* Extension API + Save */}
                             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-canvas px-4 py-3">
-                                <div className="flex items-center gap-2 text-xs text-ink-2">
-                                    <span>
-                                        Chrome extension API:{' '}
-                                        <code className="text-[#1ed760]">
-                                            127.0.0.1:{state?.apiPort ?? 5500}
-                                        </code>
-                                    </span>
+                                <div className="flex flex-wrap items-center gap-2 text-xs text-ink-2">
+                                    <span>API tiện ích Chrome</span>
+                                    <code className="font-mono text-ink-2 tabular-nums">
+                                        127.0.0.1:{state?.apiPort ?? 5500}
+                                    </code>
                                     <Button
                                         size="sm"
                                         radius="sm"
@@ -1052,14 +1044,14 @@ export function DownloaderModal({
                                         onPress={handleCopyToken}
                                         startContent={
                                             copiedToken ? (
-                                                <Check className="size-3 text-[#1ed760]" />
+                                                <Check className="size-3" />
                                             ) : (
                                                 <Copy className="size-3" />
                                             )
                                         }
                                         className="h-7 bg-white/[0.06] text-xs text-ink-2 hover:text-ink border border-white/[0.08]"
                                     >
-                                        {copiedToken ? 'Đã chép token' : 'Chép API token'}
+                                        {copiedToken ? 'Đã sao chép' : 'Sao chép API token'}
                                     </Button>
                                 </div>
 

@@ -240,7 +240,7 @@ export function TagManagerModal({
                     </div>
                 </ModalHeader>
 
-                <ModalBody className="py-4 flex flex-col gap-3">
+                <ModalBody className="py-4 flex flex-col gap-4">
                     <div
                         role="tablist"
                         aria-label="Quản lý tag"
@@ -418,29 +418,29 @@ export function TagManagerModal({
                             </div>
                         </div>
                     ) : (
-                        <div className="flex flex-col gap-3.5">
+                        <div className="flex flex-col gap-4">
                             {/* Active Sync File Card */}
-                            <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06] flex flex-col gap-2">
+                            <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.06] flex flex-col gap-3">
                                 <div className="flex items-center justify-between gap-2">
                                     <SectionTitle title="File tag đồng bộ đang dùng" />
-                                    <span
-                                        className={`text-[11px] px-2 py-0.5 rounded-md font-medium border ${
-                                            fileStats?.exists
-                                                ? 'bg-[#4cc38a]/10 text-[#4cc38a] border-[#4cc38a]/25'
-                                                : 'bg-[#d6a24a]/10 text-[#d6a24a] border-[#d6a24a]/25'
-                                        }`}
-                                    >
+                                    <span className="inline-flex items-center gap-1.5 text-xs font-mono text-ink-2 tabular-nums">
+                                        <span
+                                            className={cn(
+                                                'size-1.5 rounded-full shrink-0',
+                                                fileStats?.exists ? 'bg-[#4cc38a]' : 'bg-[#d6a24a]'
+                                            )}
+                                        />
                                         {fileStats?.exists
                                             ? `Đang liên kết · ${fileStats.fileSizeText}`
                                             : 'Chưa tồn tại file'}
                                     </span>
                                 </div>
 
-                                <div className="text-xs font-mono text-ink-2 bg-canvas px-2.5 py-2 rounded-lg break-all border border-white/[0.06]">
+                                <div className="text-xs font-mono text-ink-2 bg-canvas px-3 py-2 rounded-lg break-words border border-white/[0.06]">
                                     {fileStats?.filePath || 'Đang tải...'}
                                 </div>
 
-                                <div className="flex items-center justify-between text-[11px] text-ink-2">
+                                <div className="flex items-center justify-between text-xs text-ink-2">
                                     <span>Cập nhật gần nhất: {fileStats?.lastModifiedText ?? '--'}</span>
                                     <span>{fileStats?.binCount ?? 0} thư mục Bin</span>
                                 </div>
@@ -479,16 +479,16 @@ export function TagManagerModal({
                             </div>
 
                             {/* Settings save debounce delay */}
-                            <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06] flex flex-col gap-2.5">
+                            <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.06] flex flex-col gap-3">
                                 <div className="flex items-center justify-between gap-2">
-                                    <SectionTitle title="Thời gian chờ ghi file setting" />
-                                    <span className="text-[11px] text-ink-3">
+                                    <SectionTitle title="Thời gian chờ ghi file cài đặt" />
+                                    <span className="text-xs text-ink-3">
                                         Gộp thay đổi liên tiếp để giảm lag
                                     </span>
                                 </div>
                                 <div className="flex flex-wrap items-center gap-2">
                                     <Input
-                                        aria-label="Thời gian chờ ghi file setting (giây)"
+                                        aria-label="Thời gian chờ ghi file cài đặt (giây)"
                                         type="number"
                                         min={0}
                                         max={120}
@@ -501,19 +501,19 @@ export function TagManagerModal({
                                         }}
                                         className="w-28"
                                         endContent={
-                                            <span className="text-[11px] text-ink-3">giây</span>
+                                            <span className="text-xs text-ink-3">giây</span>
                                         }
                                         classNames={{
                                             inputWrapper:
                                                 'bg-white/[0.05] hover:bg-white/[0.08] border border-white/[0.08]',
-                                            input: 'text-xs text-ink tabular-nums',
+                                            input: 'text-[13px] font-medium text-ink tabular-nums',
                                         }}
                                     />
                                     <Button
                                         size="sm"
+                                        variant="flat"
                                         radius="sm"
                                         isLoading={delayBusy}
-                                        className={toneButton('blue')}
                                         onPress={() => void handleApplySaveDelay()}
                                     >
                                         Áp dụng
@@ -526,9 +526,9 @@ export function TagManagerModal({
                                                 disabled={delayBusy}
                                                 onClick={() => void handleApplySaveDelay(s)}
                                                 className={cn(
-                                                    'h-7 px-2 rounded-md text-[11px] font-mono tabular-nums border transition-colors cursor-pointer disabled:opacity-50',
+                                                    'h-7 px-2 rounded-md text-xs font-mono tabular-nums border transition-colors cursor-pointer disabled:opacity-50',
                                                     settingsSaveDelaySeconds === s
-                                                        ? 'bg-signal/[0.10] text-signal border-signal/30'
+                                                        ? 'bg-[#25292e] text-ink border-white/[0.10] shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]'
                                                         : 'bg-white/[0.03] text-ink-2 border-white/[0.06] hover:bg-white/[0.06] hover:text-ink'
                                                 )}
                                             >
@@ -537,47 +537,49 @@ export function TagManagerModal({
                                         ))}
                                     </div>
                                 </div>
-                                <div className="text-[11px] text-ink-3 leading-relaxed">
-                                    Khi gắn tag hoặc đổi cài đặt, app sẽ chờ{' '}
+                                <div className="text-xs text-ink-3 leading-relaxed">
+                                    Gắn tag hoặc đổi cài đặt sẽ được gom lại và ghi một lần vào file
+                                    đồng bộ sau{' '}
                                     <span className="text-ink-2 font-medium">
                                         {settingsSaveDelaySeconds} giây
-                                    </span>{' '}
-                                    sau thao tác cuối rồi mới ghi 1 lần vào
-                                    sfx-settings-sync.json. App luôn ghi ngay khi đóng. Đặt 0 để
-                                    ghi ngay (có thể lag nếu gắn nhiều tag).
+                                    </span>
+                                    . Ứng dụng luôn ghi ngay khi đóng; đặt 0 để ghi ngay (có thể lag
+                                    khi gắn nhiều tag).
                                 </div>
                             </div>
 
                             {/* Stats Grid */}
-                            <div className="grid grid-cols-4 gap-2.5">
-                                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
-                                    <div className="text-[11px] text-ink-2">Tag duy nhất</div>
-                                    <div className="text-base font-semibold mt-0.5 tabular-nums text-ink">
-                                        {fileStats?.uniqueTagCount ?? allTags.length}
+                            <div className="grid grid-cols-4 gap-3">
+                                <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                                    <div className="text-xs text-ink-2">Tag duy nhất</div>
+                                    <div className="text-base font-medium mt-1 tabular-nums text-ink">
+                                        {(fileStats?.uniqueTagCount ?? allTags.length).toLocaleString(
+                                            'vi-VN'
+                                        )}
                                     </div>
                                 </div>
-                                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
-                                    <div className="text-[11px] text-ink-2">Đã gắn tag</div>
-                                    <div className="text-base font-semibold mt-0.5 tabular-nums text-[#4cc38a]">
-                                        {fileStats?.taggedFileCount ?? 0}
+                                <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                                    <div className="text-xs text-ink-2">Đã gắn tag</div>
+                                    <div className="text-base font-medium mt-1 tabular-nums text-ink">
+                                        {(fileStats?.taggedFileCount ?? 0).toLocaleString('vi-VN')}
                                     </div>
                                 </div>
-                                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
-                                    <div className="text-[11px] text-ink-2">Chưa gắn tag</div>
-                                    <div className="text-base font-semibold mt-0.5 tabular-nums text-[#d6a24a]">
-                                        {fileStats?.untaggedFileCount ?? 0}
+                                <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                                    <div className="text-xs text-ink-2">Chưa gắn tag</div>
+                                    <div className="text-base font-medium mt-1 tabular-nums text-ink">
+                                        {(fileStats?.untaggedFileCount ?? 0).toLocaleString('vi-VN')}
                                     </div>
                                 </div>
-                                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
-                                    <div className="text-[11px] text-ink-2">Bản sao lưu</div>
-                                    <div className="text-base font-semibold mt-0.5 tabular-nums">
-                                        {fileStats?.backupFileCount ?? 0}
+                                <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                                    <div className="text-xs text-ink-2">Bản sao lưu</div>
+                                    <div className="text-base font-medium mt-1 tabular-nums text-ink">
+                                        {(fileStats?.backupFileCount ?? 0).toLocaleString('vi-VN')}
                                     </div>
                                 </div>
                             </div>
 
                             {/* Backup & Optimize Actions */}
-                            <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06] flex flex-col gap-2.5">
+                            <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.06] flex flex-col gap-3">
                                 <SectionTitle title="Sao lưu &amp; tối ưu dữ liệu" />
                                 <div className="flex flex-wrap items-center gap-2">
                                     <Button

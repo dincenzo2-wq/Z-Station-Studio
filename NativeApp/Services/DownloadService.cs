@@ -851,6 +851,66 @@ namespace ZStationStudio.Services
             return await RunStreamingProcessAsync(exePath, args, saveDir, toolsDir, onLog, ct);
         }
 
+        public static string CleanSpotifyUrl(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url)) return url;
+
+            url = url.Trim().TrimEnd(')', ']', '>', '}', '\'', '"', '.');
+
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri))
+            {
+                return url;
+            }
+
+            if (!uri.Host.Contains("spotify.com", StringComparison.OrdinalIgnoreCase))
+            {
+                return url;
+            }
+
+            var match = SpotifyPathRegex().Match(uri.AbsolutePath);
+            if (match.Success)
+            {
+                string type = match.Groups[1].Value.ToLowerInvariant();
+                string id = match.Groups[2].Value;
+                return $"https://open.spotify.com/{type}/{id}";
+            }
+
+            return url;
+        }
+
+        private static (string Type, string Id)? ParseSpotifyResource(string url)
+        {
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+                !uri.Host.Contains("spotify.com", StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            var match = SpotifyPathRegex().Match(uri.AbsolutePath);
+            if (!match.Success) return null;
+
+            return (match.Groups[1].Value.ToLowerInvariant(), match.Groups[2].Value);
+        }
+
+        private static string FormatSpotifyYtDlpJsRuntimeArg(string jsRuntime)
+        {
+            string[] parts = jsRuntime.Split(':', 2);
+            if (parts.Length != 2) return jsRuntime;
+
+            // spotdl parses --yt-dlp-args via Python shlex.split(posix=True), which eats backslashes
+            string normalizedPath = parts[1].Replace('\\', '/');
+            string value = $"{parts[0]}:{normalizedPath}";
+            return value.Contains(' ') ? $"\"{value}\"" : value;
+        }
+
+        private static bool IsPythonEncodingCrash(string line)
+        {
+            return line.Contains("UnicodeEncodeError", StringComparison.OrdinalIgnoreCase)
+                || line.Contains("'charmap' codec", StringComparison.OrdinalIgnoreCase)
+                || line.Contains(@"encodings\cp", StringComparison.OrdinalIgnoreCase)
+                || line.Contains("encodings/cp", StringComparison.OrdinalIgnoreCase);
+        }
+
         private async Task<bool> RunSpotifyAsync(
             DownloadRequest request,
             DownloaderConfig config,
@@ -859,20 +919,31 @@ namespace ZStationStudio.Services
             Action<string, string> onLog,
             CancellationToken ct)
         {
+            string cleanUrl = CleanSpotifyUrl(request.Url);
             string exePath = File.Exists(config.SpotdlPath)
                 ? config.SpotdlPath
                 : FindTool("spotdl.exe", toolsDir);
 
             if (string.IsNullOrWhiteSpace(exePath) || !File.Exists(exePath))
             {
+                string ytDlpFallback = File.Exists(config.YtDlpPath)
+                    ? config.YtDlpPath
+                    : FindTool("yt-dlp.exe", toolsDir);
+
+                if (!string.IsNullOrWhiteSpace(ytDlpFallback) && File.Exists(ytDlpFallback))
+                {
+                    onLog("Không tìm thấy spotdl.exe — đang chuyển sang tải qua yt-dlp.exe...", "system");
+                    return await TryFallbackSpotifyViaYtDlpAsync(cleanUrl, config, saveDir, toolsDir, onLog, ct);
+                }
+
                 onLog("Không tìm thấy spotdl.exe. Hãy bấm 'Cài tự động công cụ' hoặc chọn đường dẫn.", "error");
                 return false;
             }
 
-            var args = new List<string> { request.Url.Trim() };
+            var args = new List<string> { cleanUrl, "--simple-tui" };
             string? jsRuntime = FindJsRuntime(toolsDir);
             args.AddRange(!string.IsNullOrEmpty(jsRuntime)
-                ? ["--yt-dlp-args", $"--js-runtimes {jsRuntime}"]
+                ? ["--yt-dlp-args", $"--js-runtimes {FormatSpotifyYtDlpJsRuntimeArg(jsRuntime)}"]
                 : ["--yt-dlp-args", "--extractor-args youtube:player_client=android"]);
 
             string exeDir = Path.GetDirectoryName(exePath) ?? toolsDir;
@@ -887,7 +958,278 @@ namespace ZStationStudio.Services
             if (config.Settings.Restrict) args.AddRange(["--restrict", "ascii"]);
             if (config.Settings.Explicit) args.Add("--skip-explicit");
 
-            return await RunStreamingProcessAsync(exePath, args, saveDir, toolsDir, onLog, ct);
+            var (success, _, sawEncodingError) = await RunStreamingProcessCoreAsync(
+                exePath,
+                args,
+                saveDir,
+                toolsDir,
+                onLog,
+                suppressLogOnEncodingError: true,
+                ct);
+
+            if (success)
+            {
+                return true;
+            }
+
+            if (sawEncodingError && !ct.IsCancellationRequested)
+            {
+                onLog("spotdl.exe gặp lỗi bảng mã Windows (cp1252) với ký tự tiếng Việt/Unicode — tự động chuyển sang tải bằng yt-dlp.exe...", "system");
+                return await TryFallbackSpotifyViaYtDlpAsync(cleanUrl, config, saveDir, toolsDir, onLog, ct);
+            }
+
+            return false;
+        }
+
+        private async Task<bool> TryFallbackSpotifyViaYtDlpAsync(
+            string cleanUrl,
+            DownloaderConfig config,
+            string saveDir,
+            string toolsDir,
+            Action<string, string> onLog,
+            CancellationToken ct)
+        {
+            string ytDlp = File.Exists(config.YtDlpPath)
+                ? config.YtDlpPath
+                : FindTool("yt-dlp.exe", toolsDir);
+
+            if (string.IsNullOrWhiteSpace(ytDlp) || !File.Exists(ytDlp))
+            {
+                onLog("Không tìm thấy yt-dlp.exe để tải dự phòng. Hãy bấm 'Cài tự động công cụ' trong tab Cài đặt.", "error");
+                return false;
+            }
+
+            var tracks = await FetchSpotifyTracksAsync(cleanUrl, ct);
+            if (tracks.Count == 0)
+            {
+                onLog("Không lấy được thông tin bài hát từ Spotify để tải dự phòng.", "error");
+                return false;
+            }
+
+            string audioFormat = (config.Settings.Format ?? "mp3").Trim().ToLowerInvariant() switch
+            {
+                "m4a" => "m4a",
+                "opus" => "opus",
+                "flac" => "flac",
+                "wav" => "wav",
+                _ => "mp3"
+            };
+
+            string ffmpegDir = ResolveFfmpegDir(ytDlp, toolsDir);
+            string tempDir = Path.Combine(Path.GetTempPath(), "ZStationDownloader_ytdlp");
+            Directory.CreateDirectory(tempDir);
+            string? jsRuntime = FindJsRuntime(toolsDir);
+            string overwrite = (config.Settings.Overwrite ?? "skip").Trim().ToLowerInvariant();
+
+            int succeeded = 0;
+            for (int i = 0; i < tracks.Count; i++)
+            {
+                ct.ThrowIfCancellationRequested();
+
+                var (title, artist) = tracks[i];
+                string displayName = string.IsNullOrWhiteSpace(artist) ||
+                                     title.StartsWith($"{artist} - ", StringComparison.OrdinalIgnoreCase)
+                    ? title
+                    : $"{artist} - {title}";
+                string safeName = SanitizeFileName(displayName);
+                if (string.IsNullOrWhiteSpace(safeName)) safeName = $"Spotify_Track_{i + 1}";
+
+                string expectedPath = Path.Combine(saveDir, $"{safeName}.{audioFormat}");
+                if (overwrite == "skip" && File.Exists(expectedPath))
+                {
+                    onLog($"Bỏ qua ({i + 1}/{tracks.Count}): Tệp đã tồn tại ({Path.GetFileName(expectedPath)}).", "system");
+                    succeeded++;
+                    continue;
+                }
+
+                string query = string.IsNullOrWhiteSpace(artist) ? title : $"{artist} {title}";
+                if (tracks.Count > 1)
+                {
+                    onLog($"Đang tải ({i + 1}/{tracks.Count}): {displayName}", "system");
+                }
+                else
+                {
+                    onLog($"Đang tìm và tải qua YouTube (yt-dlp): {displayName}", "system");
+                }
+
+                var ytArgs = new List<string>
+                {
+                    "--ffmpeg-location", ffmpegDir,
+                    "--paths", $"home:{saveDir}",
+                    "--paths", $"temp:{tempDir}",
+                    "--windows-filenames",
+                    "--no-playlist",
+                    "--file-access-retries", "10",
+                    "--retries", "10",
+                    "--fragment-retries", "10",
+                    "-x", "--audio-format", audioFormat, "--audio-quality", "0"
+                };
+
+                ytArgs.AddRange(!string.IsNullOrEmpty(jsRuntime)
+                    ? ["--js-runtimes", jsRuntime]
+                    : ["--extractor-args", "youtube:player_client=android"]);
+
+                if (config.Settings.Restrict) ytArgs.Add("--restrict-filenames");
+                if (overwrite == "skip") ytArgs.Add("--no-overwrites");
+                else if (overwrite == "force") ytArgs.Add("--force-overwrites");
+
+                string safeTemplateName = safeName.Replace("%", "%%");
+                ytArgs.AddRange(["-o", $"{safeTemplateName}.%(ext)s", $"ytsearch1:{query}"]);
+
+                bool ok = await RunStreamingProcessAsync(ytDlp, ytArgs, saveDir, toolsDir, onLog, ct);
+                if (ok) succeeded++;
+            }
+
+            if (tracks.Count > 1)
+            {
+                onLog($"Hoàn tất tải dự phòng Spotify: {succeeded}/{tracks.Count} bài.", succeeded > 0 ? "success" : "error");
+            }
+
+            return succeeded > 0;
+        }
+
+        private static async Task<List<(string Title, string Artist)>> FetchSpotifyTracksAsync(string cleanUrl, CancellationToken ct)
+        {
+            var results = new List<(string Title, string Artist)>();
+            var resource = ParseSpotifyResource(cleanUrl);
+
+            // 1. Primary: Spotify embed page __NEXT_DATA__ (no API key, returns title + artists / trackList)
+            if (resource is { Type: var type, Id: var id } &&
+                (type is "track" or "album" or "playlist"))
+            {
+                try
+                {
+                    string embedUrl = $"https://open.spotify.com/embed/{type}/{id}";
+                    using var req = new HttpRequestMessage(HttpMethod.Get, embedUrl);
+                    req.Headers.TryAddWithoutValidation("User-Agent", BrowserUserAgent);
+                    using var res = await SharedHttp.SendAsync(req, ct);
+                    if (res.IsSuccessStatusCode)
+                    {
+                        string html = await res.Content.ReadAsStringAsync(ct);
+                        var nextDataMatch = NextDataScriptRegex().Match(html);
+                        if (nextDataMatch.Success)
+                        {
+                            using var doc = JsonDocument.Parse(nextDataMatch.Groups[1].Value);
+                            if (doc.RootElement.TryGetProperty("props", out var props) &&
+                                props.TryGetProperty("pageProps", out var pageProps) &&
+                                pageProps.TryGetProperty("state", out var state) &&
+                                state.TryGetProperty("data", out var data) &&
+                                data.TryGetProperty("entity", out var entity))
+                            {
+                                if (type == "track")
+                                {
+                                    string title = GetFirstString(entity, "name", "title");
+                                    string artist = ExtractSpotifyArtists(entity);
+                                    if (!string.IsNullOrWhiteSpace(title))
+                                    {
+                                        results.Add((title, artist));
+                                        return results;
+                                    }
+                                }
+                                else if (entity.TryGetProperty("trackList", out var trackList) &&
+                                         trackList.ValueKind == JsonValueKind.Array)
+                                {
+                                    foreach (var item in trackList.EnumerateArray())
+                                    {
+                                        string title = GetFirstString(item, "title", "name");
+                                        string artist = ExtractSpotifyArtists(item);
+                                        if (!string.IsNullOrWhiteSpace(title))
+                                        {
+                                            results.Add((title, artist));
+                                        }
+                                    }
+                                    if (results.Count > 0) return results;
+                                }
+                            }
+                        }
+                    }
+                }
+                catch
+                {
+                    // Fall through to oEmbed / Open Graph metadata
+                }
+            }
+
+            // 2. Fallback: official keyless Spotify oEmbed endpoint (returns title)
+            try
+            {
+                string oembedUrl = $"https://open.spotify.com/oembed?url={Uri.EscapeDataString(cleanUrl)}";
+                using var req = new HttpRequestMessage(HttpMethod.Get, oembedUrl);
+                req.Headers.TryAddWithoutValidation("User-Agent", BrowserUserAgent);
+                using var res = await SharedHttp.SendAsync(req, ct);
+                if (res.IsSuccessStatusCode)
+                {
+                    using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync(ct));
+                    string title = GetFirstString(doc.RootElement, "title");
+                    if (!string.IsNullOrWhiteSpace(title))
+                    {
+                        results.Add((title, string.Empty));
+                        return results;
+                    }
+                }
+            }
+            catch
+            {
+                // Fall through to HTML og:title
+            }
+
+            // 3. Last resort: page og:title / <title>
+            try
+            {
+                using var req = new HttpRequestMessage(HttpMethod.Get, cleanUrl);
+                req.Headers.TryAddWithoutValidation("User-Agent", BrowserUserAgent);
+                using var res = await SharedHttp.SendAsync(req, ct);
+                if (res.IsSuccessStatusCode)
+                {
+                    string html = await res.Content.ReadAsStringAsync(ct);
+                    var ogMatch = OgTitleRegex().Match(html);
+                    string raw = ogMatch.Success
+                        ? WebUtility.HtmlDecode(ogMatch.Groups[1].Value)
+                        : (HtmlTitleRegex().Match(html) is { Success: true } tm
+                            ? WebUtility.HtmlDecode(tm.Groups[1].Value.Split('|')[0])
+                            : string.Empty);
+
+                    raw = raw.Trim();
+                    if (!string.IsNullOrWhiteSpace(raw))
+                    {
+                        results.Add((raw, string.Empty));
+                    }
+                }
+            }
+            catch
+            {
+            }
+
+            return results;
+        }
+
+        private static string GetFirstString(JsonElement el, params string[] names)
+        {
+            foreach (string name in names)
+            {
+                if (el.TryGetProperty(name, out var prop) && prop.ValueKind == JsonValueKind.String)
+                {
+                    string? val = prop.GetString()?.Replace('\u00A0', ' ').Trim();
+                    if (!string.IsNullOrWhiteSpace(val)) return val;
+                }
+            }
+            return string.Empty;
+        }
+
+        private static string ExtractSpotifyArtists(JsonElement entity)
+        {
+            if (entity.TryGetProperty("artists", out var artistsEl) && artistsEl.ValueKind == JsonValueKind.Array)
+            {
+                var names = new List<string>();
+                foreach (var a in artistsEl.EnumerateArray())
+                {
+                    string name = GetFirstString(a, "name");
+                    if (!string.IsNullOrWhiteSpace(name)) names.Add(name);
+                }
+                if (names.Count > 0) return string.Join(", ", names);
+            }
+
+            return GetFirstString(entity, "subtitle");
         }
 
         private static async Task<bool> RunSimpleProcessAsync(string exePath, IEnumerable<string> args, string workingDir, CancellationToken ct)
@@ -915,6 +1257,26 @@ namespace ZStationStudio.Services
             Action<string, string> onLog,
             CancellationToken ct)
         {
+            var (success, _, _) = await RunStreamingProcessCoreAsync(
+                exePath,
+                args,
+                workingDir,
+                toolsDir,
+                onLog,
+                suppressLogOnEncodingError: false,
+                ct);
+            return success;
+        }
+
+        private async Task<(bool Success, int ExitCode, bool SawEncodingError)> RunStreamingProcessCoreAsync(
+            string exePath,
+            IEnumerable<string> args,
+            string workingDir,
+            string toolsDir,
+            Action<string, string> onLog,
+            bool suppressLogOnEncodingError,
+            CancellationToken ct)
+        {
             var psi = new ProcessStartInfo
             {
                 FileName = exePath,
@@ -929,6 +1291,10 @@ namespace ZStationStudio.Services
 
             foreach (string arg in args) psi.ArgumentList.Add(arg);
 
+            psi.EnvironmentVariables["PYTHONUTF8"] = "1";
+            psi.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
+            psi.EnvironmentVariables["PYTHONUNBUFFERED"] = "1";
+
             string currentPath = psi.EnvironmentVariables["PATH"] ?? string.Empty;
             if (!currentPath.Contains(toolsDir, StringComparison.OrdinalIgnoreCase))
             {
@@ -939,11 +1305,13 @@ namespace ZStationStudio.Services
 
             using var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
             _activeProcess = process;
+            int encodingErrorFlag = 0;
 
             process.OutputDataReceived += (_, e) =>
             {
                 if (!string.IsNullOrWhiteSpace(e.Data))
                 {
+                    if (IsPythonEncodingCrash(e.Data)) Interlocked.Exchange(ref encodingErrorFlag, 1);
                     string level = e.Data.Contains("error", StringComparison.OrdinalIgnoreCase) ? "error" : "info";
                     onLog(e.Data, level);
                 }
@@ -951,29 +1319,63 @@ namespace ZStationStudio.Services
 
             process.ErrorDataReceived += (_, e) =>
             {
-                if (!string.IsNullOrWhiteSpace(e.Data)) onLog(e.Data, "error");
+                if (!string.IsNullOrWhiteSpace(e.Data))
+                {
+                    if (IsPythonEncodingCrash(e.Data)) Interlocked.Exchange(ref encodingErrorFlag, 1);
+                    onLog(e.Data, "error");
+                }
             };
 
-            process.Start();
-            process.BeginOutputReadLine();
-            process.BeginErrorReadLine();
+            int exitCode;
+            try
+            {
+                process.Start();
+                process.BeginOutputReadLine();
+                process.BeginErrorReadLine();
 
-            await process.WaitForExitAsync(ct);
-            int exitCode = process.ExitCode;
-            _activeProcess = null;
+                await process.WaitForExitAsync(ct).ConfigureAwait(false);
+                // Ensure async stdout/stderr callbacks have drained before inspecting flags
+                process.WaitForExit();
+                exitCode = process.ExitCode;
+            }
+            catch (OperationCanceledException)
+            {
+                try
+                {
+                    if (!process.HasExited) process.Kill(entireProcessTree: true);
+                }
+                catch
+                {
+                }
+                throw;
+            }
+            finally
+            {
+                _activeProcess = null;
+            }
 
+            bool sawEncodingError = Volatile.Read(ref encodingErrorFlag) == 1;
             if (exitCode == 0)
             {
                 onLog("Hoàn tất tải xuống!", "success");
-                return true;
+                return (true, 0, sawEncodingError);
             }
 
-            onLog($"Tiến trình kết thúc với mã lỗi {exitCode}.", "error");
-            return false;
+            if (!(suppressLogOnEncodingError && sawEncodingError))
+            {
+                onLog($"Tiến trình kết thúc với mã lỗi {exitCode}.", "error");
+            }
+            return (false, exitCode, sawEncodingError);
         }
 
         [GeneratedRegex(@"[\\/*?:""<>|]")]
         private static partial Regex InvalidFileCharsRegex();
+
+        [GeneratedRegex(@"/(?:intl-[a-z]{2}(?:-[a-z0-9]{2,4})?/)?(track|album|playlist|episode|show)/([A-Za-z0-9]{22})", RegexOptions.IgnoreCase)]
+        private static partial Regex SpotifyPathRegex();
+
+        [GeneratedRegex(@"<script id=""__NEXT_DATA__""[^>]*>(.*?)</script>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+        private static partial Regex NextDataScriptRegex();
 
         [GeneratedRegex(@"/(song|track|album|pack)/.*?/(\d+)", RegexOptions.IgnoreCase)]
         private static partial Regex ArtlistPathRegex();

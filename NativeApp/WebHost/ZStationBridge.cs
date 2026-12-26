@@ -2191,7 +2191,7 @@ namespace ZStationStudio.WebHost
                         YouTubeMode = ytMode,
                         YouTubeQuality = ytQuality,
                         ArtlistFormat = artlistFormat,
-                        ArtlistOverwrite = _downloaderConfig.Current.Settings.Overwrite
+                        ArtlistOverwrite = _downloaderConfig.Current.Settings.ArtlistOverwrite
                     };
 
                     _ = Task.Run(async () =>

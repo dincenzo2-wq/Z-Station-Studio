@@ -153,27 +153,10 @@ namespace ZStationStudio.Services
                     onLog($"Đã cài yt-dlp.exe tại {dest}", "success");
                 }
 
-                // 2. spotdl.exe
-                if (!status.SpotdlOk)
-                {
-                    onProgress?.Invoke(35, "Đang tìm bản spotdl.exe mới nhất...");
-                    onLog("Đang tải spotdl.exe (Spotify Engine)...", "system");
-                    string? spotdlUrl = await ResolveLatestSpotdlWinUrlAsync(ct);
-                    if (string.IsNullOrEmpty(spotdlUrl))
-                    {
-                        throw new InvalidOperationException("Không tìm thấy gói spotdl-win32.exe trên GitHub Releases.");
-                    }
-                    string dest = Path.Combine(toolsDir, "spotdl.exe");
-                    onProgress?.Invoke(45, "Đang tải spotdl.exe...");
-                    await DownloadFileAsync(spotdlUrl, dest, ct);
-                    configService.Current.SpotdlPath = dest;
-                    onLog($"Đã cài spotdl.exe tại {dest}", "success");
-                }
-
-                // 3. ffmpeg.exe + ffprobe.exe
+                // 2. ffmpeg.exe + ffprobe.exe
                 if (!status.FfmpegOk)
                 {
-                    onProgress?.Invoke(65, "Đang tải ffmpeg.exe (Bộ chuyển đổi MP3/MP4)...");
+                    onProgress?.Invoke(55, "Đang tải ffmpeg.exe (Bộ chuyển đổi MP3/MP4)...");
                     onLog("Đang tải gói FFmpeg Essentials từ GitHub...", "system");
                     string tempZip = Path.Combine(Path.GetTempPath(), $"zstation_ffmpeg_{Guid.NewGuid():N}.zip");
                     try
@@ -204,7 +187,7 @@ namespace ZStationStudio.Services
 
                 configService.Save();
                 onProgress?.Invoke(100, "Đã cài đặt đầy đủ công cụ tải nhạc!");
-                return (true, "Đã cài đặt đầy đủ yt-dlp, spotdl và ffmpeg.");
+                return (true, "Đã cài đặt đầy đủ yt-dlp, ffmpeg và ffprobe.");
             }
             catch (Exception ex)
             {
@@ -851,45 +834,6 @@ namespace ZStationStudio.Services
             return await RunStreamingProcessAsync(exePath, args, saveDir, toolsDir, onLog, ct);
         }
 
-        private async Task<bool> RunSpotifyAsync(
-            DownloadRequest request,
-            DownloaderConfig config,
-            string saveDir,
-            string toolsDir,
-            Action<string, string> onLog,
-            CancellationToken ct)
-        {
-            string exePath = File.Exists(config.SpotdlPath)
-                ? config.SpotdlPath
-                : FindTool("spotdl.exe", toolsDir);
-
-            if (string.IsNullOrWhiteSpace(exePath) || !File.Exists(exePath))
-            {
-                onLog("Không tìm thấy spotdl.exe. Hãy bấm 'Cài tự động công cụ' hoặc chọn đường dẫn.", "error");
-                return false;
-            }
-
-            var args = new List<string> { request.Url.Trim() };
-            string? jsRuntime = FindJsRuntime(toolsDir);
-            args.AddRange(!string.IsNullOrEmpty(jsRuntime)
-                ? ["--yt-dlp-args", $"--js-runtimes {jsRuntime}"]
-                : ["--yt-dlp-args", "--extractor-args youtube:player_client=android"]);
-
-            string exeDir = Path.GetDirectoryName(exePath) ?? toolsDir;
-            string ffmpegPath = Path.Combine(exeDir, "ffmpeg.exe");
-            if (!File.Exists(ffmpegPath)) ffmpegPath = Path.Combine(toolsDir, "ffmpeg.exe");
-            if (File.Exists(ffmpegPath)) args.AddRange(["--ffmpeg", ffmpegPath]);
-
-            if (!string.IsNullOrWhiteSpace(config.Settings.Format)) args.AddRange(["--format", config.Settings.Format]);
-            if (!string.IsNullOrWhiteSpace(config.Settings.Bitrate) && config.Settings.Bitrate != "disable") args.AddRange(["--bitrate", config.Settings.Bitrate]);
-            if (!string.IsNullOrWhiteSpace(config.Settings.Overwrite)) args.AddRange(["--overwrite", config.Settings.Overwrite]);
-            if (config.Settings.Lyrics) args.Add("--generate-lrc");
-            if (config.Settings.Restrict) args.AddRange(["--restrict", "ascii"]);
-            if (config.Settings.Explicit) args.Add("--skip-explicit");
-
-            return await RunStreamingProcessAsync(exePath, args, saveDir, toolsDir, onLog, ct);
-        }
-
         private static async Task<bool> RunSimpleProcessAsync(string exePath, IEnumerable<string> args, string workingDir, CancellationToken ct)
         {
             var psi = new ProcessStartInfo
@@ -913,7 +857,8 @@ namespace ZStationStudio.Services
             string workingDir,
             string toolsDir,
             Action<string, string> onLog,
-            CancellationToken ct)
+            CancellationToken ct,
+            bool logCompletion = true)
         {
             var psi = new ProcessStartInfo
             {
@@ -934,6 +879,8 @@ namespace ZStationStudio.Services
             {
                 psi.EnvironmentVariables["PATH"] = $"{toolsDir}{Path.PathSeparator}{currentPath}";
             }
+            psi.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
+            psi.EnvironmentVariables["PYTHONUTF8"] = "1";
 
             onLog($"Đang khởi chạy: {Path.GetFileName(exePath)}", "system");
 
@@ -964,7 +911,7 @@ namespace ZStationStudio.Services
 
             if (exitCode == 0)
             {
-                onLog("Hoàn tất tải xuống!", "success");
+                if (logCompletion) onLog("Hoàn tất tải xuống!", "success");
                 return true;
             }
 

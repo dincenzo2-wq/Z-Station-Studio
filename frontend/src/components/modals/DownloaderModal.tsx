@@ -102,7 +102,6 @@ export function DownloaderModal({
 
     // Local editable settings draft
     const [draftSaveDir, setDraftSaveDir] = useState('')
-    const [draftSpotdlPath, setDraftSpotdlPath] = useState('')
     const [draftYtDlpPath, setDraftYtDlpPath] = useState('')
     const [draftAutoImport, setDraftAutoImport] = useState(true)
     const [draftFormat, setDraftFormat] = useState('mp3')
@@ -128,7 +127,6 @@ export function DownloaderModal({
         setState(s)
         setIsDownloading(s.isDownloading)
         setDraftSaveDir(s.saveDirectory)
-        setDraftSpotdlPath(s.spotdlPath)
         setDraftYtDlpPath(s.ytDlpPath)
         setDraftAutoImport(s.autoImportToBin)
         setDraftFormat(s.settings.format || 'mp3')
@@ -199,7 +197,6 @@ export function DownloaderModal({
         if (!state) return []
         const missing: string[] = []
         if (!state.toolStatus.ytDlpOk) missing.push('yt-dlp.exe')
-        if (!state.toolStatus.spotdlOk) missing.push('spotdl.exe')
         if (!state.toolStatus.ffmpegOk) missing.push('ffmpeg.exe')
         return missing
     }, [state])
@@ -208,7 +205,7 @@ export function DownloaderModal({
         if (isInstallingTools) return
         setIsInstallingTools(true)
         setToolsProgress({ percent: 5, message: 'Đang khởi tạo tải công cụ...' })
-        appendLog('Bắt đầu cài đặt tự động yt-dlp, spotdl & ffmpeg...', 'info')
+        appendLog('Bắt đầu cài đặt tự động yt-dlp & ffmpeg...', 'info')
         try {
             const res = await invoke<{
                 success: boolean
@@ -279,7 +276,6 @@ export function DownloaderModal({
         try {
             const updated = await invoke<DownloaderState>('downloader:saveConfig', {
                 saveDirectory: draftSaveDir,
-                spotdlPath: draftSpotdlPath,
                 ytDlpPath: draftYtDlpPath,
                 autoImportToBin: draftAutoImport,
                 format: draftFormat,
@@ -749,10 +745,6 @@ export function DownloaderModal({
                                             ok: Boolean(state?.toolStatus.ytDlpOk),
                                         },
                                         {
-                                            name: 'spotdl.exe',
-                                            ok: Boolean(state?.toolStatus.spotdlOk),
-                                        },
-                                        {
                                             name: 'ffmpeg.exe',
                                             ok: Boolean(state?.toolStatus.ffmpegOk),
                                         },
@@ -817,57 +809,30 @@ export function DownloaderModal({
                                     </Button>
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div className="flex items-end gap-2">
-                                        <Input
-                                            label="Đường dẫn yt-dlp.exe"
-                                            labelPlacement="outside"
-                                            value={draftYtDlpPath}
-                                            onValueChange={setDraftYtDlpPath}
-                                            size="sm"
-                                            radius="sm"
-                                            title={draftYtDlpPath}
-                                            classNames={{
-                                                label: 'text-xs text-ink-2',
-                                                inputWrapper:
-                                                    'bg-white/[0.05] border border-white/[0.08]',
-                                                input: 'text-xs text-ink',
-                                            }}
-                                        />
-                                        <Button
-                                            size="sm"
-                                            radius="sm"
-                                            onPress={() => handleBrowseTool('ytdlp')}
-                                            className="h-8 bg-white/[0.06] text-ink hover:bg-white/[0.10] text-xs font-medium border border-white/[0.08] transition-colors shrink-0"
-                                        >
-                                            Chọn...
-                                        </Button>
-                                    </div>
-                                    <div className="flex items-end gap-2">
-                                        <Input
-                                            label="Đường dẫn spotdl.exe"
-                                            labelPlacement="outside"
-                                            value={draftSpotdlPath}
-                                            onValueChange={setDraftSpotdlPath}
-                                            size="sm"
-                                            radius="sm"
-                                            title={draftSpotdlPath}
-                                            classNames={{
-                                                label: 'text-xs text-ink-2',
-                                                inputWrapper:
-                                                    'bg-white/[0.05] border border-white/[0.08]',
-                                                input: 'text-xs text-ink',
-                                            }}
-                                        />
-                                        <Button
-                                            size="sm"
-                                            radius="sm"
-                                            onPress={() => handleBrowseTool('spotdl')}
-                                            className="h-8 bg-white/[0.06] text-ink hover:bg-white/[0.10] text-xs font-medium border border-white/[0.08] transition-colors shrink-0"
-                                        >
-                                            Chọn...
-                                        </Button>
-                                    </div>
+                                <div className="flex items-end gap-2">
+                                    <Input
+                                        label="Đường dẫn yt-dlp.exe"
+                                        labelPlacement="outside"
+                                        value={draftYtDlpPath}
+                                        onValueChange={setDraftYtDlpPath}
+                                        size="sm"
+                                        radius="sm"
+                                        title={draftYtDlpPath}
+                                        classNames={{
+                                            label: 'text-xs text-ink-2',
+                                            inputWrapper:
+                                                'bg-white/[0.05] border border-white/[0.08]',
+                                            input: 'text-xs text-ink',
+                                        }}
+                                    />
+                                    <Button
+                                        size="sm"
+                                        radius="sm"
+                                        onPress={() => handleBrowseTool('ytdlp')}
+                                        className="h-8 bg-white/[0.06] text-ink hover:bg-white/[0.10] text-xs font-medium border border-white/[0.08] transition-colors shrink-0"
+                                    >
+                                        Chọn...
+                                    </Button>
                                 </div>
                             </div>
 
